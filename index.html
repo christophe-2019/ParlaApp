@@ -99,33 +99,28 @@ button.card{text-align:left;min-height:0}
 .send{display:flex;gap:8px}.send input{flex:1}
 </style>
 <section id="v-parla" class="hide">
-  <div class="stage">
-    <div class="face" id="face">
-      <svg viewBox="0 0 200 220" aria-hidden="true">
-        <path d="M30 220c4-44 34-66 70-66s66 22 70 66z" fill="#fff" opacity=".95"/>
-        <path d="M78 150h44v22c-6 8-38 8-44 0z" fill="#e8b48f"/>
-        <path id="hairB" d="M42 96c-6-60 26-84 58-84s66 22 58 84c4 26-4 52-12 64H54c-8-12-16-38-12-64z" fill="#3a2418"/>
-        <ellipse cx="100" cy="98" rx="50" ry="58" fill="#f1c5a3"/>
-        <path id="hairF" d="M50 92c-2-42 26-60 50-60s54 16 50 58c-18-6-34-20-42-36-12 22-36 34-58 38z" fill="#3a2418"/>
-        <ellipse class="eye" cx="80" cy="100" rx="6" ry="7.5" fill="#1b1b2a"/>
-        <ellipse class="eye" cx="120" cy="100" rx="6" ry="7.5" fill="#1b1b2a"/>
-        <circle cx="68" cy="118" r="8" fill="#ff8f7a" opacity=".35"/><circle cx="132" cy="118" r="8" fill="#ff8f7a" opacity=".35"/>
-        <ellipse class="mouth" cx="100" cy="130" rx="13" ry="8" fill="#8a2b2b"/>
-      </svg>
+  <div class="call" id="call">
+    <div class="cbg" aria-hidden="true"></div>
+    <div class="ctop">
+      <button class="cx" data-go="home" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z"/></svg></button>
+      <button class="cname" data-tutsheet><span id="tutname">Emma</span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg></button>
+      <button class="cx" id="modebtn" aria-label="Cambia vista"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg></button>
+      <button class="cend" id="endbtn">Fine</button>
+    </div>
+    <div class="scb hide" id="scb"></div>
+    <div class="cstage" id="face">
+      <div class="avatar" id="avatar"></div>
       <span class="ring" id="status">In ascolto</span>
-      <div class="who"><button data-tutsheet id="tutname">Emma</button></div>
+      <div class="cbub" id="cbub"></div>
     </div>
-  </div>
-  <div class="scb hide" id="scb"></div>
-  <div class="card">
     <div class="log" id="log" aria-live="polite"></div>
-    <div class="ctl">
-      <button class="hf ln" id="hfbtn">Mani libere</button>
-      <button class="mic" id="micbtn" aria-label="Parla"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></button>
-      <button class="hf ln" id="endbtn">Termina</button>
+    <form class="send hide" id="form"><input type="text" id="inp" placeholder="Scrivi qui…" autocomplete="off"><button class="dk" id="sendbtn">Invia</button></form>
+    <p class="note cnote" id="micnote"></p>
+    <div class="cbot">
+      <button class="cb" id="kbbtn" aria-label="Tastiera"><span class="cbc"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM11 8h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-3 0h2v2H5zm0-3h2v2H5zm11 7H8v-2h8zm0-4h-2v-2h2zm0-3h-2V8h2zm3 3h-2v-2h2zm0-3h-2V8h2z"/></svg></span><span>Scrivi</span></button>
+      <button class="mic" id="micbtn" aria-label="Parla"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></button>
+      <button class="cb" id="hfbtn"><span class="cbc"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span id="hflabel">Mani libere</span></button>
     </div>
-    <p class="note" id="micnote" style="text-align:center"></p>
-    <form class="send" id="form"><input type="text" id="inp" placeholder="Oppure scrivi qui…" autocomplete="off"><button class="dk" id="sendbtn">Invia</button></form>
   </div>
 </section>
 
@@ -245,8 +240,74 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .bd{background:var(--card);border-radius:20px;padding:14px 10px;display:grid;justify-items:center;text-align:center;gap:4px;box-shadow:var(--sh);color:var(--acc)}
 .bd b{font-size:14px;color:var(--ink);line-height:1.2}.bd span{font-size:12px;color:var(--mute);line-height:1.25}.bd.off{opacity:.4;filter:grayscale(1)}
 .lips .mouth,.talking.lips .mouth{animation:none!important;transition:transform .06s linear}
-/* ===== Tema "fumetto": inchiostro, cobalto, evidenziatore ===== */
-:root{--bg:light-dark(#F4F6FA,#0D1525);--card:light-dark(#FFFFFF,#152039);--ink:light-dark(#142640,#E9EEF8);--mute:light-dark(#5D6A80,#97A5BD);--line:light-dark(#E2E7EF,#243251);--acc:#2B4EFF;--accs:light-dark(#ECF0FF,#1B2A5E);--hi:#FFD23F;--his:light-dark(#FFF3C2,#3B3214);--ok:#12A150;--oks:light-dark(#E2F6E9,#11331F);--ko:#E5484D;--sh:0 1px 2px rgba(20,38,64,.05),0 4px 16px rgba(20,38,64,.05)}
+/* ===== Schermata chiamata (stile videochiamata) ===== */
+body.incall .top,body.incall .nav{display:none}body.incall main{padding:0;max-width:none}
+.call{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;color:#fff;overflow:hidden;background:linear-gradient(180deg,#8A5CFF 0%,#6B3DF5 45%,#4A22C9 100%)}
+.cbg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 108%,rgba(255,255,255,.14) 0 18%,transparent 18.2% 26%,rgba(255,255,255,.08) 26.2% 36%,transparent 36.2% 46%,rgba(255,255,255,.05) 46.2% 58%,transparent 58.2%)}
+.ctop{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 14px 6px}
+.cx{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff}
+.cname{margin:0 auto;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;min-height:44px;display:flex;align-items:center;gap:4px;font-size:17px}
+.cend{background:#fff;color:#4A22C9;border-radius:999px;min-height:40px;padding:0 16px;font-size:15px}
+.call .scb{position:relative;z-index:3;margin:4px 14px 0;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+.call .scb .note{color:rgba(255,255,255,.85)}.call .scb .row button{background:rgba(255,255,255,.92);color:#4A22C9}
+.cstage{position:relative;flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;background:none;height:auto;overflow:hidden}
+.avatar{width:min(100%,460px,54vh);display:flex;justify-content:center}
+.avatar svg{width:100%;height:auto;display:block;border:0;border-radius:0;background:none;box-shadow:none}
+.call.chat .cstage{align-items:flex-end}.call.chat .avatar{width:auto;height:100%}.call.chat .avatar svg{height:100%;width:auto}
+.head{animation:bob 5s ease-in-out infinite;transform-origin:50% 90%;transform-box:fill-box}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(2px) rotate(-.6deg)}}
+.talking .avatar svg{animation:none;box-shadow:none}
+.call .ring{top:10px;left:14px;bottom:auto;background:rgba(0,0,0,.22)}
+.cbub{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:grid;gap:10px}
+.bb{max-width:90%;padding:10px 14px;border-radius:22px;font-size:18px;font-weight:700;line-height:1.35;background:rgba(36,14,110,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(30,10,90,.18)}
+.bb.me{justify-self:end;border-bottom-right-radius:6px;background:rgba(36,14,110,.55)}
+.bb.tu .bt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.bb.tu{justify-self:start;border-bottom-left-radius:6px}
+.bb.fx{justify-self:start;border-bottom-left-radius:6px;background:rgba(255,255,255,.94);color:#1D1340}
+@media (max-height:800px){.avatar{width:min(100%,40vh)}.bb{font-size:17px}}
+.bb .bme{font-size:16px;color:#4A3C7A;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed #D8CCFF}
+.bb small{display:block;font-size:14px;font-weight:600;opacity:.8;margin-bottom:2px}
+.bb .bbr{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bb .bbr button{min-height:36px;font-size:14px;border-radius:999px;padding:0 12px;background:rgba(255,255,255,.9);color:#4A22C9}
+.bb.fx .bbr button{background:#F1ECFF}
+mark.bad{background:#F03E3E;color:#fff;border-radius:6px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.good{background:#1FA95A;color:#fff;border-radius:6px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.call .log{display:none}
+.cnote{position:relative;z-index:3;text-align:center;color:rgba(255,255,255,.8)!important;padding:0 20px;min-height:20px}
+.call .send{position:relative;z-index:3;margin:0 14px 6px}.call .send input{background:rgba(255,255,255,.95);color:#1D1340;border:0}.call .send .dk{background:#fff;color:#4A22C9}
+.cbot{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:10px 26px max(22px,env(safe-area-inset-bottom))}
+.cb{background:none;color:#fff;display:grid;justify-items:center;gap:4px;padding:0;min-height:0;font-size:12px;width:72px}
+.cbc{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.cb.on .cbc{background:#F03E3E;animation:pulse 1s infinite alternate}
+.call .mic{width:88px;height:88px;background:#fff;color:#6B3DF5;box-shadow:0 0 0 14px rgba(255,255,255,.1),0 0 0 30px rgba(255,255,255,.06),0 12px 30px rgba(30,10,90,.3)}
+.call .mic.on{background:#F03E3E;color:#fff}
+.call .mic:disabled{opacity:.6}
+/* vista chat */
+.call.chat{background:var(--bg);color:var(--ink)}.call.chat .cbg{display:none}
+.call.chat .cx,.call.chat .cname{background:var(--card);color:var(--ink);box-shadow:var(--sh)}.call.chat .cend{background:var(--acc);color:#fff}
+.call.chat .scb{background:var(--accs);color:var(--ink)}.call.chat .scb .note{color:var(--mute)}.call.chat .scb .row button{background:var(--card);color:var(--ink)}
+.call.chat .cstage{flex:none;height:210px;margin:6px 14px 0;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#8A5CFF,#5B2EE6)}
+.call.chat .cbub{display:none}
+.call.chat .log{display:flex;flex:1;max-height:none;min-height:0;padding:12px 14px}
+.call.chat .cnote{color:var(--mute)!important}
+.call.chat .send input{background:var(--card);color:var(--ink);border:1px solid var(--line)}.call.chat .send .dk{background:var(--ink);color:var(--card)}
+.call.chat .cb{color:var(--mute)}.call.chat .cbc{background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+.call.chat .mic{background:var(--acc);color:#fff;box-shadow:0 10px 26px rgba(107,61,245,.35)}
+/* serie */
+.streakov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;color:#fff;background:radial-gradient(circle at 50% 35%,#FF8A3D 0%,#F0561E 55%,#B8330F 100%);animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sin{width:min(420px,100%);display:grid;justify-items:center;text-align:center;gap:12px}
+.flame{position:relative;width:220px;height:220px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.flame svg{width:100%;height:100%;filter:drop-shadow(0 10px 30px rgba(120,30,0,.45))}
+.flame b{position:absolute;left:0;right:0;top:56%;font-size:76px;font-weight:900;color:#fff;line-height:1;text-shadow:0 3px 10px rgba(150,50,0,.35)}
+.sin h2{font-size:32px}.sin p{margin:0;opacity:.9;font-size:17px}
+.wk{display:flex;gap:8px;margin:10px 0}
+.wk div{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:700}
+.wk i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-style:normal}
+.wk i.on{background:#FFC43D;color:#B8330F}
+.sin button{width:100%;min-height:58px;border-radius:999px;background:#6B3DF5;color:#fff;font-size:19px;margin-top:8px}
+/* ===== Tema "fumetto\": inchiostro, cobalto, evidenziatore ===== */
+:root{--bg:light-dark(#F4F6FA,#0D1525);--card:light-dark(#FFFFFF,#152039);--ink:light-dark(#142640,#E9EEF8);--mute:light-dark(#5D6A80,#97A5BD);--line:light-dark(#E2E7EF,#243251);--acc:#6B3DF5;--accs:light-dark(#F1ECFF,#2A1D61);--hi:#FFD23F;--his:light-dark(#FFF3C2,#3B3214);--ok:#12A150;--oks:light-dark(#E2F6E9,#11331F);--ko:#E5484D;--sh:0 1px 2px rgba(20,38,64,.05),0 4px 16px rgba(20,38,64,.05)}
 body{letter-spacing:-.005em}
 h2{font-size:26px;letter-spacing:-.02em}h3{font-size:19px;letter-spacing:-.01em}
 .go{background:var(--acc);color:#fff}.dk{background:var(--ink);color:var(--card)}.ln{background:var(--card);border:1px solid var(--line);color:var(--ink)}
@@ -265,7 +326,7 @@ h2{font-size:26px;letter-spacing:-.02em}h3{font-size:19px;letter-spacing:-.01em}
 /* home */
 .hello h2{font-size:clamp(32px,8.5vw,42px);letter-spacing:-.035em;font-weight:900}.hello p{font-size:19px}
 .banner{background:var(--card);color:var(--ink);border-radius:20px;box-shadow:var(--sh);border-left:6px solid var(--hi)}.banner button{background:var(--acc);color:#fff;border-radius:999px}
-.parlaora{min-height:112px;border-radius:30px 30px 30px 8px;background:var(--acc);justify-content:flex-start;gap:16px;padding:0 22px;text-align:left;box-shadow:0 14px 32px rgba(43,78,255,.32);position:relative;overflow:hidden}
+.parlaora{min-height:112px;border-radius:30px 30px 30px 8px;background:var(--acc);justify-content:flex-start;gap:16px;padding:0 22px;text-align:left;box-shadow:0 14px 32px rgba(107,61,245,.32);position:relative;overflow:hidden}
 .parlaora::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
 .pmic{width:62px;height:62px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center;flex:none}
 .ptx{display:grid}.ptx b{font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.1}.ptx small{font-size:15px;font-weight:600;opacity:.85}
@@ -304,7 +365,7 @@ mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit;pad
 .mini .it{background:var(--his);border-color:transparent}
 .fix{background:var(--his);border-radius:20px 20px 6px 20px}
 .fix .row button{border-radius:999px;background:var(--card)}
-.mic{background:var(--acc);box-shadow:0 10px 26px rgba(43,78,255,.35)}
+.mic{background:var(--acc);box-shadow:0 10px 26px rgba(107,61,245,.35)}
 .hf{border-radius:999px}
 .scb{background:var(--accs);border-radius:22px}
 .scb .row button{border-radius:999px}
@@ -333,6 +394,11 @@ select,input[type=text],input[type=password],input[type=time]{border-radius:14px
 <input type="file" id="photofile" accept="image/*" class="hide">
 <div class="sheetbg hide" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast hide" id="toast"></div>
+<div class="streakov hide" id="streakov"><div class="sin">
+  <div class="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD23F"/><stop offset="1" stop-color="#FF9A1F"/></linearGradient></defs><path fill="url(#fg)" d="M12.5 1.5c.6 3.2-1.2 5.2-2.6 6.9C8.4 10.2 6.5 12.3 6.5 15.4a5.5 5.5 0 0 0 11 0c0-2.5-1.3-4.3-2.3-5.4.1 1.6-.5 2.8-1.6 3.3 1-3.8-.2-8.1-1.1-11.8z"/></svg><b id="sk-n">1</b></div>
+  <h2 id="sk-t">Sei fantastico!</h2><p>Allenati ogni giorno per non perdere la serie.</p>
+  <div class="wk" id="sk-wk"></div>
+  <button data-skclose>Continua</button></div></div>
 <div class="onb hide" id="onb"><div class="in" id="onbin"></div></div>
 
 <script src="data.js"></script>
@@ -428,7 +494,7 @@ let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.remo
 function openSheet(html){$('sheet').innerHTML=html;$('sheetbg').classList.remove('hide')}
 function closeSheet(){if(PR&&PR.host==='sheet'){if(rec)try{rec.abort()}catch(e){}if(PR.ctl)PR.ctl.cancel();PR=null}$('sheetbg').classList.add('hide');$('sheet').innerHTML=''}
 function needKey(){if(sample)return false;toast('Per il tutor AI inserisci la chiave API in Opzioni (ingranaggio in alto).');return true}
-function activity(xp){S.xp+=xp;const t=today();if(S.streak.last!==t){S.streak.n=S.streak.last===addDays(-1)?S.streak.n+1:1;S.streak.last=t}S.best=Math.max(S.best||0,S.streak.n);checkBadges();save();renderTop()}
+function activity(xp){S.xp+=xp;const t=today();S.act=S.act||{};S.act[t]=1;if(S.streak.last!==t){S.streak.n=S.streak.last===addDays(-1)?S.streak.n+1:1;S.streak.last=t;if(S.onb){if(LV||callOn||view==='parla')skPending=true;else setTimeout(showStreak,700)}}S.best=Math.max(S.best||0,S.streak.n);checkBadges();save();renderTop()}
 function said(){const t=today();S.said[t]=(S.said[t]||0)+1}
 function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 const streakN=()=>S.streak.last===today()||S.streak.last===addDays(-1)?S.streak.n:0;
@@ -479,7 +545,7 @@ function showMic(){if(LV)return;const ok=!!SR&&!micDenied;$('micbtn').disabled=!
 const LIVE_MODEL='gemini-3.1-flash-live-preview';
 const liveOn=()=>S.live!==false&&!!gk()&&'WebSocket' in window&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 function liveSys(){return persona()+` Questa è una conversazione a voce in tempo reale, come una telefonata. Parla solo in ${LN()} con frasi brevi (1-2) e semplici, adatte al livello ${S.level}, e chiudi spesso con una domanda. Se lo studente fa un errore importante: prima di' in italiano cosa ha fatto bene (2-4 parole), poi spiega l'errore in italiano con una frase semplice, poi di' "Ripeti con me:" e la frase corretta in ${LN()}, poi continua. Se lo studente parla in italiano, aiutalo a dirlo in ${LN()}. Se ti chiede di spiegare in italiano, fallo e poi torna in ${LN()}.`}
-function setLiveUI(on){$('hfbtn').classList.toggle('on',on);$('hfbtn').textContent=on?'Chiudi':'Mani libere';$('micbtn').disabled=on;
+function setLiveUI(on){$('hfbtn').classList.toggle('on',on);$('hflabel').textContent=on?'Chiudi':'Mani libere';$('micbtn').disabled=on;
  if(on)$('micnote').textContent=LV&&LV.ready?`In linea con ${tc().name}: parla liberamente, puoi interrompere quando vuoi.`:'Mi collego…';else showMic()}
 async function startLive(){if(LV)return;if(callOn)stopCall();stopSpeech();if(view!=='parla')go('parla');const AC=window.AudioContext||window.webkitAudioContext;let oc;try{oc=new AC({sampleRate:24000})}catch(e){oc=new AC()}const ic=new AC();
  const L={oc,ic,next:0,srcs:[],env:[],me:'',tu:'',ready:false};LV=L;setLiveUI(true);
@@ -506,7 +572,7 @@ function livePlay(L,u8,rate){const i16=new Int16Array(u8.buffer,u8.byteOffset,u8
  pcmEnv(u8,rate).forEach((v,k)=>L.env.push([t+k*.04,v]))}
 function liveCommitMe(L){const t=L.me.trim();L.me='';if(!t)return;S.chats[S.lang].push({r:'me',text:t});said();markUsed(t)}
 function liveCommit(L){liveCommitMe(L);const t=L.tu.trim();L.tu='';if(t)S.chats[S.lang].push({r:'t',text:t,tr:''});activity(2);if(view==='parla')renderChat();if(LV===L)setLiveUI(true)}
-function stopLive(){const L=LV;LV=null;lipSrc=null;if(!L)return;try{L.ws&&L.ws.close()}catch(e){}try{L.proc&&L.proc.disconnect();L.src&&L.src.disconnect()}catch(e){}if(L.stream)L.stream.getTracks().forEach(t=>t.stop());
+function stopLive(){const L=LV;LV=null;lipSrc=null;if(!L)return;if(skPending)setTimeout(showStreak,500);try{L.ws&&L.ws.close()}catch(e){}try{L.proc&&L.proc.disconnect();L.src&&L.src.disconnect()}catch(e){}if(L.stream)L.stream.getTracks().forEach(t=>t.stop());
  L.srcs.forEach(x=>{try{x.stop()}catch(e){}});L.oc.close().catch(()=>{});L.ic.close().catch(()=>{});if(L.me.trim()||L.tu.trim())liveCommit(L);$('face').classList.remove('talking');setLiveUI(false);setTalk(false)}
 function micClick(){if(callOn||LV)return;if(listening&&rec){rec.stop();return}stopSpeech();
  listen({cont:true,onText:(f,m)=>{$('inp').value=(f+' '+m).trim()},onEnd:()=>{const v=$('inp').value.trim();if(v)send(v)}})}
@@ -514,8 +580,8 @@ function callListen(){if(!callOn)return;$('inp').value='';
  const ok=listen({cont:false,onText:(f,m)=>{$('inp').value=(f+' '+m).trim()},onEnd:(f,a,err)=>{if(!callOn)return;const v=$('inp').value.trim();
   if(v){callMiss=0;send(v)}else{if(err==='not-allowed'||err==='service-not-allowed'){stopCall();return}if(++callMiss>5){stopCall();toast('Mani libere chiuso: non ti ho sentito.');return}setTimeout(callListen,300)}}});
  if(!ok)stopCall()}
-function startCall(){if(needKey())return;if(!SR||micDenied){toast('Il microfono funziona in Chrome.');return}callOn=true;callMiss=0;if(view!=='parla')go('parla');stopSpeech();$('hfbtn').classList.add('on');$('hfbtn').textContent='Chiudi';showMic();callListen()}
-function stopCall(){callOn=false;if(rec){try{rec.abort()}catch(e){}}stopSpeech();setTalk(false);$('hfbtn').classList.remove('on');$('hfbtn').textContent='Mani libere';setListen(false);showMic()}
+function startCall(){if(needKey())return;if(!SR||micDenied){toast('Il microfono funziona in Chrome.');return}callOn=true;callMiss=0;if(view!=='parla')go('parla');stopSpeech();$('hfbtn').classList.add('on');$('hflabel').textContent='Chiudi';showMic();callListen()}
+function stopCall(){callOn=false;if(skPending)setTimeout(showStreak,500);if(rec){try{rec.abort()}catch(e){}}stopSpeech();setTalk(false);$('hfbtn').classList.remove('on');$('hflabel').textContent='Mani libere';setListen(false);showMic()}
 
 /* ---------- pronuncia: Ripeti con me ---------- */
 const norm=s=>String(s).toLowerCase().replace(/[’']/g,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
@@ -583,7 +649,7 @@ function quizAnswer(Q,i){if(Q.ans!=null)return;Q.ans=i;bump('rev');const q=Q.qs[
 function quizPlay(Q){const q=Q&&Q.qs[Q.q];if(q&&q.ty==='listen')say(q.w)}
 
 /* ---------- navigazione ---------- */
-function go(v){if(v!=='parla'&&callOn)stopCall();if(v!=='parla'&&LV)stopLive();if(v!==view&&PR&&PR.host!=='sheet'){if(PR.ctl)PR.ctl.cancel();PR=null}view=v;['home','parla','scen','parole','prog','set'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
+function go(v){if(v!=='parla'&&callOn)stopCall();if(v!=='parla'&&LV)stopLive();if(v!==view&&PR&&PR.host!=='sheet'){if(PR.ctl)PR.ctl.cancel();PR=null}document.body.classList.toggle('incall',v==='parla');if(v!=='parla'&&skPending)showStreak();view=v;['home','parla','scen','parole','prog','set'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));document.querySelector('.gear').setAttribute('aria-current',v==='set');
  if(v==='home')renderHome();if(v==='prog')renderProg();if(v==='parole')renderParole();if(v==='scen')renderScen();if(v==='parla')renderChat();window.scrollTo(0,0)}
 
@@ -635,10 +701,37 @@ function renderLesson(){const h=$('v-home'),L=H;
  <button class="go" data-parlaora style="width:100%">Ora usale con il tutor</button><button class="ln" data-lexit style="width:100%">Torna alla home</button></div>`}
 
 /* ---------- PARLA ---------- */
-function applyTutor(){const t=tc(),m=t.m,def=TUTORS[S.lang][m?1:0];
- $('hairB').style.display=m?'none':'';$('hairB').setAttribute('fill',def.hair);$('hairF').setAttribute('fill',def.hair);
- $('hairF').setAttribute('d',m?'M50 92c-3-38 22-58 50-58s53 18 50 56c-12-8-22-18-26-30-16 12-46 22-74 32z':'M50 92c-2-42 26-60 50-60s54 16 50 58c-18-6-34-20-42-36-12 22-36 34-58 38z');
- $('tutname').textContent=t.name+(isEN()?(t.accent==='gb'?' · UK':' · US'):'')+' · cambia'}
+function avatarSVG(m,hair){const skin=m?'#E9B48E':'#F6CBA9',sh=m?'#D9976F':'#E9A984',shirt=m?'#24305A':'#FFFFFF';
+ return `<svg viewBox="0 0 240 270" aria-hidden="true">
+ <path d="M14 270c6-58 50-86 106-86s100 28 106 86z" fill="${shirt}"/>
+ ${m?'<path d="M92 186l28 26 28-26 8 8-36 30-36-30z" fill="#FFFFFF" opacity=".9"/>':'<path d="M90 188q30 26 60 0" fill="none" stroke="#C9B8FF" stroke-width="6" stroke-linecap="round"/><text x="120" y="246" text-anchor="middle" font-size="18" font-weight="800" fill="#6B3DF5" font-family="system-ui,sans-serif">Parla</text>'}
+ <path d="M100 158h40v34c-8 12-32 12-40 0z" fill="${sh}"/>
+ <g class="head">
+  ${m?'':`<path d="M54 114c-10-64 28-98 66-98s78 34 68 98c6 32 12 60 0 88-12 8-28 4-34-6H88c-6 10-22 14-34 6-12-28-6-56 0-88z" fill="${hair}"/>`}
+  <circle cx="64" cy="122" r="11" fill="${sh}"/><circle cx="176" cy="122" r="11" fill="${sh}"/>
+  ${m?'':'<circle cx="64" cy="140" r="4" fill="#FFC43D"/><circle cx="176" cy="140" r="4" fill="#FFC43D"/>'}
+  <ellipse cx="120" cy="114" rx="56" ry="64" fill="${skin}"/>
+  ${m?`<path d="M70 130c4 36 26 56 50 56s46-20 50-56c-6 18-26 32-50 32s-44-14-50-32z" fill="${hair}" opacity=".28"/>`:''}
+  <path d="M84 96q12-8 24 0" fill="none" stroke="${hair}" stroke-width="5" stroke-linecap="round"/><path d="M132 96q12-8 24 0" fill="none" stroke="${hair}" stroke-width="5" stroke-linecap="round"/>
+  <g class="eye"><ellipse cx="96" cy="114" rx="10" ry="8" fill="#fff"/><circle cx="97" cy="114" r="6" fill="#3B2A20"/><circle cx="99" cy="112" r="2" fill="#fff"/></g>
+  <g class="eye"><ellipse cx="144" cy="114" rx="10" ry="8" fill="#fff"/><circle cx="145" cy="114" r="6" fill="#3B2A20"/><circle cx="147" cy="112" r="2" fill="#fff"/></g>
+  <path d="M120 120q-5 14 2 18" fill="none" stroke="${sh}" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="84" cy="136" r="9" fill="#FF8F7A" opacity=".3"/><circle cx="156" cy="136" r="9" fill="#FF8F7A" opacity=".3"/>
+  <g class="mouth"><ellipse cx="120" cy="152" rx="15" ry="9" fill="#7A2230"/><path d="M108 150q12 6 24 0" fill="#fff" opacity=".85"/></g>
+  ${m?`<path d="M62 104c-4-50 26-80 60-80s62 26 56 76c-8-12-14-26-16-40-20 14-58 22-100 44z" fill="${hair}"/>`
+     :`<path d="M62 108c0-56 32-84 60-84 36 0 64 30 58 82-22-12-42-30-52-50-10 24-38 42-66 52z" fill="${hair}"/>`}
+ </g></svg>`}
+function applyTutor(){const t=tc(),def=TUTORS[S.lang][t.m?1:0],key=(t.m?1:0)+def.hair;if($('avatar').dataset.k!==key){$('avatar').innerHTML=avatarSVG(t.m,def.hair);$('avatar').dataset.k=key}
+ $('tutname').textContent=t.name+(isEN()?(t.accent==='gb'?' · UK':' · US'):'');$('call').classList.toggle('chat',S.cmode==='chat');$('form').classList.toggle('hide',!(S.kb||S.cmode==='chat'))}
+function diffMarks(a,b){const A=String(a).split(/\s+/).filter(Boolean),B=String(b).split(/\s+/).filter(Boolean),na=A.map(w=>norm(w).join(' ')),nb=B.map(w=>norm(w).join(' '));
+ const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=na[i]===nb[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const ka=new Array(n).fill(false),kb=new Array(m).fill(false);let i=0,j=0;while(i<n&&j<m){if(na[i]===nb[j]){ka[i]=kb[j]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+ const fmt=(W,K,cls)=>{let o='',run=[];const flush=()=>{if(run.length){o+=`<mark class="${cls}">${esc(run.join(' '))}</mark> `;run=[]}};W.forEach((w,x)=>{if(K[x]){flush();o+=esc(w)+' '}else run.push(w)});flush();return o.trim()};
+ return{a:fmt(A,ka,'bad'),b:fmt(B,kb,'good')}}
+function renderBub(){const c=S.chats[S.lang];let lt=-1,lm=-1;c.forEach((m,i)=>{if(m.r==='t')lt=i;if(m.r==='me')lm=i});const out=[];
+ if(lm>=0&&lm>lt-2){const me=c[lm],f=me.fix;if(f&&f.correction){const d=diffMarks(me.text,f.correction);out.push(`<div class="bb fx"><div class="bme">${d.a}</div><small>${esc(f.praise||'Quasi!')} Volevi dire:</small>«${d.b}»<div class="bbr"><button data-rep="${lm}">Ripeti con me</button><button data-sayfix="${lm}">Ascolta</button></div></div>`)}else out.push(`<div class="bb me">${esc(me.text)}</div>`)}
+ if(lt>=0&&lt>lm){const m=c[lt];out.push(`<div class="bb tu"><div class="bt">${m.show&&m.tr?esc(m.tr):tutWords(m.text,lt)}</div><div class="bbr">${`<button data-say="${lt}">Ascolta</button>`}${m.tr?`<button data-tr="${lt}">${m.show?'In inglese':'In italiano'}</button>`:(sample&&!m.hello?`<button data-trai="${lt}">In italiano</button>`:'')}</div></div>`)}
+ if(busy)out.push(`<div class="bb tu">…</div>`);$('cbub').innerHTML=out.join('')}
 function hello(){const n=tc().name;return{en:`Hi! I'm ${n}. How are you today?`,it:`Ciao! Sono ${n}. Come stai oggi?`,fr:`Salut ! Je suis ${n}. Comment ça va aujourd'hui ?`,es:`¡Hola! Soy ${n}. ¿Cómo estás hoy?`,de:`Hallo! Ich bin ${n}. Wie geht es dir heute?`}[S.lang]}
 function tutWords(text,i){return String(text).split(/([\p{L}\p{M}'’-]+)/u).map((p,k)=>k%2?`<span class="w" tabindex="0" data-word="${esc(p)}" data-mi="${i}">${esc(p)}</span>`:esc(p)).join('')}
 function markUsed(text){const sc=curScen();if(!sc)return;const ss=S.scen[S.lang],ph=scenPh(sc)||[];ss.used=ss.used||[];const hw=norm(text);ph.forEach((p,k)=>{if(ss.used.includes(k))return;const pw=norm(p[0]);const hit=pw.filter(w=>hw.includes(w)).length;if(pw.length&&hit/pw.length>=.75)ss.used.push(k)})}
@@ -648,10 +741,10 @@ function renderChat(){applyTutor();const c=S.chats[S.lang];if(!c.length)c.push({
  $('scb').classList.toggle('hide',!sc);
  if(sc){const ph=scenPh(sc)||[],u=ss.used||[];$('scb').innerHTML=`<b>${esc(sc.title)}</b><span class="note">Obiettivo: usa queste ${ph.length} frasi · ne hai usate ${u.length}</span><div class="bar"><i style="width:${ph.length?u.length/ph.length*100:0}%;background:var(--ok)"></i></div><div class="row"><button data-showph>Vedi le frasi</button><button data-endscen>Termina scenario</button></div>`}
  $('log').innerHTML=c.map((m,i)=>m.r==='me'
-  ?`<div class="msg me">${esc(m.text)}</div>`+(m.fix&&m.fix.correction?`<div class="fix"><span><b>${esc(m.fix.praise||'Bene!')}</b> ${esc(m.fix.explain||'')}</span><span>Si dice: <b>${esc(m.fix.correction)}</b></span><div class="row"><button data-rep="${i}">Ripeti con me</button><button data-sayfix="${i}">Ascolta</button></div></div>`:'')
+  ?`<div class="msg me">${m.fix&&m.fix.correction?diffMarks(m.text,m.fix.correction).a:esc(m.text)}</div>`+(m.fix&&m.fix.correction?`<div class="fix"><span><b>${esc(m.fix.praise||'Bene!')}</b> ${esc(m.fix.explain||'')}</span><span>Si dice: «${diffMarks(m.text,m.fix.correction).b}»</span><div class="row"><button data-rep="${i}">Ripeti con me</button><button data-sayfix="${i}">Ascolta</button></div></div>`:'')
   :`<div class="msg tut">${tutWords(m.text,i)}${m.show&&m.tr?`<div class="tr">${esc(m.tr)}</div>`:''}<div class="mini">${synth?`<button data-say="${i}">Ascolta</button>`:''}${m.tr?(i===last&&!m.show?`<button class="it" data-ita="${i}">Non ho capito, dimmelo in italiano</button>`:`<button data-tr="${i}">${m.show?'Nascondi':'Traduci'}</button>`):(sample&&!m.hello?`<button data-trai="${i}">Traduci</button>`:'')}</div></div>`).join('')
   +(busy?`<div class="typing">${esc(tc().name)} sta pensando…</div>`:'');
- $('log').scrollTop=$('log').scrollHeight;showMic()}
+ $('log').scrollTop=$('log').scrollHeight;renderBub();showMic()}
 function histText(n){const t=tc();return S.chats[S.lang].filter(m=>!m.hello).slice(-(n||14)).map(m=>(m.r==='me'?'Studente: ':t.name+': ')+m.text).join('\n')}
 const ITERR='Errori tipici degli italiani da correggere sempre: '+ERR.map(e=>`"${e.w}" → "${e.r}"`).join('; ')+'.';
 function persona(){const t=tc(),sc=curScen(),ph=sc?(scenPh(sc)||[]):null;
@@ -832,14 +925,17 @@ const CH=[{t:'Completa 3 scenari',k:'scen',n:3},{t:'Ripassa 30 frasi',k:'rev',n:
 function weekStart(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return dstr(d)}
 function challenge(){const ws=weekStart(),base=new Date(ws+'T12:00'),c=CH[Math.floor(base.getTime()/(7*864e5))%CH.length];let v=0;
  for(let i=0;i<7;i++){const d=dstr(new Date(base.getTime()+i*864e5));if(d>today())break;v+=c.k==='min'?Math.floor((S.days[d]||0)/60):((S.cnt[d]||{})[c.k]||0)}return Object.assign({},c,{v:Math.min(v,c.n),ws})}
+let skPending=false;
+function showStreak(){skPending=false;const n=streakN();$('sk-n').textContent=n;$('sk-t').textContent=n>=7?'Sei fantastico!':n>=3?'Grande, continua così!':n===1?'Si parte!':'Ottimo lavoro!';
+ $('sk-wk').innerHTML=[...Array(7)].map((_,i)=>{const d=addDays(i-6),on=(S.act&&S.act[d])||S.lesson[d]||(S.days[d]||0)>=60;return`<div><i class="${on?'on':''}">${on?'✓':''}</i>${['Do','Lu','Ma','Me','Gi','Ve','Sa'][new Date(d+'T12:00').getDay()]}</div>`}).join('');$('streakov').classList.remove('hide')}
 function checkBadges(silent){S.badges=S.badges||{};
  for(const b of BADGES){if(!S.badges[b[0]]&&b[3]()){S.badges[b[0]]=today();if(!silent)toast('Nuovo badge: '+b[1]+'!')}}
  const c=challenge();if(c.v>=c.n&&!S.chDone[c.ws]){S.chDone[c.ws]=1;S.xp+=50;if(!silent)toast('Sfida della settimana completata! +50 punti')}}
 const MEDAL='<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h4l1 3 1-3h4l-3 6.2A7 7 0 1 1 9.9 8.2zM12 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 1.8 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>';
 async function shareProgress(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),F='ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',wk=weekStats();
- g.fillStyle='#2B4EFF';g.fillRect(0,0,1080,1350);g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(960,160,300,0,7);g.fill();g.beginPath();g.arc(80,1250,220,0,7);g.fill();
+ g.fillStyle='#6B3DF5';g.fillRect(0,0,1080,1350);g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(960,160,300,0,7);g.fill();g.beginPath();g.arc(80,1250,220,0,7);g.fill();
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r[0],y);g.lineTo(x+w-r[1],y);g.quadraticCurveTo(x+w,y,x+w,y+r[1]);g.lineTo(x+w,y+h-r[2]);g.quadraticCurveTo(x+w,y+h,x+w-r[2],y+h);g.lineTo(x+r[3],y+h);g.quadraticCurveTo(x,y+h,x,y+h-r[3]);g.lineTo(x,y+r[0]);g.quadraticCurveTo(x,y,x+r[0],y);g.closePath()};
- g.fillStyle='#fff';rr(90,90,96,96,[28,28,28,8]);g.fill();g.fillStyle='#2B4EFF';rr(114,118,48,34,[9,9,9,9]);g.fill();g.beginPath();g.moveTo(124,150);g.lineTo(122,166);g.lineTo(138,150);g.fill();
+ g.fillStyle='#fff';rr(90,90,96,96,[28,28,28,8]);g.fill();g.fillStyle='#6B3DF5';rr(114,118,48,34,[9,9,9,9]);g.fill();g.beginPath();g.moveTo(124,150);g.lineTo(122,166);g.lineTo(138,150);g.fill();
  g.fillStyle='#fff';g.font=`900 64px ${F}`;g.fillText('Parla',210,158);
  g.font=`700 46px ${F}`;g.fillText((S.name?S.name+' sta imparando ':'Sto imparando ')+LN(),90,320);
  g.font=`900 220px ${F}`;const num=String(streakN()),nw=g.measureText(num).width;g.fillStyle='#FFD23F';g.fillRect(250,470,nw+40,44);g.fillStyle='#fff';g.fillText(num,270,520);
@@ -945,7 +1041,10 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.pplay){if(PR)say(PR.t,S.lang,+D.pplay);return}
  if('prec' in D){pronRec();return}
  if('close' in D){closeSheet();return}
+ if('skclose' in D){$('streakov').classList.add('hide');return}
  if(b.id==='micbtn'){micClick();return}
+ if(b.id==='modebtn'){S.cmode=S.cmode==='chat'?'video':'chat';save();renderChat();return}
+ if(b.id==='kbbtn'){S.kb=!S.kb;save();applyTutor();if(S.kb)$('inp').focus();return}
  if(b.id==='hfbtn'){if(LV){stopLive();return}if(callOn){stopCall();return}liveOn()?startLive():startCall();return}
  if(b.id==='endbtn'){evaluate(!!curScen());return}
  if('tutsheet' in D){tutSheet();return}
