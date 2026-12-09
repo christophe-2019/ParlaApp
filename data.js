@@ -76,14 +76,72 @@ GRAM: {
  es: ['Ser ed estar', 'Pretérito indefinido', 'Pretérito imperfecto', 'Por e para', 'Subjuntivo presente', 'Frase condizionale con si'],
  de: ['Casi: nominativo, accusativo, dativo', 'Perfekt', 'Verbi separabili', "Ordine delle parole nella frase", 'Präteritum', 'Konjunktiv II']
 },
+// ---------- INGLESE PER ITALIANI ----------
+// Frasi intere per categoria: inglese|italiano
+PHR: {
+ 'Lavoro': "Pass me the ladder, please.|Passami la scala, per favore.;The machine is not working.|La macchina non funziona.;I've finished the job.|Ho finito il lavoro.;I need more time.|Mi serve più tempo.;Can you check this for me?|Puoi controllarmi questo?;Where do I sign?|Dove devo firmare?;We're running out of screws.|Stiamo finendo le viti.;The meeting is at nine.|La riunione è alle nove.",
+ 'Casa': "Can you open the window?|Puoi aprire la finestra?;Dinner is ready.|La cena è pronta.;I'm going to bed.|Vado a letto.;The heating is broken.|Il riscaldamento è rotto.;Turn off the light, please.|Spegni la luce, per favore.;We need to buy bread.|Dobbiamo comprare il pane.;Who is at the door?|Chi c'è alla porta?;I'll do the washing up.|Lavo io i piatti.",
+ 'Medico': "I've got a fever.|Ho la febbre.;My back hurts.|Mi fa male la schiena.;I'm allergic to penicillin.|Sono allergico alla penicillina.;I need an appointment.|Mi serve un appuntamento.;I feel dizzy.|Mi gira la testa.;I cut my hand at work.|Mi sono tagliato la mano al lavoro.;Is it serious?|È grave?;Call an ambulance!|Chiama un'ambulanza!",
+ 'Viaggio': "Where is the train station?|Dov'è la stazione?;I'd like to book a room.|Vorrei prenotare una camera.;How long does it take?|Quanto ci vuole?;Is breakfast included?|La colazione è inclusa?;I've lost my passport.|Ho perso il passaporto.;Can you take a photo of us?|Ci fai una foto?;Turn left at the lights.|Gira a sinistra al semaforo.;What time is check-out?|A che ora è il check-out?",
+ 'Scuola': "My son is sick today.|Mio figlio oggi è malato.;What homework do they have?|Che compiti hanno?;When is the parents' meeting?|Quando è il colloquio con i genitori?;I'll pick him up at four.|Lo vengo a prendere alle quattro.;Does she need anything for the trip?|Le serve qualcosa per la gita?;He forgot his lunch box.|Ha dimenticato il portapranzo.;Can I sign the form tomorrow?|Posso firmare il modulo domani?;Thank you for your help.|Grazie per il vostro aiuto."
+},
+SCAT: [
+ {id: 'lavoro', title: 'Al lavoro'},
+ {id: 'cantiere', title: 'Cantiere e officina'},
+ {id: 'vita', title: 'Vita quotidiana'}
+],
+// Scenari guidati: role = cosa fa il tutor; ph = 5 frasi obiettivo (inglese|italiano)
 SCEN: [
- {id: 'colloquio', title: 'Colloquio di lavoro', role: "Tu sei il selezionatore di un'azienda e fai un colloquio allo studente per un posto da tecnico elettricista in officina."},
- {id: 'cliente', title: 'Telefonata con un cliente', role: "Tu sei un cliente che telefona all'officina perché una sua macchina si è guastata e vuoi sapere quando sarà riparata."},
- {id: 'capo', title: 'Spiegare un guasto al capo', role: 'Tu sei il capo reparto. Lo studente deve spiegarti un guasto su una macchina e come lo ha risolto; fai domande precise.'},
- {id: 'medico', title: 'Dal medico', role: 'Tu sei il medico di base. Lo studente ti descrive come sta; fai domande e dai consigli semplici.'},
- {id: 'ristorante', title: 'Al ristorante', role: 'Tu sei il cameriere di un ristorante. Accogli lo studente, presenta il menù e prendi l’ordinazione.'},
- {id: 'albergo', title: 'In albergo', role: "Tu sei il receptionist di un albergo. Lo studente fa il check-in e chiede informazioni sulla città."},
- {id: 'negozio', title: 'In un negozio', role: 'Tu sei il commesso di un negozio di elettronica. Lo studente vuole comprare un telefono e chiede consigli e sconti.'},
- {id: 'strada', title: 'Chiedere indicazioni', role: 'Tu sei un passante. Lo studente ti chiede come arrivare alla stazione e a una farmacia.'}
+ {id: 'permesso', cat: 'lavoro', voc: 'Lavoro', title: 'Chiedere un permesso al capo', role: 'Tu sei il capo reparto. Lo studente ti chiede un giorno di permesso: fai domande sul motivo e su come recupererà le ore.',
+  ph: "Can I talk to you for a minute?|Posso parlarti un minuto?;I need a day off on Friday.|Mi serve un giorno libero venerdì.;I have a doctor's appointment.|Ho un appuntamento dal medico.;I can make up the hours next week.|Posso recuperare le ore la settimana prossima.;Thank you for understanding.|Grazie per la comprensione."},
+ {id: 'rotto', cat: 'lavoro', voc: 'Lavoro', title: 'Dire che un attrezzo è rotto', role: 'Tu sei il responsabile del magazzino attrezzi. Lo studente ti dice che un attrezzo è rotto: chiedi cosa è successo e cosa gli serve.',
+  ph: "The drill is broken.|Il trapano è rotto.;It stopped working this morning.|Ha smesso di funzionare stamattina.;Can I get a new one?|Posso averne uno nuovo?;I need it to finish the job.|Mi serve per finire il lavoro.;Who should I report it to?|A chi devo segnalarlo?"},
+ {id: 'ritardo', cat: 'lavoro', voc: 'Lavoro', title: 'Spiegare un ritardo', role: 'Tu sei il capo. Lo studente arriva tardi al lavoro: chiedi spiegazioni, in modo un po’ severo ma gentile.',
+  ph: "Sorry I'm late.|Scusa il ritardo.;There was a lot of traffic.|C'era molto traffico.;My train was cancelled.|Il mio treno è stato cancellato.;It won't happen again.|Non succederà più.;I'll stay later today.|Oggi resto più a lungo."},
+ {id: 'cliente', cat: 'lavoro', voc: 'Lavoro', title: 'Parlare con un cliente', role: "Tu sei un cliente che porta in officina una macchina guasta. Lo studente lavora in officina e ti deve aiutare.",
+  ph: "How can I help you?|Come posso aiutarla?;Could you describe the problem?|Può descrivere il problema?;We'll fix it by tomorrow.|Lo ripariamo entro domani.;It will cost about two hundred euros.|Costerà circa duecento euro.;I'll call you when it's ready.|La chiamo quando è pronto."},
+ {id: 'colloquio', cat: 'lavoro', voc: 'Lavoro', title: 'Colloquio di lavoro', role: "Tu sei il selezionatore di un'azienda e fai un colloquio allo studente per un posto da tecnico.",
+  ph: "I have five years of experience.|Ho cinque anni di esperienza.;I'm a technician.|Sono un tecnico.;I work well in a team.|Lavoro bene in squadra.;I can start next month.|Posso iniziare il mese prossimo.;What are the working hours?|Quali sono gli orari di lavoro?"},
+ {id: 'attrezzi', cat: 'cantiere', voc: 'Lavoro', title: 'Chiedere gli attrezzi', role: 'Tu sei un collega in cantiere. Lavorate insieme: lo studente ti chiede attrezzi e aiuto.',
+  ph: "Can you pass me the ladder, please?|Mi passi la scala, per favore?;I need a screwdriver.|Mi serve un cacciavite.;Where is the toolbox?|Dov'è la cassetta degli attrezzi?;Hold this for a second.|Tieni questo un secondo.;Put it back when you're done.|Rimettilo a posto quando hai finito."},
+ {id: 'sicurezza', cat: 'cantiere', voc: 'Lavoro', title: 'Parlare di sicurezza', role: 'Tu sei un nuovo collega in cantiere che non conosce le regole di sicurezza. Lo studente ti deve spiegare cosa fare.',
+  ph: "Wear your helmet, please.|Metti il casco, per favore.;Be careful, the floor is wet.|Attento, il pavimento è bagnato.;Turn off the power first.|Prima togli la corrente.;Where is the first aid kit?|Dov'è la cassetta del pronto soccorso?;Stop! It's dangerous.|Fermo! È pericoloso."},
+ {id: 'orari', cat: 'cantiere', voc: 'Lavoro', title: 'Orari e straordinario', role: 'Tu sei il capocantiere. Lo studente ti chiede degli orari, dei turni e dello straordinario.',
+  ph: "What time do we start tomorrow?|A che ora iniziamo domani?;I finish at five.|Finisco alle cinque.;Can I work overtime on Saturday?|Posso fare straordinario sabato?;How much is overtime paid?|Quanto è pagato lo straordinario?;I'm on the night shift this week.|Questa settimana faccio il turno di notte."},
+ {id: 'supermercato', cat: 'vita', voc: 'Casa', title: 'Al supermercato', role: 'Tu sei un commesso del supermercato. Lo studente cerca prodotti e poi paga alla cassa.',
+  ph: "Where can I find the milk?|Dove trovo il latte?;How much is this?|Quanto costa questo?;Can I pay by card?|Posso pagare con la carta?;Do you have a bag?|Ha una busta?;I'd like half a kilo of cheese.|Vorrei mezzo chilo di formaggio."},
+ {id: 'medico', cat: 'vita', voc: 'Medico', title: 'Dal medico', role: 'Tu sei il medico di base. Lo studente ti descrive come sta: fai domande semplici.',
+  ph: "I don't feel well.|Non mi sento bene.;I have a headache.|Ho mal di testa.;It started two days ago.|È iniziato due giorni fa.;Do I need to take anything?|Devo prendere qualcosa?;How many times a day?|Quante volte al giorno?"},
+ {id: 'farmacia', cat: 'vita', voc: 'Medico', title: 'In farmacia', role: 'Tu sei il farmacista. Lo studente chiede qualcosa per il raffreddore.',
+  ph: "I need something for a cold.|Mi serve qualcosa per il raffreddore.;Do I need a prescription?|Serve la ricetta?;Is it OK for children?|Va bene per i bambini?;How often should I take it?|Ogni quanto devo prenderlo?;Are there any side effects?|Ci sono effetti collaterali?"},
+ {id: 'scuola', cat: 'vita', voc: 'Scuola', title: 'A scuola dei figli', role: "Tu sei l'insegnante. Il genitore (lo studente) viene a parlare di sua figlia.",
+  ph: "My daughter is in your class.|Mia figlia è nella sua classe.;How is she doing at school?|Come va a scuola?;She was sick yesterday.|Ieri era malata.;What time does school finish?|A che ora finisce la scuola?;Can I talk to you after class?|Posso parlarle dopo la lezione?"},
+ {id: 'aeroporto', cat: 'vita', voc: 'Viaggio', title: "All'aeroporto", role: "Tu sei l'impiegato al banco del check-in. Lo studente parte per un viaggio.",
+  ph: "Where is the check-in desk?|Dov'è il banco del check-in?;I have one suitcase.|Ho una valigia.;Can I have a window seat?|Posso avere un posto al finestrino?;What time is boarding?|A che ora è l'imbarco?;My flight is delayed.|Il mio volo è in ritardo."},
+ {id: 'ristorante', cat: 'vita', voc: 'Viaggio', title: 'Al ristorante', role: 'Tu sei il cameriere. Accogli lo studente, presenta il menù e prendi l’ordinazione.',
+  ph: "A table for two, please.|Un tavolo per due, per favore.;Can I see the menu?|Posso vedere il menù?;I'd like the chicken, please.|Vorrei il pollo, per favore.;Can I have some water?|Posso avere dell'acqua?;Can we have the bill, please?|Possiamo avere il conto, per favore?"},
+ {id: 'autobus', cat: 'vita', voc: 'Viaggio', title: "Sull'autobus", role: "Tu sei l'autista dell'autobus. Lo studente compra il biglietto e chiede dove scendere.",
+  ph: "Does this bus go to the station?|Questo autobus va alla stazione?;A single ticket, please.|Un biglietto di sola andata, per favore.;How many stops is it?|Quante fermate sono?;Can you tell me when to get off?|Mi dice quando devo scendere?;Is this seat free?|È libero questo posto?"}
+],
+// Errori tipici degli italiani in inglese
+ERR: [
+ {w: 'I have 24 years.', r: "I'm 24 (years old).", why: "Per l'età in inglese si usa to be (essere), non to have."},
+ {w: 'I am agree.', r: 'I agree.', why: 'Agree è già un verbo: non serve am.'},
+ {w: 'I speak small English.', r: 'I speak a little English.', why: 'Un po’ si dice a little, non small.'},
+ {w: 'I have hunger.', r: "I'm hungry.", why: 'Fame, sete, freddo e caldo si dicono con to be: hungry, thirsty, cold, hot.'},
+ {w: 'Can you borrow me your pen?', r: 'Can you lend me your pen?', why: 'Lend = prestare a qualcuno. Borrow = prendere in prestito.'},
+ {w: 'I am here since two years.', r: "I've been here for two years.", why: 'Per una cosa iniziata nel passato e ancora vera si usa have been + for.'},
+ {w: 'People is nice.', r: 'People are nice.', why: 'People è sempre plurale.'},
+ {w: 'I go to home.', r: 'I go home.', why: 'Con home non si mette to.'},
+ {w: 'Can you give me some informations?', r: 'Can you give me some information?', why: 'Information non ha il plurale.'},
+ {w: 'Yesterday I have seen him.', r: 'Yesterday I saw him.', why: 'Con yesterday, last week, ago si usa il passato semplice.'}
+],
+// Test iniziale (inglese)
+ONB: [
+ {q: '___ name is Marco.', o: ['My', 'I', 'Me'], a: 0},
+ {q: 'She ___ 30 years old.', o: ['has', 'is', 'have'], a: 1},
+ {q: 'Yesterday I ___ to work by bus.', o: ['go', 'gone', 'went'], a: 2},
+ {q: 'I ___ here since 2020.', o: ['have lived', 'am living', 'live'], a: 0},
+ {q: 'If I ___ more time, I would study more.', o: ['will have', 'had', 'have'], a: 1}
 ]
 };
