@@ -1,6 +1,6 @@
 // Parla by OBTEC - service worker.
 // Prima prova internet (così vedi sempre l'ultima versione), se non c'è usa la copia salvata (funziona offline).
-const CACHE = 'parla-v13';
+const CACHE = 'parla-v14';
 const FILES = ['./', './index.html', './data.js', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

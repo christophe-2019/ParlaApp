@@ -156,12 +156,8 @@ ONB: [
 // ---------- Tutor da scegliere (aspetto, voce, carattere) ----------
 window.PARLA_DATA.TL = {
  en: [
-  {id:'emma', eye:'#4E8F5A', name:'Emma', m:false, accent:'us', voice:'Kore', skin:'#F6CBA9', hair:'#3a2418', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente','Pratica'], style:'allegra, paziente e pratica'},
-  {id:'james', eye:'#3D6FA8', name:'James', m:true, accent:'gb', voice:'Charon', skin:'#E9B48E', hair:'#2b2b2b', hs:'short', shirt:'#24305A', tags:['Formale','Preciso','Lavoro'], style:'formale e preciso, esperto di lavoro'},
-  {id:'grace', eye:'#5B7C99', name:'Grace', m:false, accent:'gb', voice:'Aoede', skin:'#F3D2BC', hair:'#B9B4AE', hs:'bun', shirt:'#E8D3B9', tags:['Calma','Gentile','Esperta'], style:'calma, gentile ed esperta'},
-  {id:'marcus', name:'Marcus', m:true, accent:'us', voice:'Puck', skin:'#8D5A3B', hair:'#1b1b1b', hs:'buzz', shirt:'#2E5BBA', tags:['Divertente','Energico','Simpatico'], style:'divertente, energico e simpatico'},
-  {id:'olivia', eye:'#3C8FB0', name:'Olivia', m:false, accent:'au', voice:'Leda', skin:'#F5C7A1', hair:'#D9A441', hs:'bob', shirt:'#F28B82', tags:['Solare','Sicura','Creativa'], style:'solare, sicura e creativa'},
-  {id:'daniel', name:'Daniel', m:true, accent:'us', voice:'Orus', skin:'#D7A27A', hair:'#4a3020', hs:'curly', shirt:'#3E6B48', glasses:true, tags:['Tecnico','Diretto','Officina'], style:'tecnico e diretto, esperto di officina, impianti elettrici e PLC'}
+  {id:'emma', name:'Emma', m:false, accent:'us', voice:'Kore', photo:'emmaA', hero:'emmaB', skin:'#F6CBA9', hair:'#6B3A22', hs:'long', shirt:'#FFFFFF', eye:'#4E8F5A', tags:['Dolce','Paziente','Incoraggia sempre'], style:'dolce, paziente, incoraggia sempre lo studente'},
+  {id:'jack', name:'Jack', m:true, accent:'gb', voice:'Puck', photo:'jack', skin:'#F0C4A0', hair:'#5a3a22', hs:'short', shirt:'#8EC5F0', eye:'#5A3A22', tags:['Calmo','Chiaro','Esempi di lavoro'], style:'calmo e chiaro, spiega con esempi presi dal mondo del lavoro'}
  ],
  it: [
   {id:'giulia', eye:'#6B4A2E', name:'Giulia', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#1c1410', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
@@ -170,10 +166,8 @@ window.PARLA_DATA.TL = {
   {id:'luca', name:'Luca', m:true, voice:'Puck', skin:'#D7A27A', hair:'#1b1b1b', hs:'buzz', shirt:'#C0392B', tags:['Divertente','Energico'], style:'divertente ed energico'}
  ],
  fr: [
-  {id:'lea', eye:'#4E8F5A', name:'Léa', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#9a5a2a', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
-  {id:'hugo', name:'Hugo', m:true, voice:'Charon', skin:'#E9B48E', hair:'#4a3020', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
-  {id:'camille', name:'Camille', m:false, voice:'Aoede', skin:'#8D5A3B', hair:'#1b1b1b', hs:'bun', shirt:'#F2C14E', tags:['Calma','Gentile'], style:'calma e gentile'},
-  {id:'louis', eye:'#3D6FA8', name:'Louis', m:true, voice:'Puck', skin:'#F3D2BC', hair:'#C9A14A', hs:'curly', shirt:'#5B7BD5', glasses:true, tags:['Divertente','Curioso'], style:'divertente e curioso'}
+  {id:'sophie', name:'Sophie', m:false, voice:'Aoede', photo:'sophie', skin:'#F7D3BD', hair:'#E6C36A', hs:'long', shirt:'#F7A8C4', eye:'#3C8FB0', tags:['Allegra','Elegante','Parla lentamente'], style:'allegra ed elegante, parla lentamente e con frasi semplici per i principianti'},
+  {id:'lucas', name:'Lucas', m:true, voice:'Orus', photo:'lucas', skin:'#E9B48E', hair:'#1b1b1b', hs:'short', shirt:'#5DBB63', eye:'#4E8F5A', tags:['Divertente','Energico','Vita vera'], style:'divertente ed energico, usa esempi di vita vera'}
  ],
  es: [
   {id:'sofia', name:'Sofía', m:false, voice:'Kore', skin:'#E9B48E', hair:'#22160f', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
@@ -201,3 +195,14 @@ window.PARLA_DATA.FAST = [
  {e:'✈️', t:'In aeroporto', k:'scen', v:'aeroporto'},
  {e:'🎯', t:'Colloquio di lavoro', k:'int', v:'Tecnico o elettricista'}
 ];
+
+// Foto 3D dei tutor, create con Gemini (Nano Banana 2) e salvate sul telefono
+window.PARLA_DATA.PHOTOS = (function(){
+ const STYLE='Stylized 3D animated feature-film character, realistic 3D rendering with soft subsurface skin, soft studio lighting with a gentle rim light, waist-up half-body portrait, centered, looking at the camera, friendly expression, vertical 4:5 framing with some space above the head, smooth clean gradient background, plain clothes with no text, no logo, no watermark, high detail.';
+ return [
+  {k:'emmaA', name:'Emma (saluta)', ref:null, prompt:STYLE+' Character: Emma, a young woman with long wavy chestnut-brown hair, green eyes, a sweet warm smile, wearing a plain white t-shirt without any print. Pose: waving hello with one hand raised. Background: purple fading to soft pink. Personality: sweet, patient, always encouraging.'},
+  {k:'emmaB', name:'Emma (benvenuto)', ref:'emmaA', prompt:'Same character as the reference image: identical face, hair, eyes, clothes, art style, lighting and background. New pose: both arms open wide in a welcoming gesture, an even bigger smile. '+STYLE},
+  {k:'jack', name:'Jack', ref:'emmaA', prompt:'Match exactly the art style, rendering, lighting and framing of the reference image, but this is a different character. '+STYLE+' Character: Jack, a young man with short brown hair, brown eyes, a friendly smile, wearing a plain light-blue t-shirt without any print. Pose: waving hello with one hand. Background: blue gradient. Personality: calm and clear.'},
+  {k:'sophie', name:'Sophie', ref:'emmaA', prompt:'Match exactly the art style, rendering, lighting and framing of the reference image, but this is a different character. '+STYLE+' Character: Sophie, a young woman with long straight blonde hair, blue eyes, a sweet smile, wearing a plain pink t-shirt without any print. Pose: waving hello with one hand. Background: light purple gradient. Personality: cheerful and elegant.'},
+  {k:'lucas', name:'Lucas', ref:'emmaA', prompt:'Match exactly the art style, rendering, lighting and framing of the reference image, but this is a different character. '+STYLE+' Character: Lucas, a young man with short black hair, green eyes, a friendly smile, wearing a plain green t-shirt without any print. Pose: waving hello with one hand. Background: light orange gradient. Personality: fun and energetic.'}
+ ];})();

@@ -256,6 +256,29 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .bd{background:var(--card);border-radius:20px;padding:14px 10px;display:grid;justify-items:center;text-align:center;gap:4px;box-shadow:var(--sh);color:var(--acc)}
 .bd b{font-size:14px;color:var(--ink);line-height:1.2}.bd span{font-size:12px;color:var(--mute);line-height:1.25}.bd.off{opacity:.4;filter:grayscale(1)}
 .lips .mouth,.talking.lips .mouth{animation:none!important;transition:transform .06s linear}
+/* ===== Foto 3D tutor ===== */
+.tav img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.tcard.big{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;position:relative}
+.tcard.big .tav{width:100%;height:auto;aspect-ratio:4/4.2;border-radius:0}
+.tcard.big .tinfo{padding:12px 16px 16px}.tcard.big .tsel{position:absolute;top:12px;right:12px;width:36px;height:36px;font-size:18px}
+.tlang{font-size:15px;color:var(--mute);font-weight:600}
+.hero{display:block;width:100%;padding:0;min-height:0;text-align:left;position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/4.4;max-height:70vh;background:linear-gradient(180deg,#8A5CFF,#D9B7F3);box-shadow:var(--sh);cursor:pointer}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
+.hero .hsvg{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}.hero .hsvg svg{width:90%;height:auto}
+.htx{position:absolute;left:0;right:0;bottom:0;padding:50px 18px 16px;background:linear-gradient(transparent,rgba(20,8,60,.6));color:#fff;display:grid}
+.htx b{font-size:28px;font-weight:900;letter-spacing:-.02em}.htx span{font-size:15px;opacity:.9}
+.hchg{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.9);color:#4A22C9;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.avatar.hasph{position:absolute;inset:0;width:100%;max-width:none}
+.avatar.hasph img{width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block}
+.talking .avatar.hasph img{animation:tbreath 1.2s ease-in-out infinite}
+@keyframes tbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+.talking .avatar.hasph::after{content:"";position:absolute;left:50%;bottom:38%;width:46px;height:14px;transform:translateX(-50%);border-radius:9px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.95) 0 5px,transparent 5px 9px);animation:eq .45s ease-in-out infinite alternate;opacity:.85}
+@keyframes eq{from{clip-path:inset(40% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+#call.chat .cstage{height:auto;background:none;flex:none;margin:4px auto 0;align-items:center;justify-content:center;overflow:visible}
+#call.chat .avatar,#call.chat .avatar.hasph{position:relative;inset:auto;width:96px;height:96px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#B9A3FF,#7C4DFF);box-shadow:var(--sh)}
+#call.chat .avatar svg{width:100%;height:auto}#call.chat .avatar img{width:100%;height:100%;object-fit:cover}
+#call.chat .ring{display:none}
+.genr{display:flex;align-items:center;gap:12px}.genr img,.gph{width:56px;height:70px;border-radius:12px;object-fit:cover;background:var(--bg);flex:none}.genr b{flex:1}
 /* ===== Pratica, tutor, progressi (stile app) ===== */
 .nav{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));border-radius:28px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,38,64,.14);padding:6px 4px}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
@@ -464,7 +487,7 @@ select,input[type=text],input[type=password],input[type=time]{border-radius:14px
 <script src="firebase-config.js"></script>
 <script>
 {
-const {LANGS,TUTORS,W,GRAM,PHR,SCAT,SCEN,ERR,ONB,TL,MODES,FAST}=window.PARLA_DATA;
+const {LANGS,TUTORS,W,GRAM,PHR,SCAT,SCEN,ERR,ONB,TL,MODES,FAST,PHOTOS}=window.PARLA_DATA;
 const LK=Object.keys(LANGS);
 const IV=[0,1,3,7,16,35];
 const LVL={A1:'Principiante',A2:'Base',B1:'Intermedio',B2:'Intermedio avanzato',C1:'Avanzato'};
@@ -737,6 +760,8 @@ function renderHome(){const h=$('v-home');
  const st=S.plan.start||today(),day=Math.max(1,Math.min(30,Math.floor((new Date(today()+'T12:00')-new Date(st+'T12:00'))/864e5)+1)),wd=now.getDay(),wk=weekStats(),sn=streakN();
  h.innerHTML=`<div class="hello"><h2>Ciao${S.name?' '+esc(S.name):''}</h2><p>Oggi facciamo ${g} minuti?</p></div>
  ${late&&m<g?`<div class="banner"><span>Hai 5 minuti? Facciamo 2 frasi insieme.</span><button data-lesson>Iniziamo</button></div>`:''}
+ <button class="hero" data-tutpick>${(()=>{const p=tp(),src=(p.hero&&IMG[p.hero])||tPhoto(p);return src?`<img src="${src}" alt="${esc(tc().name)}">`:`<div class="hsvg">${avatarSVG(Object.assign({},p,{m:tc().m}))}</div>`})()}<div class="htx"><b>${esc(tc().name)}</b><span>Il tuo tutor di ${esc(LN())}${isEN()?' · '+(ACC[tc().accent]||ACC.us)[0].toLowerCase():''}</span></div><span class="hchg">Cambia</span></button>
+ ${['en','fr'].includes(S.lang)&&!tPhoto(tp())?`<button class="ln" data-genopen>Crea le foto 3D dei tutor</button>`:''}
  <button class="parlaora" data-parlaora><span class="pmic"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></span><span class="ptx"><b>Parla ora</b><small>Chiacchiera a voce con ${esc(tc().name)}</small></span></button>
  <div class="today"><div class="tstreak"><b>🔥 ${sn}</b><span>${sn===1?'giorno di fila':'giorni di fila'}</span></div><div class="tmin ${m>=g?'ok':''}"><div class="tminr"><b>${Math.min(m,g)} di ${g} minuti</b><span>${m>=g?'Fatto!':'oggi'}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div></div>
  <div class="lessoncard ${done?'done':''}"><span class="lk">Obiettivo di oggi</span><p class="lt">Impara <mark>5 frasi</mark> ${GOALTXT[S.plan.goal]}</p>
@@ -763,6 +788,32 @@ function renderLesson(){const h=$('v-home'),L=H;
  <button class="go" data-parlaora style="width:100%">Ora usale con il tutor</button><button class="ln" data-lexit style="width:100%">Torna alla home</button></div>`}
 
 /* ---------- PARLA ---------- */
+/* ---------- foto 3D dei tutor (Gemini) ---------- */
+const IMG={};
+const IDB={p:null,open(){return this.p||(this.p=new Promise((ok,ko)=>{const r=indexedDB.open('parla',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))},
+ async get(k){try{const d=await this.open();return await new Promise(ok=>{const q=d.transaction('img').objectStore('img').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
+ async set(k,v){try{const d=await this.open();return await new Promise(ok=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})}catch(e){return false}}};
+async function loadImgs(){let n=0;for(const ph of PHOTOS){const b=await IDB.get(ph.k);if(b){IMG[ph.k]=URL.createObjectURL(b);n++}}if(n)refreshView()}
+function refreshView(){try{applyTutor()}catch(e){}if(view==='home')renderHome();if(view==='prog')renderProg();if(view==='parla')renderChat()}
+const tPhoto=p=>p&&p.photo&&IMG[p.photo]||null;
+const tavHTML=p=>tPhoto(p)?`<img src="${tPhoto(p)}" alt="">`:avatarSVG(p);
+const missingPhotos=()=>PHOTOS.filter(x=>!IMG[x.k]);
+let GEN=null;
+async function blobToB64(b){return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)})}
+async function shrink(blob){const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(blob)});const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}
+async function genOne(ph){const parts=[];if(ph.ref){const rb=await IDB.get(ph.ref);if(rb)parts.push({inlineData:{mimeType:rb.type||'image/jpeg',data:await blobToB64(rb)}})}parts.push({text:ph.prompt});
+ const tries=[['gemini-3.1-flash-image',{responseModalities:['IMAGE'],imageConfig:{aspectRatio:'4:5'}}],['gemini-3.1-flash-image',{responseModalities:['TEXT','IMAGE']}],['gemini-3.1-flash-image-preview',{responseModalities:['TEXT','IMAGE']}],['gemini-2.5-flash-image',{responseModalities:['TEXT','IMAGE']}]];let d,err;
+ for(const[m,g]of tries){try{d=await gem(m,parts,g);if(d)break}catch(e){err=e;if(e.code==='bad_key'||e.code==='rate_limited')throw e}}if(!d)throw err||new Error('img');
+ const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>(x.inlineData||x.inline_data));const id=part&&(part.inlineData||part.inline_data);if(!id)throw new Error('noimg');
+ const raw=new Blob([fromB64(id.data)],{type:id.mimeType||id.mime_type||'image/png'});const sm=await shrink(raw).catch(()=>raw);await IDB.set(ph.k,sm||raw);if(IMG[ph.k])URL.revokeObjectURL(IMG[ph.k]);IMG[ph.k]=URL.createObjectURL(sm||raw)}
+function genSheet(){openSheet(`<h3>Foto 3D dei tutor</h3><p class="note">Le crea Gemini con la tua chiave, una volta sola: poi restano salvate su questo telefono. Ci vogliono circa 1-2 minuti.</p>
+ <div class="tlist">${PHOTOS.map(ph=>{const st=GEN&&GEN.st[ph.k];return`<div class="genr">${IMG[ph.k]?`<img src="${IMG[ph.k]}" alt="">`:'<span class="gph"></span>'}<b>${esc(ph.name)}</b><span class="note">${st==='run'?'Creo…':st==='err'?'Non riuscita':IMG[ph.k]?'Pronta ✓':'Da creare'}</span></div>`}).join('')}</div>
+ ${GEN&&GEN.err?`<p class="note">${esc(GEN.err)}</p>`:''}
+ <button class="go" data-genall ${GEN&&GEN.run?'disabled':''}>${GEN&&GEN.run?'Sto creando le foto…':missingPhotos().length?'Crea le foto':'Ricrea tutte le foto'}</button><button class="ln" data-close>Chiudi</button>`)}
+async function genAll(force){if(!gk()){toast('Serve una chiave Google Gemini: Profilo → Tutor AI.');return}if(GEN&&GEN.run)return;GEN={run:true,st:{},err:''};
+ const list=force?PHOTOS:missingPhotos();if(force||!IMG.emmaA)list.sort((a,b)=>(a.k==='emmaA'?-1:b.k==='emmaA'?1:0));
+ for(const ph of list){GEN.st[ph.k]='run';if(!$('sheetbg').classList.contains('hide'))genSheet();try{await genOne(ph);GEN.st[ph.k]='ok';refreshView()}catch(e){GEN.st[ph.k]='err';GEN.err=e&&e.code?aiErr(e):'Gemini non ha creato l’immagine. Riprova tra poco.'}}
+ GEN.run=false;if(!$('sheetbg').classList.contains('hide'))genSheet();if(!missingPhotos().length)toast('Foto dei tutor pronte!')}
 let AVN=0;
 function tone(hex,amt){let h=String(hex).replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);let r=n>>16&255,g=n>>8&255,b=n&255;const t=amt>0?255:0,k=Math.abs(amt);r=Math.round(r+(t-r)*k);g=Math.round(g+(t-g)*k);b=Math.round(b+(t-b)*k);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function avatarSVG(p,attrs){const u='a'+(++AVN),m=p.m,hair=p.hair,skin=p.skin||(m?'#E9B48E':'#F6CBA9'),shirt=p.shirt||(m?'#24305A':'#FFFFFF'),hs=p.hs||(m?'short':'long'),eye=p.eye||'#5A3A22';
@@ -812,7 +863,7 @@ function avatarSVG(p,attrs){const u='a'+(++AVN),m=p.m,hair=p.hair,skin=p.skin||(
   ${front}
  </g>${p.wave?`<g class="wave"><path d="M2 270 L-6 214 Q-4 196 14 194 L44 192 Q58 194 56 212 L52 270z" fill="url(#sh${u})"/><path d="M28 206 L-26 118" stroke="url(#sk${u})" stroke-width="30" stroke-linecap="round"/><path d="M28 206 L-26 118" stroke="${skin}" stroke-width="30" stroke-linecap="round"/><path d="M36 204 L-14 120" stroke="${sD}" stroke-width="8" stroke-linecap="round" opacity=".35"/>
   <g fill="${skin}"><ellipse cx="-32" cy="100" rx="24" ry="22"/><rect x="-58" y="50" width="11" height="48" rx="5.5" transform="rotate(-18 -52 74)"/><rect x="-45" y="40" width="11" height="54" rx="5.5" transform="rotate(-8 -40 67)"/><rect x="-31" y="40" width="11" height="54" rx="5.5" transform="rotate(2 -26 67)"/><rect x="-18" y="50" width="10" height="46" rx="5" transform="rotate(12 -13 73)"/><rect x="-10" y="86" width="10" height="32" rx="5" transform="rotate(52 -5 102)"/></g><ellipse cx="-38" cy="94" rx="12" ry="8" fill="#fff" opacity=".25"/></g>`:''}</svg>`}
-function applyTutor(){const t=tc(),p=Object.assign({},tp(),{m:t.m}),key=p.id+'|'+t.m;if($('avatar').dataset.k!==key){$('avatar').innerHTML=avatarSVG(p);$('avatar').dataset.k=key}
+function applyTutor(){const t=tc(),p=Object.assign({},tp(),{m:t.m}),ph=tPhoto(p),key=p.id+'|'+t.m+'|'+(ph||'');if($('avatar').dataset.k!==key){$('avatar').innerHTML=ph?`<img class="tphoto" src="${ph}" alt="${esc(p.name)}">`:avatarSVG(p);$('avatar').dataset.k=key;$('avatar').classList.toggle('hasph',!!ph)}
  $('tutname').textContent=t.name+(isEN()?' · '+(ACC[t.accent]||ACC.us)[1]:'');$('call').classList.toggle('chat',S.cmode==='chat');$('form').classList.toggle('hide',!(S.kb||S.cmode==='chat'))}
 function diffMarks(a,b){const A=String(a).split(/\s+/).filter(Boolean),B=String(b).split(/\s+/).filter(Boolean),na=A.map(w=>norm(w).join(' ')),nb=B.map(w=>norm(w).join(' '));
  const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=na[i]===nb[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
@@ -1097,7 +1148,7 @@ function renderProg(){const v=$('v-prog'),wk=weekStats(),lv=['A1','A2','B1','B2'
  <div class="wkrow">${wk7.map(x=>`<div class="${x.d===today()?'td':''}"><i class="${x.on?'on':''}">${x.on?'✓':''}</i>${x.lab}</div>`).join('')}</div></div>
  <div class="card"><div class="krow"><span class="kic" style="background:#FFF3C2">🔖</span><span>Le mie parole salvate</span><b class="kv">${mine.length}</b></div>${mine.length?`<div class="chips">${mine.slice(-8).reverse().map(x=>`<span class="chip sm">${esc(x[0])}</span>`).join('')}</div>`:'<p class="note">Tocca una parola del tutor durante la conversazione per salvarla.</p>'}</div>
  <div class="card"><div class="krow"><span class="kic" style="background:#FFE6E6">❤️</span><span>I miei tutor</span><button class="all" data-tutpick>Cambia ›</button></div>
- ${TL[S.lang].map(p=>`<div class="mytut ${p.id===tc().id?'cur':''}"><span class="tav sm">${avatarSVG(p)}</span><b>${esc(p.name)}</b>${p.id===tc().id?'<span class="note">attuale</span>':''}<span class="hearts">${(S.tstat&&S.tstat[p.id])||0} ❤</span></div>`).join('')}</div>
+ ${TL[S.lang].map(p=>`<div class="mytut ${p.id===tc().id?'cur':''}"><span class="tav sm">${tavHTML(p)}</span><b>${esc(p.name)}</b>${p.id===tc().id?'<span class="note">attuale</span>':''}<span class="hearts">${(S.tstat&&S.tstat[p.id])||0} ❤</span></div>`).join('')}</div>
  <div class="lessoncard ${ch.v>=ch.n?'done':''}"><span class="lk">Sfida della settimana</span><p class="lt" style="font-size:24px">${esc(ch.t)}</p><div class="bar"><i style="width:${ch.v/ch.n*100}%"></i></div><span class="note">${ch.v>=ch.n?'Completata! +50 punti':ch.v+' di '+ch.n+' · si rinnova ogni lunedì'}</span></div>
   <div class="two"><div class="stat"><b>${learnedN()}</b><span>frasi imparate</span></div><div class="stat"><b>${Object.values(S.said).reduce((a,b)=>a+b,0)}</b><span>frasi dette</span></div>
  <div class="stat"><b>${Object.keys(S.badges||{}).length}</b><span>badge</span></div><div class="stat"><b>${S.xp}</b><span>punti</span></div></div>
@@ -1141,8 +1192,13 @@ function loadProv(p){PVD=p;lsk('parla.prov',p);const X=PROV[p];APIKEY=lsk(X.k);M
 function initForm(){$('o-lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v.lang}</option>`).join('');
  $('o-name').value=S.name;$('o-lang').value=S.lang;$('o-level').value=S.level;$('o-goal').value=S.plan.goal;$('o-rate').value=String(S.rate||1);$('o-auto').checked=!!S.auto;$('o-mins').value=String(S.plan.mins||10);$('o-remind').value=S.remind||'19:00';$('o-nat').checked=S.natural!==false;$('o-aipron').checked=S.aipron!==false;$('o-live').checked=S.live!==false;natNote()}
 function natNote(){const n=$('natnote');if(n)n.textContent=gk()?'Voce e pronuncia usano la tua chiave Gemini (anche se per la chat scegli un altro servizio).':'Per attivarle salva una chiave Google Gemini qui sopra: poi puoi tornare a un altro servizio per la chat, la chiave Gemini resta salvata.'}
-function tutCard(p,sel){const acc=p.accent?ACC[p.accent][0]:LANGS[S.lang].lang;return `<button class="tcard ${sel?'sel':''}" data-pickt="${p.id}"><span class="tav">${avatarSVG(p)}</span><span class="tinfo"><b>${esc(p.name)}</b><span class="tacc"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>${esc(acc)}</span><span class="ttags">${p.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</span></span>${sel?'<span class="tsel">✓</span>':''}</button>`}
-function openTutors(){openSheet(`<h3>Scegli il tuo tutor</h3><p class="note">Ognuno ha una voce, un accento e un carattere diversi.</p><div class="tlist">${TL[S.lang].map(p=>tutCard(p,p.id===tc().id)).join('')}</div><button class="ln" data-tutsheet>Personalizza nome e voce</button><button class="ln" data-close>Chiudi</button>`)}
+function tutCard(p,sel,lang){const acc=p.accent?ACC[p.accent][0]:LANGS[lang||S.lang].lang;return `<button class="tcard big ${sel?'sel':''}" data-pickt="${p.id}" data-pl="${lang||S.lang}"><span class="tav">${tavHTML(p)}</span><span class="tinfo"><b>${esc(p.name)}</b><span class="tlang">Tutor di ${esc(LANGS[lang||S.lang].lang.toLowerCase())}</span><span class="tacc"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>${esc(acc)}</span><span class="ttags">${p.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</span></span>${sel?'<span class="tsel">✓</span>':''}</button>`}
+function openTutors(){const others=['en','fr'].filter(l=>l!==S.lang);const hasPh=PHOTOS.some(x=>IMG[x.k]);
+ openSheet(`<h3>Scegli il tuo tutor</h3><p class="note">Ognuno ha una voce, un accento e un carattere diversi.</p>
+ ${!hasPh&&['en','fr'].includes(S.lang)?`<button class="go" data-genopen>Crea le foto 3D dei tutor</button>`:''}
+ <div class="tlist">${TL[S.lang].map(p=>tutCard(p,p.id===tc().id)).join('')}</div>
+ ${others.length?`<h3 style="font-size:18px;margin-top:6px">Altre lingue</h3><div class="tlist">${others.map(l=>TL[l].map(p=>tutCard(p,false,l)).join('')).join('')}</div>`:''}
+ <div class="row"><button class="ln" data-genopen>Foto 3D</button><button class="ln" data-tutsheet>Personalizza</button></div><button class="ln" data-close>Chiudi</button>`)}
 function tutSheet(){const t=tc();openSheet(`<h3>Personalizza il tutor</h3><label style="display:grid;gap:4px;font-weight:700">Nome<input type="text" id="t-name" value="${esc(t.name)}"></label>
  <div class="row"><button class="${t.m?'ln':'dk'}" data-tm="0">Donna</button><button class="${t.m?'dk':'ln'}" data-tm="1">Uomo</button></div>
  ${natOn()?`<span class="note">Voce naturale</span><div class="row">${(t.m?['Charon','Puck','Orus']:['Kore','Aoede','Leda']).map((v,i)=>`<button class="${tutVoice()===v?'dk':'ln'}" data-tv="${v}">Voce ${i+1}</button>`).join('')}</div>${isEN()?'<p class="note">Con la voce naturale l’accento dipende dalla voce scelta; quello sotto vale per il microfono e la voce del telefono.</p>':''}`:''}
@@ -1188,7 +1244,9 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(b.id==='endbtn'){evaluate(!!curScen());return}
  if('tutsheet' in D){tutSheet();return}
  if('tutpick' in D){openTutors();return}
- if(D.pickt){const p=TL[S.lang].find(x=>x.id===D.pickt);if(p){S.tcfg[S.lang]={id:p.id,name:p.name,m:p.m,accent:p.accent||'us',voice:p.voice};const c=S.chats[S.lang];if(c.length===1&&c[0].hello)S.chats[S.lang]=[];save();applyTutor();if(view==='parla')renderChat();openTutors();say(hello())}return}
+ if('genopen' in D){genSheet();return}
+ if('genall' in D){genAll(!missingPhotos().length);genSheet();return}
+ if(D.pickt){if(D.pl&&D.pl!==S.lang){setLang(D.pl);initForm()}const p=TL[S.lang].find(x=>x.id===D.pickt);if(p){S.tcfg[S.lang]={id:p.id,name:p.name,m:p.m,accent:p.accent||'us',voice:p.voice};const c=S.chats[S.lang];if(c.length===1&&c[0].hello)S.chats[S.lang]=[];save();applyTutor();if(view==='parla')renderChat();openTutors();say(hello())}return}
  if(D.tm!=null){const cur=S.tcfg[S.lang],nm=$('t-name').value.trim(),defs=TUTORS[S.lang].map(t=>t.name);cur.m=D.tm==='1';delete cur.voice;if(tp().m!==cur.m){const f=TL[S.lang].find(x=>x.m===cur.m);if(f){cur.id=f.id;cur.voice=f.voice}}cur.name=!nm||defs.includes(nm)?TUTORS[S.lang][+D.tm].name:nm;tutSheet();return}
  if(D.tacc){const cur=S.tcfg[S.lang];cur.name=$('t-name').value.trim()||cur.name;cur.accent=D.tacc;tutSheet();return}
  if(D.tv){const cur=S.tcfg[S.lang];cur.name=$('t-name').value.trim()||cur.name;cur.voice=D.tv;save();tutSheet();say(hello());return}
@@ -1290,7 +1348,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-lastAct<90
 
 /* avvio */
 initForm();loadProv(lsk('parla.prov')||'gemini');if(synth){synth.getVoices();synth.onvoiceschanged=()=>{}}
-checkBadges(true);localSave();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();go('home');if(!S.onb)showOnb();
+checkBadges(true);localSave();loadImgs();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();go('home');if(!S.onb)showOnb();
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').classList.remove('hide')});
 $('inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').classList.add('hide')});
