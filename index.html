@@ -160,11 +160,13 @@ select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radi
 <style>.set{display:grid;gap:14px}.set label{display:grid;gap:4px;font-weight:700;font-size:14px}.set p{margin:0}.tab{padding:0 4px;font-size:15px}</style>
 <div class="panel hide set" id="p-set">
   <h2 style="font-size:22px">Opzioni</h2>
-  <label>Chiave API Anthropic<input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" style="min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px"></label>
-  <label>Modello<select id="model"><option value="claude-haiku-5-5">Claude Haiku 5.5 (veloce, economico)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (più preciso)</option></select></label>
+  <label>Servizio AI<select id="prov"><option value="anthropic">Anthropic (Claude)</option><option value="llama">Meta AI (Llama)</option></select></label>
+  <label><span id="keylbl">Chiave API Anthropic</span><input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" style="min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px"></label>
+  <label>Modello<select id="model"></select></label>
   <div class="row"><button class="go" id="savekey">Salva chiave</button><button id="delkey">Cancella chiave</button></div>
   <p class="note" id="keynote"></p>
-  <p class="note">La chiave resta salvata solo su questo dispositivo e viene inviata solo ad Anthropic. Non scriverla mai nei file su GitHub. La crei su console.anthropic.com → API Keys; lì ti conviene impostare un limite di spesa mensile.</p>
+  <p class="note">Ogni chiave resta salvata solo su questo dispositivo e viene inviata solo al servizio scelto. Non scriverla mai nei file su GitHub.</p>
+  <p class="note" id="provhelp"></p>
   <h3 style="font-size:18px">Installare l'app</h3>
   <p class="note">Android e PC (Chrome o Edge): tocca «Installa app» in alto, oppure menu del browser → Installa app. iPhone: apri il sito in Safari → Condividi → Aggiungi a schermata Home.</p>
 </div>
@@ -238,9 +240,12 @@ function say(text){if(!tts||!text)return;synth.cancel();const u=new SpeechSynthe
  const vs=synth.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(S.lang));u.voice=vs.find(v=>/female|donna|femme|google|samantha|alice|amelie|karen/i.test(v.name))||vs[0]||null;
  u.onstart=()=>setTalk(true);u.onend=u.onerror=()=>setTalk(false);synth.speak(u)}
 
-async function ask(prompt){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:900,messages:[{role:'user',content:prompt}]})});
+async function ask(prompt){const P=PROV[PV];let r;
+ if(PV==='llama')r=await fetch('https://api.llama.com/compat/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+APIKEY},body:JSON.stringify({model:MODEL,max_tokens:900,messages:[{role:'user',content:prompt}]})});
+ else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:900,messages:[{role:'user',content:prompt}]})});
  if(!r.ok){const e=new Error('api');e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403)?'bad_key':'err';throw e}
- const d=await r.json();const t=(d.content||[]).map(c=>c.text||'').join('');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
+ const d=await r.json();const t=PV==='llama'?String(d.choices?.[0]?.message?.content??(d.completion_message?.content?.text||'')):(d.content||[]).map(c=>c.text||'').join('');
+ const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
 
 async function send(text){text=text.trim();if(!text||busy)return;
  if(!sample){$('micnote').textContent='Per parlare con il tutor inserisci la tua chiave API in Opzioni.';return}
@@ -256,7 +261,7 @@ Restituisci SOLO JSON: {"reply":"","correction":"","tip":"","translation":""}`;
   if(j.correction&&j.correction.trim()&&j.correction.trim().toLowerCase()!==text.toLowerCase()){me.fix=j.correction;me.tip=j.tip||''}
   c.push({r:'t',text:String(j.reply||'…'),tr:j.translation||''});S.msgs++;activity(5);busy=false;renderChat();renderStats();
   if(S.auto)say(String(j.reply||''))
- }catch(e){busy=false;c.push({r:'t',text:e&&e.code==='rate_limited'?'Troppe richieste: aspetta un momento e riprova.':e&&e.code==='bad_key'?'Chiave API non valida: controllala in Opzioni.':'Non sono riuscita a rispondere. Controlla la connessione e riprova.',tr:''});renderChat()}
+ }catch(e){busy=false;c.push({r:'t',text:e&&e.code==='rate_limited'?'Troppe richieste: aspetta un momento e riprova.':e&&e.code==='bad_key'?'Chiave API non valida: controllala in Opzioni.':(PV==='llama'?'Meta AI non ha risposto: controlla la chiave o riprova più tardi.':'Non sono riuscita a rispondere. Controlla la connessione e riprova.'),tr:''});renderChat()}
  save()}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
@@ -333,15 +338,22 @@ $('level').value=S.level;$('topic').value=S.topic;$('native').value=S.native;$('
 ['level','topic','native'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.value;save()}));
 $('auto').addEventListener('change',e=>{S.auto=e.target.checked;save()});
 
-let APIKEY='',MODEL='claude-haiku-5-5';
-try{APIKEY=localStorage.getItem('parla.key')||'';MODEL=localStorage.getItem('parla.model')||MODEL}catch(e){}
-sample=APIKEY?true:null;tts=synth?{stop(){synth.cancel();setTalk(false)}}:null;dict=SR?true:null;
+const PROV={
+ anthropic:{lbl:'Chiave API Anthropic',ph:'sk-ant-…',k:'parla.key',m:'parla.model',models:[['claude-haiku-5-5','Claude Haiku 5.5 (veloce, economico)'],['claude-sonnet-5-5','Claude Sonnet 5.5 (più preciso)']],help:'La crei su platform.claude.com → Settings → API keys (serve un credito in Billing). Imposta un limite di spesa mensile.'},
+ llama:{lbl:'Chiave API Meta Llama',ph:'LLM|…',k:'parla.key.llama',m:'parla.model.llama',models:[['Llama-4-Maverick-17B-128E-Instruct-FP8','Llama 4 Maverick (più preciso)'],['Llama-4-Scout-17B-16E-Instruct-FP8','Llama 4 Scout (più veloce)']],help:'La crei su llama.developer.meta.com → API keys (Meta può chiedere di iscriversi prima a una lista d’attesa).'}};
+let PV='anthropic',APIKEY='',MODEL='';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v==='')localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return''}};
+function loadProv(p){PV=p;ls('parla.prov',p);const P=PROV[p];APIKEY=ls(P.k);MODEL=ls(P.m)||P.models[0][0];
+ $('prov').value=p;$('keylbl').textContent=P.lbl;$('apikey').placeholder=P.ph;$('apikey').value=APIKEY;
+ $('model').innerHTML=P.models.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('model').value=MODEL;$('provhelp').textContent=P.help;
+ sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave salvata: lezioni e quiz funzionano, il tutor AI no.'}
+tts=synth?{stop(){synth.cancel();setTalk(false)}}:null;dict=SR?true:null;
 if(synth)synth.getVoices();
-$('model').value=MODEL;$('apikey').value=APIKEY;
-$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave salvata: lezioni e quiz funzionano, il tutor AI no.';
-$('savekey').onclick=()=>{APIKEY=$('apikey').value.trim();MODEL=$('model').value;try{localStorage.setItem('parla.key',APIKEY);localStorage.setItem('parla.model',MODEL)}catch(e){}sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave inserita.'};
-$('delkey').onclick=()=>{APIKEY='';$('apikey').value='';try{localStorage.removeItem('parla.key')}catch(e){}sample=null;$('keynote').textContent='Chiave cancellata da questo dispositivo.'};
-$('model').onchange=e=>{MODEL=e.target.value;try{localStorage.setItem('parla.model',MODEL)}catch(x){}};
+loadProv(ls('parla.prov')||'anthropic');
+$('prov').onchange=e=>loadProv(e.target.value);
+$('savekey').onclick=()=>{APIKEY=$('apikey').value.trim();MODEL=$('model').value;ls(PROV[PV].k,APIKEY);ls(PROV[PV].m,MODEL);sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave inserita.'};
+$('delkey').onclick=()=>{APIKEY='';$('apikey').value='';ls(PROV[PV].k,'');sample=null;$('keynote').textContent='Chiave cancellata da questo dispositivo.'};
+$('model').onchange=e=>{MODEL=e.target.value;ls(PROV[PV].m,MODEL)};
 setLang(S.lang);showMic();
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').classList.remove('hide')});
