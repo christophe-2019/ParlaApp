@@ -35,7 +35,7 @@ Senza chiave funzionano: lezione del giorno, ripasso, mini-giochi, pronuncia, er
 Android/PC: menu del browser → *Installa app*. iPhone: Safari → *Condividi* → *Aggiungi a schermata Home*.
 
 ## Aggiornare l'app
-Carica i file nuovi e in `sw.js` aumenta la versione (ora `parla-v6`).
+Carica i file nuovi e in `sw.js` aumenta la versione (ora `parla-v7`).
 
 ## Note
 - L'app si apre dalla copia salvata sul telefono, quindi è istantanea e funziona anche offline.
