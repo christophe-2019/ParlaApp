@@ -233,6 +233,21 @@ button.card{text-align:left;min-height:0}
 .onb .go{background:var(--acc);text-align:center}
 .onb input{min-height:60px;font-size:20px;background:#fff;color:#0d2238}
 .onb .ok{background:var(--ok)}.onb .ko{background:var(--ko)}
+.onb.welc{background:linear-gradient(180deg,#7B3FF2 0%,#8E5CF7 45%,#D9B7F3 78%,#F3D6E4 100%);place-items:start center;padding:max(28px,env(safe-area-inset-top)) 0 0;overflow-x:hidden}
+.onb.welc .in{width:100%;max-width:520px;gap:0;justify-items:center;text-align:center;display:flex;flex-direction:column;align-items:center;height:calc(100dvh - max(28px,env(safe-area-inset-top)));overflow:hidden}
+.wh{font-size:clamp(38px,10.5vw,56px);font-weight:900;line-height:1.05;letter-spacing:-.03em;color:#fff;padding:0 20px;margin:0 0 18px;flex:none}
+.flags{display:flex;gap:14px;justify-content:center;width:120%;flex:none}
+.flag{width:68px;height:68px;border-radius:50%;box-shadow:0 6px 16px rgba(40,0,90,.25);flex:none;background:#fff}
+.wav{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-start;margin-top:8px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}.wav svg{height:100%;width:auto;max-width:112%;display:block}
+.wave{transform-origin:30px 210px;transform-box:view-box;animation:wv 1.6s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
+.wbadges{flex:none;width:100%;display:flex;justify-content:space-around;padding:6px 10px 14px;color:#3B1A78}
+.wbadges>div{display:flex;align-items:center;gap:2px;max-width:48%}
+.wbadges span{display:grid;line-height:1.1}.wbadges b{font-size:26px;font-weight:900}.wbadges small{font-size:12px;font-weight:600}
+.laur{width:22px;height:46px;flex:none}.laur.r{transform:scaleX(-1)}
+.onb.welc .wbadges{background:none}
+.onb.welc .wgo{flex:none;width:calc(100% - 40px);background:#6B3DF5!important;color:#fff!important;min-height:62px;font-size:21px;border-radius:999px;background:#fff;color:#6B3DF5;text-align:center;box-shadow:0 12px 30px rgba(60,0,120,.3)}
+.wby{flex:none;margin:10px 0 max(14px,env(safe-area-inset-bottom));font-size:13px;font-weight:700;color:#5b3a8a;opacity:.8}
 .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}.dots i.on{background:#fff}
 </style>
 <style>
@@ -760,7 +775,7 @@ function avatarSVG(p,attrs){const m=p.m,hair=p.hair,skin=p.skin||(m?'#E9B48E':'#
   curly:`<g fill="${hair}"><circle cx="78" cy="70" r="20"/><circle cx="102" cy="52" r="22"/><circle cx="132" cy="50" r="22"/><circle cx="158" cy="66" r="20"/><circle cx="170" cy="92" r="14"/><circle cx="70" cy="94" r="14"/></g>`,
   short:`<path d="M62 104c-4-50 26-80 60-80s62 26 56 76c-8-12-14-26-16-40-20 14-58 22-100 44z" fill="${hair}"/>`,
   buzz:`<path d="M66 96c0-42 24-64 54-64s54 22 54 62c-16-12-34-18-54-18s-38 8-54 20z" fill="${hair}" opacity=".9"/>`}[hs]||'';
- return `<svg viewBox="0 0 240 270" ${attrs||''} aria-hidden="true">
+ return `<svg viewBox="${p.wave?'-70 0 310 270':'0 0 240 270'}" ${attrs||''} aria-hidden="true">
  <path d="M14 270c6-58 50-86 106-86s100 28 106 86z" fill="${shirt}"/>
  ${m?`<path d="M92 186l28 26 28-26 8 8-36 30-36-30z" fill="${light?'#24305A':'#FFFFFF'}" opacity=".85"/>`:`<path d="M90 188q30 26 60 0" fill="none" stroke="${light?'#C9B8FF':'rgba(255,255,255,.6)'}" stroke-width="6" stroke-linecap="round"/>`}
  <path d="M100 158h40v34c-8 12-32 12-40 0z" fill="${sh}"/>
@@ -777,7 +792,8 @@ function avatarSVG(p,attrs){const m=p.m,hair=p.hair,skin=p.skin||(m?'#E9B48E':'#
   <circle cx="84" cy="136" r="9" fill="#FF8F7A" opacity=".3"/><circle cx="156" cy="136" r="9" fill="#FF8F7A" opacity=".3"/>
   <g class="mouth"><ellipse cx="120" cy="152" rx="15" ry="9" fill="#7A2230"/><path d="M108 150q12 6 24 0" fill="#fff" opacity=".85"/></g>
   ${front}
- </g></svg>`}
+ </g>${p.wave?`<g class="wave"><path d="M2 270 L-6 214 Q-4 196 14 194 L44 192 Q58 194 56 212 L52 270z" fill="${shirt}"/><path d="M28 206 L-26 118" stroke="${skin}" stroke-width="30" stroke-linecap="round"/>
+  <g fill="${skin}"><ellipse cx="-32" cy="100" rx="24" ry="22"/><rect x="-58" y="50" width="11" height="48" rx="5.5" transform="rotate(-18 -52 74)"/><rect x="-45" y="40" width="11" height="54" rx="5.5" transform="rotate(-8 -40 67)"/><rect x="-31" y="40" width="11" height="54" rx="5.5" transform="rotate(2 -26 67)"/><rect x="-18" y="50" width="10" height="46" rx="5" transform="rotate(12 -13 73)"/><rect x="-10" y="86" width="10" height="32" rx="5" transform="rotate(52 -5 102)"/></g></g>`:''}</svg>`}
 function applyTutor(){const t=tc(),p=Object.assign({},tp(),{m:t.m}),key=p.id+'|'+t.m;if($('avatar').dataset.k!==key){$('avatar').innerHTML=avatarSVG(p);$('avatar').dataset.k=key}
  $('tutname').textContent=t.name+(isEN()?' · '+(ACC[t.accent]||ACC.us)[1]:'');$('call').classList.toggle('chat',S.cmode==='chat');$('form').classList.toggle('hide',!(S.kb||S.cmode==='chat'))}
 function diffMarks(a,b){const A=String(a).split(/\s+/).filter(Boolean),B=String(b).split(/\s+/).filter(Boolean),na=A.map(w=>norm(w).join(' ')),nb=B.map(w=>norm(w).join(' '));
@@ -1075,9 +1091,22 @@ function renderProg(){const v=$('v-prog'),wk=weekStats(),lv=['A1','A2','B1','B2'
  <button class="go" data-share>Condividi i miei progressi</button>`}
 
 /* ---------- ONBOARDING ---------- */
-let OB={step:0,ok:0,ans:null,i:0};
+let OB={step:'w',ok:0,ans:null,i:0};
+const FLAG={es:'<rect width="60" height="60" fill="#C60B1E"/><rect y="15" width="60" height="30" fill="#FFC400"/>',
+ it:'<rect width="20" height="60" fill="#009246"/><rect x="20" width="20" height="60" fill="#fff"/><rect x="40" width="20" height="60" fill="#CE2B37"/>',
+ en:'<rect width="60" height="60" fill="#012169"/><path d="M0 0L60 60M60 0L0 60" stroke="#fff" stroke-width="12"/><path d="M0 0L60 60M60 0L0 60" stroke="#C8102E" stroke-width="4"/><path d="M30 0v60M0 30h60" stroke="#fff" stroke-width="18"/><path d="M30 0v60M0 30h60" stroke="#C8102E" stroke-width="10"/>',
+ fr:'<rect width="20" height="60" fill="#0055A4"/><rect x="20" width="20" height="60" fill="#fff"/><rect x="40" width="20" height="60" fill="#EF4135"/>',
+ de:'<rect width="60" height="20" fill="#000"/><rect y="20" width="60" height="20" fill="#DD0000"/><rect y="40" width="60" height="20" fill="#FFCE00"/>'};
+const flag=k=>`<svg viewBox="0 0 60 60" class="flag"><defs><clipPath id="fc${k}"><circle cx="30" cy="30" r="30"/></clipPath></defs><g clip-path="url(#fc${k})">${FLAG[k]}</g></svg>`;
+const LAUREL='<svg viewBox="0 0 30 60" class="laur"><g fill="#C79A2B"><path d="M22 58C8 50 4 34 8 18" stroke="#C79A2B" stroke-width="2.5" fill="none"/><ellipse cx="7" cy="16" rx="3.5" ry="7" transform="rotate(-10 7 16)"/><ellipse cx="4.5" cy="28" rx="3.5" ry="7" transform="rotate(-30 4.5 28)"/><ellipse cx="6" cy="40" rx="3.5" ry="7" transform="rotate(-50 6 40)"/><ellipse cx="12" cy="50" rx="3.5" ry="7" transform="rotate(-70 12 50)"/><ellipse cx="14" cy="24" rx="3" ry="6" transform="rotate(30 14 24)"/><ellipse cx="15" cy="36" rx="3" ry="6" transform="rotate(15 15 36)"/></g></svg>';
 function showOnb(){$('onb').classList.remove('hide');renderOnb()}
 function renderOnb(){const o=$('onbin'),dots=n=>`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+ if(OB.step==='w'){$('onb').classList.add('welc');const p=Object.assign({},TL.en[0],{wave:true});
+  o.innerHTML=`<h1 class="wh">Impara le lingue con tutor AI</h1><div class="flags">${['es','it','en','fr','de'].map(flag).join('')}</div>
+  <div class="wav">${avatarSVG(p)}</div>
+  <div class="wbadges"><div>${LAUREL}<span><b>5 lingue</b><small>da imparare</small></span>${LAUREL.replace('class="laur"','class="laur r"')}</div><div>${LAUREL}<span><b>24/7</b><small>tutor sempre con te</small></span>${LAUREL.replace('class="laur"','class="laur r"')}</div></div>
+  <button class="go wgo" data-obstart>Inizia</button><p class="wby">by OBTEC</p>`;return}
+ $('onb').classList.remove('welc');
  if(OB.step===0){o.innerHTML=`${dots(0)}<h2>Ciao! Sono il tuo tutor di inglese.</h2><p>Come ti chiami?</p><input type="text" id="ob-name" value="${esc(S.name)}" autocomplete="given-name" placeholder="Il tuo nome"><button class="go" data-ob="name">Avanti</button>`;return}
  if(OB.step===1){o.innerHTML=`${dots(1)}<h2>Perché vuoi imparare l'inglese?</h2>${[['lavoro','Per il lavoro'],['viaggi','Per viaggiare'],['vita','Per la vita di tutti i giorni']].map(([k,t])=>`<button data-obgoal="${k}">${t}</button>`).join('')}`;return}
  if(OB.step===2){o.innerHTML=`${dots(2)}<h2>Quanto tempo hai al giorno?</h2>${[5,10,15].map(m=>`<button data-obmins="${m}">${m} minuti${m===10?' (consigliato)':''}</button>`).join('')}`;return}
@@ -1111,6 +1140,7 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  const wsp=e.target.closest('.w');if(wsp){openWord(wsp.dataset.word,+wsp.dataset.mi);return}
  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(D.go){go(D.go);return}
+ if('obstart' in D){OB.step=0;renderOnb();return}
  if(D.ob==='name'){S.name=$('ob-name').value.trim().slice(0,30);OB.step=1;renderOnb();return}
  if(D.obgoal){S.plan.goal=D.obgoal;OB.step=2;renderOnb();return}
  if(D.obmins){S.plan.mins=+D.obmins;OB.step=3;OB.i=0;OB.ok=0;OB.ans=null;renderOnb();return}
