@@ -156,35 +156,35 @@ ONB: [
 // ---------- Tutor da scegliere (aspetto, voce, carattere) ----------
 window.PARLA_DATA.TL = {
  en: [
-  {id:'emma', name:'Emma', m:false, accent:'us', voice:'Kore', skin:'#F6CBA9', hair:'#3a2418', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente','Pratica'], style:'allegra, paziente e pratica'},
-  {id:'james', name:'James', m:true, accent:'gb', voice:'Charon', skin:'#E9B48E', hair:'#2b2b2b', hs:'short', shirt:'#24305A', tags:['Formale','Preciso','Lavoro'], style:'formale e preciso, esperto di lavoro'},
-  {id:'grace', name:'Grace', m:false, accent:'gb', voice:'Aoede', skin:'#F3D2BC', hair:'#B9B4AE', hs:'bun', shirt:'#E8D3B9', tags:['Calma','Gentile','Esperta'], style:'calma, gentile ed esperta'},
+  {id:'emma', eye:'#4E8F5A', name:'Emma', m:false, accent:'us', voice:'Kore', skin:'#F6CBA9', hair:'#3a2418', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente','Pratica'], style:'allegra, paziente e pratica'},
+  {id:'james', eye:'#3D6FA8', name:'James', m:true, accent:'gb', voice:'Charon', skin:'#E9B48E', hair:'#2b2b2b', hs:'short', shirt:'#24305A', tags:['Formale','Preciso','Lavoro'], style:'formale e preciso, esperto di lavoro'},
+  {id:'grace', eye:'#5B7C99', name:'Grace', m:false, accent:'gb', voice:'Aoede', skin:'#F3D2BC', hair:'#B9B4AE', hs:'bun', shirt:'#E8D3B9', tags:['Calma','Gentile','Esperta'], style:'calma, gentile ed esperta'},
   {id:'marcus', name:'Marcus', m:true, accent:'us', voice:'Puck', skin:'#8D5A3B', hair:'#1b1b1b', hs:'buzz', shirt:'#2E5BBA', tags:['Divertente','Energico','Simpatico'], style:'divertente, energico e simpatico'},
-  {id:'olivia', name:'Olivia', m:false, accent:'au', voice:'Leda', skin:'#F5C7A1', hair:'#D9A441', hs:'bob', shirt:'#F28B82', tags:['Solare','Sicura','Creativa'], style:'solare, sicura e creativa'},
+  {id:'olivia', eye:'#3C8FB0', name:'Olivia', m:false, accent:'au', voice:'Leda', skin:'#F5C7A1', hair:'#D9A441', hs:'bob', shirt:'#F28B82', tags:['Solare','Sicura','Creativa'], style:'solare, sicura e creativa'},
   {id:'daniel', name:'Daniel', m:true, accent:'us', voice:'Orus', skin:'#D7A27A', hair:'#4a3020', hs:'curly', shirt:'#3E6B48', glasses:true, tags:['Tecnico','Diretto','Officina'], style:'tecnico e diretto, esperto di officina, impianti elettrici e PLC'}
  ],
  it: [
-  {id:'giulia', name:'Giulia', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#1c1410', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
+  {id:'giulia', eye:'#6B4A2E', name:'Giulia', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#1c1410', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'marco', name:'Marco', m:true, voice:'Charon', skin:'#E9B48E', hair:'#3b2a1e', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
   {id:'chiara', name:'Chiara', m:false, voice:'Aoede', skin:'#F3D2BC', hair:'#7A3E1D', hs:'curly', shirt:'#9BC4A6', tags:['Calma','Chiara'], style:'calma e chiara'},
   {id:'luca', name:'Luca', m:true, voice:'Puck', skin:'#D7A27A', hair:'#1b1b1b', hs:'buzz', shirt:'#C0392B', tags:['Divertente','Energico'], style:'divertente ed energico'}
  ],
  fr: [
-  {id:'lea', name:'Léa', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#9a5a2a', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
+  {id:'lea', eye:'#4E8F5A', name:'Léa', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#9a5a2a', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'hugo', name:'Hugo', m:true, voice:'Charon', skin:'#E9B48E', hair:'#4a3020', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
   {id:'camille', name:'Camille', m:false, voice:'Aoede', skin:'#8D5A3B', hair:'#1b1b1b', hs:'bun', shirt:'#F2C14E', tags:['Calma','Gentile'], style:'calma e gentile'},
-  {id:'louis', name:'Louis', m:true, voice:'Puck', skin:'#F3D2BC', hair:'#C9A14A', hs:'curly', shirt:'#5B7BD5', glasses:true, tags:['Divertente','Curioso'], style:'divertente e curioso'}
+  {id:'louis', eye:'#3D6FA8', name:'Louis', m:true, voice:'Puck', skin:'#F3D2BC', hair:'#C9A14A', hs:'curly', shirt:'#5B7BD5', glasses:true, tags:['Divertente','Curioso'], style:'divertente e curioso'}
  ],
  es: [
   {id:'sofia', name:'Sofía', m:false, voice:'Kore', skin:'#E9B48E', hair:'#22160f', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'diego', name:'Diego', m:true, voice:'Charon', skin:'#D7A27A', hair:'#1d1d1d', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
-  {id:'lucia', name:'Lucía', m:false, voice:'Aoede', skin:'#F5C7A1', hair:'#6B3A1E', hs:'bob', shirt:'#E57373', tags:['Solare','Sicura'], style:'solare e sicura'},
+  {id:'lucia', eye:'#4E8F5A', name:'Lucía', m:false, voice:'Aoede', skin:'#F5C7A1', hair:'#6B3A1E', hs:'bob', shirt:'#E57373', tags:['Solare','Sicura'], style:'solare e sicura'},
   {id:'javier', name:'Javier', m:true, voice:'Puck', skin:'#8D5A3B', hair:'#1b1b1b', hs:'curly', shirt:'#3E6B48', tags:['Divertente','Energico'], style:'divertente ed energico'}
  ],
  de: [
-  {id:'anna', name:'Anna', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#b8862f', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
+  {id:'anna', eye:'#3D6FA8', name:'Anna', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#b8862f', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'lukas', name:'Lukas', m:true, voice:'Charon', skin:'#F3D2BC', hair:'#5a3c22', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
-  {id:'lena', name:'Lena', m:false, voice:'Aoede', skin:'#F5C7A1', hair:'#B9B4AE', hs:'bun', shirt:'#9BC4A6', tags:['Calma','Precisa'], style:'calma e precisa'},
+  {id:'lena', eye:'#5B7C99', name:'Lena', m:false, voice:'Aoede', skin:'#F5C7A1', hair:'#B9B4AE', hs:'bun', shirt:'#9BC4A6', tags:['Calma','Precisa'], style:'calma e precisa'},
   {id:'felix', name:'Felix', m:true, voice:'Puck', skin:'#E9B48E', hair:'#C9A14A', hs:'buzz', shirt:'#C0392B', glasses:true, tags:['Divertente','Tecnico'], style:'divertente e tecnico'}
  ]
 };
