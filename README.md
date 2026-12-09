@@ -12,8 +12,34 @@ App come Praktika, pensata per italiani adulti che lavorano: prima lingua **ingl
 All'inizio: nome, obiettivo, minuti al giorno e test di 5 domande → piano personale.
 Pronuncia: voto da 1 a 100, parole giuste in verde e da sistemare in rosso, «Ascolta» normale e lento.
 
+## Novità
+- **Conversazione in tempo reale (Gemini Live):** «Parla ora» e «Mani libere» aprono una telefonata vera con il tutor; puoi interromperlo. Se non è disponibile, l'app usa le mani libere classiche.
+- **Labbra sincronizzate:** la bocca dell'avatar segue la voce.
+- **Inglese tecnico:** categoria «Tecnico» e 3 scenari (guasto PLC, quadro elettrico, manutenzione).
+- **Scrivi con me:** dall'italiano a email e messaggi in inglese, con frasi chiave.
+- **Storie da ascoltare** con 3 domande.
+- **Badge e sfida della settimana**, **immagine dei progressi** da condividere.
+
+## Account e cloud (facoltativo, gratis)
+1. Vai su console.firebase.google.com → **Aggiungi progetto** (Google Analytics non serve).
+2. **Aggiungi app → Web** (icona `</>`), dai un nome e copia l'oggetto `firebaseConfig`.
+3. Apri `firebase-config.js` su GitHub (matita per modificare) e sostituisci `null` con la configurazione: `window.PARLA_FIREBASE = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };`
+4. **Authentication → Inizia → Google → Attiva**. In **Impostazioni → Domini autorizzati** aggiungi `christophe-2019.github.io`.
+5. **Firestore Database → Crea database** (modalità produzione), poi in **Regole** incolla:
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+6. Nell'app: **Opzioni → Account e cloud → Accedi con Google**. I progressi si salvano da soli e li ritrovi su ogni telefono.
+
 ## Pubblicarla su GitHub Pages
-Carica tutti i file (`index.html`, `data.js`, `manifest.json`, `sw.js`, icone, README) e attiva **Settings → Pages → main / (root)**.
+Carica tutti i file (`index.html`, `data.js`, `firebase-config.js`, `manifest.json`, `sw.js`, icone, README) e attiva **Settings → Pages → main / (root)**.
 
 ## Funzioni con Gemini (consigliate)
 - **Voce naturale:** il tutor parla con una voce umana (Gemini TTS); 3 voci da donna e 3 da uomo in *Cambia tutor*.
@@ -35,7 +61,7 @@ Senza chiave funzionano: lezione del giorno, ripasso, mini-giochi, pronuncia, er
 Android/PC: menu del browser → *Installa app*. iPhone: Safari → *Condividi* → *Aggiungi a schermata Home*.
 
 ## Aggiornare l'app
-Carica i file nuovi e in `sw.js` aumenta la versione (ora `parla-v7`).
+Carica i file nuovi e in `sw.js` aumenta la versione (ora `parla-v8`).
 
 ## Note
 - L'app si apre dalla copia salvata sul telefono, quindi è istantanea e funziona anche offline.

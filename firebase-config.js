@@ -1,0 +1,14 @@
+// Parla by OBTEC - account e salvataggio nel cloud (facoltativo).
+// 1. Crea un progetto gratuito su https://console.firebase.google.com
+// 2. Aggiungi un'app Web e copia qui sotto la configurazione che ti mostra Firebase.
+// 3. Segui le istruzioni nel README (Autenticazione Google, Firestore e regole).
+// Questi dati non sono segreti: possono stare su GitHub. NON mettere qui le chiavi API dell'AI.
+window.PARLA_FIREBASE = null;
+/* Esempio:
+window.PARLA_FIREBASE = {
+  apiKey: "...",
+  authDomain: "tuo-progetto.firebaseapp.com",
+  projectId: "tuo-progetto",
+  appId: "..."
+};
+*/

@@ -80,6 +80,7 @@ GRAM: {
 // Frasi intere per categoria: inglese|italiano
 PHR: {
  'Lavoro': "Pass me the ladder, please.|Passami la scala, per favore.;The machine is not working.|La macchina non funziona.;I've finished the job.|Ho finito il lavoro.;I need more time.|Mi serve più tempo.;Can you check this for me?|Puoi controllarmi questo?;Where do I sign?|Dove devo firmare?;We're running out of screws.|Stiamo finendo le viti.;The meeting is at nine.|La riunione è alle nove.",
+ 'Tecnico': "Turn off the main switch.|Spegni l'interruttore generale.;The fuse has blown.|Il fusibile è saltato.;Check the sensor.|Controlla il sensore.;The contactor is not closing.|Il contattore non chiude.;Upload the program to the PLC.|Carica il programma nel PLC.;The input is not active.|L'ingresso non è attivo.;The cable is damaged.|Il cavo è danneggiato.;We need to update the wiring diagram.|Dobbiamo aggiornare lo schema elettrico.;The emergency stop is pressed.|Il pulsante di emergenza è premuto.;Measure the current.|Misura la corrente.",
  'Casa': "Can you open the window?|Puoi aprire la finestra?;Dinner is ready.|La cena è pronta.;I'm going to bed.|Vado a letto.;The heating is broken.|Il riscaldamento è rotto.;Turn off the light, please.|Spegni la luce, per favore.;We need to buy bread.|Dobbiamo comprare il pane.;Who is at the door?|Chi c'è alla porta?;I'll do the washing up.|Lavo io i piatti.",
  'Medico': "I've got a fever.|Ho la febbre.;My back hurts.|Mi fa male la schiena.;I'm allergic to penicillin.|Sono allergico alla penicillina.;I need an appointment.|Mi serve un appuntamento.;I feel dizzy.|Mi gira la testa.;I cut my hand at work.|Mi sono tagliato la mano al lavoro.;Is it serious?|È grave?;Call an ambulance!|Chiama un'ambulanza!",
  'Viaggio': "Where is the train station?|Dov'è la stazione?;I'd like to book a room.|Vorrei prenotare una camera.;How long does it take?|Quanto ci vuole?;Is breakfast included?|La colazione è inclusa?;I've lost my passport.|Ho perso il passaporto.;Can you take a photo of us?|Ci fai una foto?;Turn left at the lights.|Gira a sinistra al semaforo.;What time is check-out?|A che ora è il check-out?",
@@ -88,6 +89,7 @@ PHR: {
 SCAT: [
  {id: 'lavoro', title: 'Al lavoro'},
  {id: 'cantiere', title: 'Cantiere e officina'},
+ {id: 'tecnico', title: 'Tecnico: elettrico e PLC'},
  {id: 'vita', title: 'Vita quotidiana'}
 ],
 // Scenari guidati: role = cosa fa il tutor; ph = 5 frasi obiettivo (inglese|italiano)
@@ -108,6 +110,12 @@ SCEN: [
   ph: "Wear your helmet, please.|Metti il casco, per favore.;Be careful, the floor is wet.|Attento, il pavimento è bagnato.;Turn off the power first.|Prima togli la corrente.;Where is the first aid kit?|Dov'è la cassetta del pronto soccorso?;Stop! It's dangerous.|Fermo! È pericoloso."},
  {id: 'orari', cat: 'cantiere', voc: 'Lavoro', title: 'Orari e straordinario', role: 'Tu sei il capocantiere. Lo studente ti chiede degli orari, dei turni e dello straordinario.',
   ph: "What time do we start tomorrow?|A che ora iniziamo domani?;I finish at five.|Finisco alle cinque.;Can I work overtime on Saturday?|Posso fare straordinario sabato?;How much is overtime paid?|Quanto è pagato lo straordinario?;I'm on the night shift this week.|Questa settimana faccio il turno di notte."},
+ {id: 'guastoplc', cat: 'tecnico', voc: 'Tecnico', title: 'Spiegare un guasto sul PLC', role: "Tu sei il tecnico dell'assistenza del fornitore della macchina, al telefono. Lo studente ti spiega un guasto: fai domande precise (allarmi, ingressi, uscite, ultime modifiche).",
+  ph: "The PLC is in stop mode.|Il PLC è in stop.;There's an error on the HMI.|C'è un errore sul pannello operatore.;The motor doesn't start.|Il motore non parte.;I checked the wiring.|Ho controllato il cablaggio.;Can you send me the manual?|Mi può mandare il manuale?"},
+ {id: 'quadro', cat: 'tecnico', voc: 'Tecnico', title: 'Lavorare su un quadro elettrico', role: 'Tu sei un collega tecnico straniero che lavora con lo studente su un quadro elettrico. Parlate di sicurezza, misure e collegamenti.',
+  ph: "Is the panel isolated?|Il quadro è sezionato?;We need to lock out the main switch.|Dobbiamo bloccare l'interruttore generale.;The breaker has tripped.|È scattato l'interruttore.;Check the voltage with the multimeter.|Controlla la tensione con il multimetro.;This wire goes to terminal 12.|Questo filo va al morsetto 12."},
+ {id: 'manutenzione', cat: 'tecnico', voc: 'Tecnico', title: 'Manutenzione e consegna lavori', role: 'Tu sei il responsabile di produzione di un cliente estero. Chiedi allo studente com’è andata la manutenzione della macchina e quando potete ripartire.',
+  ph: "The maintenance is finished.|La manutenzione è finita.;I replaced the sensor.|Ho sostituito il sensore.;The machine is ready for testing.|La macchina è pronta per il collaudo.;We need a spare part.|Ci serve un pezzo di ricambio.;I'll write a report.|Scrivo un rapporto."},
  {id: 'supermercato', cat: 'vita', voc: 'Casa', title: 'Al supermercato', role: 'Tu sei un commesso del supermercato. Lo studente cerca prodotti e poi paga alla cassa.',
   ph: "Where can I find the milk?|Dove trovo il latte?;How much is this?|Quanto costa questo?;Can I pay by card?|Posso pagare con la carta?;Do you have a bag?|Ha una busta?;I'd like half a kilo of cheese.|Vorrei mezzo chilo di formaggio."},
  {id: 'medico', cat: 'vita', voc: 'Medico', title: 'Dal medico', role: 'Tu sei il medico di base. Lo studente ti descrive come sta: fai domande semplici.',

@@ -195,12 +195,15 @@ button.card{text-align:left;min-height:0}
     <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="o-auto" style="width:22px;height:22px"> Il tutor legge ad alta voce</label>
     <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="o-nat" style="width:22px;height:22px"> Voce naturale (Gemini)</label>
     <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="o-aipron" style="width:22px;height:22px"> Pronuncia ascoltata dall'AI (Gemini)</label>
+    <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="o-live" style="width:22px;height:22px"> Conversazione in tempo reale (Gemini Live)</label>
     <p class="note" id="natnote"></p>
     <h3>Obiettivo e promemoria</h3>
     <label>Minuti al giorno<select id="o-mins"><option value="5">5 minuti</option><option value="10">10 minuti</option><option value="15">15 minuti</option><option value="20">20 minuti</option></select></label>
     <label>Promemoria serale<input type="time" id="o-remind"></label>
     <button class="ln" id="icsbtn">Aggiungi il promemoria al calendario</button>
     <p class="note">Scarica un evento che si ripete ogni giorno: aprilo e aggiungilo al calendario, che ti avviserà.</p>
+    <h3>Account e cloud</h3>
+    <div id="acct" style="display:grid;gap:10px"></div>
     <h3>Backup</h3>
     <div class="row"><button class="ln" id="expbtn">Salva backup</button><button class="ln" id="impbtn">Carica backup</button></div>
     <input type="file" id="impfile" accept=".json,application/json" class="hide">
@@ -237,6 +240,11 @@ button.card{text-align:left;min-height:0}
 .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}.dots i.on{background:#fff}
 </style>
 <style>
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;font:inherit;font-size:16px;color:inherit;resize:vertical}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.bd{background:var(--card);border-radius:20px;padding:14px 10px;display:grid;justify-items:center;text-align:center;gap:4px;box-shadow:var(--sh);color:var(--acc)}
+.bd b{font-size:14px;color:var(--ink);line-height:1.2}.bd span{font-size:12px;color:var(--mute);line-height:1.25}.bd.off{opacity:.4;filter:grayscale(1)}
+.lips .mouth,.talking.lips .mouth{animation:none!important;transition:transform .06s linear}
 /* ===== Tema "fumetto": inchiostro, cobalto, evidenziatore ===== */
 :root{--bg:light-dark(#F4F6FA,#0D1525);--card:light-dark(#FFFFFF,#152039);--ink:light-dark(#142640,#E9EEF8);--mute:light-dark(#5D6A80,#97A5BD);--line:light-dark(#E2E7EF,#243251);--acc:#2B4EFF;--accs:light-dark(#ECF0FF,#1B2A5E);--hi:#FFD23F;--his:light-dark(#FFF3C2,#3B3214);--ok:#12A150;--oks:light-dark(#E2F6E9,#11331F);--ko:#E5484D;--sh:0 1px 2px rgba(20,38,64,.05),0 4px 16px rgba(20,38,64,.05)}
 body{letter-spacing:-.005em}
@@ -328,6 +336,7 @@ select,input[type=text],input[type=password],input[type=time]{border-radius:14px
 <div class="onb hide" id="onb"><div class="in" id="onbin"></div></div>
 
 <script src="data.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 {
 const {LANGS,TUTORS,W,GRAM,PHR,SCAT,SCEN,ERR,ONB}=window.PARLA_DATA;
@@ -345,20 +354,21 @@ const split=s=>s.split(';').map(x=>x.split('|'));
 const per=f=>{const o={};LK.forEach(k=>o[k]=f(k));return o};
 const tdef=k=>{const t=TUTORS[k][0];return{name:t.name,m:t.m,accent:'us'}};
 const PERK={chats:()=>[],srs:()=>({}),mine:()=>[],tcfg:tdef,scen:()=>null,sph:()=>({}),learned:()=>[],custom:()=>[]};
-function defaults(){const d={v:3,onb:false,name:'',lang:'en',level:'A2',auto:true,rate:1,xp:0,streak:{last:'',n:0},hist:[],days:{},said:{},lesson:{},scenDone:{},plan:{goal:'lavoro',mins:10,start:''},remind:'19:00',gcache:{}};for(const k in PERK)d[k]=per(PERK[k]);return d}
+function defaults(){const d={v:3,onb:false,name:'',lang:'en',level:'A2',auto:true,rate:1,xp:0,streak:{last:'',n:0},best:0,bestPron:0,tot:{photo:0,write:0,story:0,live:0},cnt:{},badges:{},chDone:{},upd:0,hist:[],days:{},said:{},lesson:{},scenDone:{},plan:{goal:'lavoro',mins:10,start:''},remind:'19:00',gcache:{}};for(const k in PERK)d[k]=per(PERK[k]);return d}
 function loadState(v){const ok=v&&typeof v==='object';const n=Object.assign(defaults(),ok?v:{});
  for(const k in PERK){const base=per(PERK[k]);const src=(ok&&v[k])||{};for(const l of LK){const x=src[l];if(x==null)continue;if(k==='scen'){if(typeof x==='object')base[l]=x}else if(k==='tcfg'){if(typeof x==='object')base[l]=Object.assign(base[l],x)}else if(typeof x===typeof base[l]&&Array.isArray(x)===Array.isArray(base[l]))base[l]=x}n[k]=base}
  if(!LANGS[n.lang])n.lang='en';
  n.plan=Object.assign({goal:'lavoro',mins:10,start:''},ok&&v.plan||{});
  for(const l of LK)n.mine[l]=(n.mine[l]||[]).filter(Array.isArray).map(x=>[x[0],x[1],x[2]||'Le mie frasi']);
  if(ok&&v.v===2){n.onb=false;n.plan.mins=v.goal||10}
- n.v=3;return n}
+ n.tot=Object.assign({photo:0,write:0,story:0,live:0},ok&&v.tot||{});n.v=3;return n}
 const KEY='parla.v1';
 let S;try{S=loadState(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=defaults()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.upd=Date.now();localSave();if(typeof fbPush==='function')fbPush()};
 const lsk=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v==='')localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return''}};
 
-let view='home',sample=null,busy=false,listening=false,rec=null,callOn=false,callMiss=0,micDenied=false,lastAct=Date.now();
+let LV=null,view='home',sample=null,busy=false,listening=false,rec=null,callOn=false,callMiss=0,micDenied=false,lastAct=Date.now();
 let H={view:'home'},SV={view:'list'},PV={view:'home'},PR=null;
 const synth=window.speechSynthesis||null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
@@ -393,10 +403,14 @@ function ttsBlob(text){const v=tutVoice(),key=v+'|'+text;if(ttsCache.has(key))re
   const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData||x.inline_data),id=part&&(part.inlineData||part.inline_data);if(!id||!id.data)throw new Error('noaudio');
   let b=fromB64(id.data);const mt=String(id.mimeType||id.mime_type||'').toLowerCase();
   if(!(b[0]===82&&b[1]===73&&b[2]===70&&b[3]===70))b=wavWrap(b,+((mt.match(/rate=(\d+)/)||[])[1])||24000);
-  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
+  const url=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));try{envMap.set(url,pcmEnv(b.slice(44,44+((b.length-44)&~1)),new DataView(b.buffer,b.byteOffset).getUint32(24,true)||24000))}catch(e){}return url})();
  ttsCache.set(key,p);p.catch(()=>ttsCache.delete(key));if(ttsCache.size>150)ttsCache.delete(ttsCache.keys().next().value);return p}
-let curFin=null,sayTok=0;
-function playUrl(url,rate){return new Promise(res=>{if(curFin)curFin();let done=false;const fin=()=>{if(done)return;done=true;if(curFin===fin)curFin=null;AU.onended=AU.onerror=AU.onpause=null;setTalk(false);res()};curFin=fin;
+let curFin=null,sayTok=0,lipSrc=null;const envMap=new Map();
+function pcmEnv(u8,rate){const i16=new Int16Array(u8.buffer,u8.byteOffset,u8.byteLength>>1),step=Math.max(1,Math.round(rate*.04)),out=[];for(let i=0;i<i16.length;i+=step){let s=0,n=0;for(let j=i;j<Math.min(i+step,i16.length);j++){const x=i16[j]/32768;s+=x*x;n++}out.push(Math.min(1,Math.sqrt(s/Math.max(1,n))*5))}return out}
+(function lipLoop(){requestAnimationFrame(lipLoop);const m=document.querySelector('.mouth'),f=$('face');if(!m||!f)return;const lv=lipSrc?lipSrc():null;
+ if(LV){const tk=lv!=null;if(tk!==LV.tk){LV.tk=tk;f.classList.toggle('talking',tk);$('status').textContent=tk?tc().name+' sta parlando':(LV.ready?'In linea · parla pure':'Mi collego…')}}
+ if(lv==null){if(f.classList.contains('lips')){f.classList.remove('lips');m.style.transform=''}return}f.classList.add('lips');m.style.transform='scaleY('+(.28+Math.min(1,lv)*1.1).toFixed(2)+')'})();
+function playUrl(url,rate){return new Promise(res=>{if(curFin)curFin();let done=false;const env=envMap.get(url);lipSrc=env?()=>AU.paused?null:(env[Math.floor(AU.currentTime/.04)]??0):null;const fin=()=>{if(done)return;done=true;lipSrc=null;if(curFin===fin)curFin=null;AU.onended=AU.onerror=AU.onpause=null;setTalk(false);res()};curFin=fin;
  AU.onended=fin;AU.onerror=fin;AU.src=url;AU.defaultPlaybackRate=rate;AU.playbackRate=rate;try{AU.preservesPitch=true}catch(e){}
  AU.play().then(()=>{if(done)return;setTalk(true);AU.onpause=fin}).catch(fin)})}
 async function startRecorder(){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
@@ -414,7 +428,7 @@ let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.remo
 function openSheet(html){$('sheet').innerHTML=html;$('sheetbg').classList.remove('hide')}
 function closeSheet(){if(PR&&PR.host==='sheet'){if(rec)try{rec.abort()}catch(e){}if(PR.ctl)PR.ctl.cancel();PR=null}$('sheetbg').classList.add('hide');$('sheet').innerHTML=''}
 function needKey(){if(sample)return false;toast('Per il tutor AI inserisci la chiave API in Opzioni (ingranaggio in alto).');return true}
-function activity(xp){S.xp+=xp;const t=today();if(S.streak.last!==t){S.streak.n=S.streak.last===addDays(-1)?S.streak.n+1:1;S.streak.last=t}save();renderTop()}
+function activity(xp){S.xp+=xp;const t=today();if(S.streak.last!==t){S.streak.n=S.streak.last===addDays(-1)?S.streak.n+1:1;S.streak.last=t}S.best=Math.max(S.best||0,S.streak.n);checkBadges();save();renderTop()}
 function said(){const t=today();S.said[t]=(S.said[t]||0)+1}
 function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 const streakN=()=>S.streak.last===today()||S.streak.last===addDays(-1)?S.streak.n:0;
@@ -459,9 +473,42 @@ function listen(o){if(!SR||micDenied)return false;if(rec){try{rec.abort()}catch(
  r.onerror=e=>{r._err=e.error;if(e.error==='not-allowed'||e.error==='service-not-allowed'){micDenied=true;showMic()}};
  r.onend=()=>{if(rec===r)rec=null;setListen(false);if(o.onEnd)o.onEnd(fin,alts,r._err)};
  try{r.start();return true}catch(e){return false}}
-function showMic(){const ok=!!SR&&!micDenied;$('micbtn').disabled=!ok;$('hfbtn').disabled=!ok;
+function showMic(){if(LV)return;const ok=!!SR&&!micDenied;$('micbtn').disabled=!ok;$('hfbtn').disabled=!ok&&!liveOn();
  $('micnote').textContent=ok?(callOn?'Mani libere: parla quando vuoi, il tutor ti risponde da solo.':'Tocca il microfono, parla, poi toccalo di nuovo.'):'Il microfono funziona in Chrome (va consentito). Intanto puoi scrivere.'}
-function micClick(){if(callOn)return;if(listening&&rec){rec.stop();return}stopSpeech();
+/* ---------- conversazione in tempo reale (Gemini Live) ---------- */
+const LIVE_MODEL='gemini-3.1-flash-live-preview';
+const liveOn=()=>S.live!==false&&!!gk()&&'WebSocket' in window&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+function liveSys(){return persona()+` Questa è una conversazione a voce in tempo reale, come una telefonata. Parla solo in ${LN()} con frasi brevi (1-2) e semplici, adatte al livello ${S.level}, e chiudi spesso con una domanda. Se lo studente fa un errore importante: prima di' in italiano cosa ha fatto bene (2-4 parole), poi spiega l'errore in italiano con una frase semplice, poi di' "Ripeti con me:" e la frase corretta in ${LN()}, poi continua. Se lo studente parla in italiano, aiutalo a dirlo in ${LN()}. Se ti chiede di spiegare in italiano, fallo e poi torna in ${LN()}.`}
+function setLiveUI(on){$('hfbtn').classList.toggle('on',on);$('hfbtn').textContent=on?'Chiudi':'Mani libere';$('micbtn').disabled=on;
+ if(on)$('micnote').textContent=LV&&LV.ready?`In linea con ${tc().name}: parla liberamente, puoi interrompere quando vuoi.`:'Mi collego…';else showMic()}
+async function startLive(){if(LV)return;if(callOn)stopCall();stopSpeech();if(view!=='parla')go('parla');const AC=window.AudioContext||window.webkitAudioContext;let oc;try{oc=new AC({sampleRate:24000})}catch(e){oc=new AC()}const ic=new AC();
+ const L={oc,ic,next:0,srcs:[],env:[],me:'',tu:'',ready:false};LV=L;setLiveUI(true);
+ try{L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){toast('Consenti il microfono per parlare.');stopLive();return}
+ if(LV!==L){L.stream.getTracks().forEach(t=>t.stop());return}
+ oc.resume().catch(()=>{});ic.resume().catch(()=>{});
+ const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(gk()));L.ws=ws;
+ ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+LIVE_MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:tutVoice()}}}},systemInstruction:{parts:[{text:liveSys()}]},inputAudioTranscription:{},outputAudioTranscription:{}}}));
+ ws.onmessage=async ev=>{let m;try{m=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text())}catch(e){return}if(LV===L)liveMsg(L,m)};
+ ws.onclose=e=>{if(LV!==L)return;const early=!L.ready;stopLive();if(early){toast('Tempo reale non disponibile'+(e.reason?': '+String(e.reason).slice(0,70):'')+'. Uso le mani libere.');S.live=false;$('o-live').checked=false;save();if(SR&&!micDenied)startCall()}else toast('Chiamata terminata.')};
+ const src=ic.createMediaStreamSource(L.stream),proc=ic.createScriptProcessor(4096,1,1);L.src=src;L.proc=proc;
+ proc.onaudioprocess=e=>{if(!L.ready||ws.readyState!==1)return;const w=encodeWav(e.inputBuffer.getChannelData(0),ic.sampleRate,16000);ws.send(JSON.stringify({realtimeInput:{audio:{data:toB64(w.subarray(44)),mimeType:'audio/pcm;rate=16000'}}}))};
+ src.connect(proc);proc.connect(ic.destination);
+ lipSrc=()=>{if(LV!==L)return null;const now=L.oc.currentTime;while(L.env.length>1&&L.env[1][0]<=now)L.env.shift();if(now>=L.next)return null;return L.env.length&&L.env[0][0]<=now?L.env[0][1]:.05}}
+function liveMsg(L,m){if(m.setupComplete){L.ready=true;S.tot.live++;save();checkBadges();setLiveUI(true);L.ws.send(JSON.stringify({realtimeInput:{text:'(Inizia tu: saluta lo studente per nome e fai una prima domanda semplice.)'}}));return}
+ const sc=m.serverContent;if(!sc)return;
+ if(sc.interrupted){L.srcs.forEach(x=>{try{x.stop()}catch(e){}});L.srcs=[];L.env=[];L.next=L.oc.currentTime;liveCommit(L)}
+ if(sc.inputTranscription&&sc.inputTranscription.text){L.me+=sc.inputTranscription.text;$('micnote').textContent='Tu: '+L.me.trim()}
+ if(sc.outputTranscription&&sc.outputTranscription.text){if(L.me.trim()&&!L.tu)liveCommitMe(L);L.tu+=sc.outputTranscription.text}
+ for(const p of(sc.modelTurn&&sc.modelTurn.parts)||[]){const id=p.inlineData||p.inline_data;if(id&&id.data)livePlay(L,fromB64(id.data),+((String(id.mimeType||id.mime_type||'').match(/rate=(\d+)/)||[])[1])||24000)}
+ if(sc.turnComplete)liveCommit(L)}
+function livePlay(L,u8,rate){const i16=new Int16Array(u8.buffer,u8.byteOffset,u8.byteLength>>1),n=i16.length;if(!n)return;const buf=L.oc.createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=i16[i]/32768;
+ const s=L.oc.createBufferSource();s.buffer=buf;s.connect(L.oc.destination);const t=Math.max(L.next,L.oc.currentTime+.05);s.start(t);L.next=t+buf.duration;L.srcs.push(s);s.onended=()=>{L.srcs=L.srcs.filter(x=>x!==s)};
+ pcmEnv(u8,rate).forEach((v,k)=>L.env.push([t+k*.04,v]))}
+function liveCommitMe(L){const t=L.me.trim();L.me='';if(!t)return;S.chats[S.lang].push({r:'me',text:t});said();markUsed(t)}
+function liveCommit(L){liveCommitMe(L);const t=L.tu.trim();L.tu='';if(t)S.chats[S.lang].push({r:'t',text:t,tr:''});activity(2);if(view==='parla')renderChat();if(LV===L)setLiveUI(true)}
+function stopLive(){const L=LV;LV=null;lipSrc=null;if(!L)return;try{L.ws&&L.ws.close()}catch(e){}try{L.proc&&L.proc.disconnect();L.src&&L.src.disconnect()}catch(e){}if(L.stream)L.stream.getTracks().forEach(t=>t.stop());
+ L.srcs.forEach(x=>{try{x.stop()}catch(e){}});L.oc.close().catch(()=>{});L.ic.close().catch(()=>{});if(L.me.trim()||L.tu.trim())liveCommit(L);$('face').classList.remove('talking');setLiveUI(false);setTalk(false)}
+function micClick(){if(callOn||LV)return;if(listening&&rec){rec.stop();return}stopSpeech();
  listen({cont:true,onText:(f,m)=>{$('inp').value=(f+' '+m).trim()},onEnd:()=>{const v=$('inp').value.trim();if(v)send(v)}})}
 function callListen(){if(!callOn)return;$('inp').value='';
  const ok=listen({cont:false,onText:(f,m)=>{$('inp').value=(f+' '+m).trim()},onEnd:(f,a,err)=>{if(!callOn)return;const v=$('inp').value.trim();
@@ -501,13 +548,13 @@ async function pronRecAI(){const p=PR;stopSpeech();let ctl;try{ctl=await startRe
   const words=(Array.isArray(j.words)?j.words:[]).map(x=>({w:String(x.w||''),ok:x.ok!==false,tip:String(x.tip||'')})).filter(x=>x.w);
   const r=words.length?{disp:words.map(x=>x.w),marks:words.map(x=>x.ok),wt:words.filter(x=>!x.ok&&x.tip)}:pronScore(p.t,String(j.heard||''));
   r.score=Math.max(1,Math.min(100,parseInt(j.score)||r.score||1));r.heard=String(j.heard||'');r.tips=(Array.isArray(j.tips)?j.tips:[]).map(String).filter(Boolean).slice(0,2);r.ai=true;
-  p.res=r;said();activity(Math.round(r.score/25))
+  p.res=r;said();S.bestPron=Math.max(S.bestPron||0,r.score);activity(Math.round(r.score/25))
  }catch(e){toast(e&&e.code?aiErr(e):'Non sono riuscito a valutare l’audio, riprova.')}
  p.busy=false;if(PR===p)renderPron()}
 function pronRecSR(){if(!PR||PR.rec)return;const p=PR;stopSpeech();p.rec=true;renderPron();
  const ok=listen({cont:false,alts:5,onEnd:(f,alts)=>{if(PR!==p)return;p.rec=false;const cands=alts.length?alts:[f];let best=null;
   for(const h of cands){const r=pronScore(p.t,h);r.heard=h;if(!best||r.score>best.score)best=r}
-  if(f||alts.length){p.res=best;said();activity(Math.round(best.score/25))}else toast('Non ti ho sentito, riprova.');renderPron()}});
+  if(f||alts.length){p.res=best;said();S.bestPron=Math.max(S.bestPron||0,best.score);activity(Math.round(best.score/25))}else toast('Non ti ho sentito, riprova.');renderPron()}});
  if(!ok){p.rec=false;renderPron()}}
 
 /* ---------- frasi, ripasso ---------- */
@@ -531,19 +578,19 @@ function quizHTML(Q){const q=Q.qs[Q.q];if(!q)return'';
  ${q.ty==='listen'?`<button class="go" data-qplay style="min-height:70px;font-size:20px">${Q.ans!=null?'Ascolta di nuovo':'Ascolta la frase'}</button>`:`<p class="big">${esc(q.w)}</p>`}
  <div class="optq">${q.o.map((o,i)=>`<button data-qa="${i}" class="${Q.ans!=null?(o===q.r?'ok':(i===Q.ans?'ko':'')):''}">${esc(o)}</button>`).join('')}</div>
  ${Q.ans!=null?`${q.ty==='listen'?`<p class="note">Era: «${esc(q.w)}»</p>`:''}<button class="dk" data-qnext>Continua</button>`:''}`}
-function quizAnswer(Q,i){if(Q.ans!=null)return;Q.ans=i;const q=Q.qs[Q.q],ok=q.o[i]===q.r;if(ok)Q.ok++;
+function quizAnswer(Q,i){if(Q.ans!=null)return;Q.ans=i;bump('rev');const q=Q.qs[Q.q],ok=q.o[i]===q.r;if(ok)Q.ok++;
  const en=q.ty==='listen'?q.w:q.r,it=q.ty==='listen'?q.r:q.w;srsHit(en,it,ok);save()}
 function quizPlay(Q){const q=Q&&Q.qs[Q.q];if(q&&q.ty==='listen')say(q.w)}
 
 /* ---------- navigazione ---------- */
-function go(v){if(v!=='parla'&&callOn)stopCall();if(v!==view&&PR&&PR.host!=='sheet'){if(PR.ctl)PR.ctl.cancel();PR=null}view=v;['home','parla','scen','parole','prog','set'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
+function go(v){if(v!=='parla'&&callOn)stopCall();if(v!=='parla'&&LV)stopLive();if(v!==view&&PR&&PR.host!=='sheet'){if(PR.ctl)PR.ctl.cancel();PR=null}view=v;['home','parla','scen','parole','prog','set'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));document.querySelector('.gear').setAttribute('aria-current',v==='set');
  if(v==='home')renderHome();if(v==='prog')renderProg();if(v==='parole')renderParole();if(v==='scen')renderScen();if(v==='parla')renderChat();window.scrollTo(0,0)}
 
 /* ---------- HOME ---------- */
 function lessonPool(){if(!isEN())return Object.values(catsAll()).flat();
- const g=S.plan.goal,cats=g==='lavoro'?['Lavoro']:g==='viaggi'?['Viaggio']:['Casa','Medico','Scuola'];
- let p=cats.flatMap(c=>split(PHR[c]));SCEN.filter(s=>g==='lavoro'?['lavoro','cantiere'].includes(s.cat):g==='viaggi'?['aeroporto','ristorante','autobus'].includes(s.id):s.cat==='vita').forEach(s=>p=p.concat(split(s.ph)));return p}
+ const g=S.plan.goal,cats=g==='lavoro'?['Lavoro','Tecnico']:g==='viaggi'?['Viaggio']:['Casa','Medico','Scuola'];
+ let p=cats.flatMap(c=>split(PHR[c]));SCEN.filter(s=>g==='lavoro'?['lavoro','cantiere','tecnico'].includes(s.cat):g==='viaggi'?['aeroporto','ristorante','autobus'].includes(s.id):s.cat==='vita').forEach(s=>p=p.concat(split(s.ph)));return p}
 function weekStats(){let min=0,sd=0;for(let i=0;i<7;i++){const d=addDays(-i);min+=Math.round((S.days[d]||0)/60);sd+=S.said[d]||0}
  const from=addDays(-6);const ph=Object.values(S.srs[S.lang]).filter(e=>e.c&&e.c>=from&&e.b>=1).length;return{min,said:sd,ph}}
 const IC={
@@ -551,6 +598,8 @@ const IC={
  cam:'<path d="M9 4h6l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5zm3 4a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/>',
  err:'<path d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/>',
  plan:'<path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm-2 8v9h14v-9zm2 2h4v4H7z"/>',
+ pen:'<path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.33a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/>',
+ head:'<path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/>',
  week:'<path d="M4 20V11h4v9zm6 0V4h4v16zm6 0v-7h4v7z"/>'};
 const ico=k=>`<span class="ri"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">${IC[k]}</svg></span>`;
 const chev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 6l6 6-6 6-1.4-1.4L12.2 12 7.6 7.4z"/></svg>';
@@ -566,6 +615,8 @@ function renderHome(){const h=$('v-home');
   <button class="${done?'ln':'dk'}" data-lesson>${done?'Fatto ✓  Rifai la lezione':'Inizia la lezione, 5 minuti'}</button></div>
  <div class="list">
   <button class="lrow" data-review ${due?'':'disabled'}>${ico('rev')}<span class="rt"><b>Ripasso</b><small>${due?`${due} ${due===1?'frase ti aspetta':'frasi ti aspettano'}`:'Niente da ripassare oggi'}</small></span>${due?`<span class="badge">${due}</span>`:''}${chev}</button>
+  <button class="lrow" data-write>${ico('pen')}<span class="rt"><b>Scrivi con me</b><small>Email e messaggi in ${esc(LN())} per clienti e fornitori</small></span>${chev}</button>
+  <button class="lrow" data-story>${ico('head')}<span class="rt"><b>Storie da ascoltare</b><small>Allena l'orecchio, con 3 domande</small></span>${chev}</button>
   <button class="lrow" data-photo>${ico('cam')}<span class="rt"><b>Fotografa e capisci</b><small>Manuali, etichette, mail in ${esc(LN())}</small></span>${chev}</button>
   ${isEN()?`<button class="lrow" data-errori>${ico('err')}<span class="rt"><b>Errori da evitare</b><small>I 10 errori tipici degli italiani</small></span>${chev}</button>`:''}
   <button class="lrow" data-go="prog">${ico('plan')}<span class="rt"><b>Il tuo piano: giorno ${day} di 30</b><small>${esc(LANGS[S.lang].lang)} ${GOALTXT[S.plan.goal]}, livello ${esc(LVL[S.level])}</small><span class="bar thin"><i style="width:${day/30*100}%"></i></span></span>${chev}</button>
@@ -590,6 +641,7 @@ function applyTutor(){const t=tc(),m=t.m,def=TUTORS[S.lang][m?1:0];
  $('tutname').textContent=t.name+(isEN()?(t.accent==='gb'?' · UK':' · US'):'')+' · cambia'}
 function hello(){const n=tc().name;return{en:`Hi! I'm ${n}. How are you today?`,it:`Ciao! Sono ${n}. Come stai oggi?`,fr:`Salut ! Je suis ${n}. Comment ça va aujourd'hui ?`,es:`¡Hola! Soy ${n}. ¿Cómo estás hoy?`,de:`Hallo! Ich bin ${n}. Wie geht es dir heute?`}[S.lang]}
 function tutWords(text,i){return String(text).split(/([\p{L}\p{M}'’-]+)/u).map((p,k)=>k%2?`<span class="w" tabindex="0" data-word="${esc(p)}" data-mi="${i}">${esc(p)}</span>`:esc(p)).join('')}
+function markUsed(text){const sc=curScen();if(!sc)return;const ss=S.scen[S.lang],ph=scenPh(sc)||[];ss.used=ss.used||[];const hw=norm(text);ph.forEach((p,k)=>{if(ss.used.includes(k))return;const pw=norm(p[0]);const hit=pw.filter(w=>hw.includes(w)).length;if(pw.length&&hit/pw.length>=.75)ss.used.push(k)})}
 function curScen(){const s=S.scen[S.lang];return s?SCEN.find(x=>x.id===s.id):null}
 function renderChat(){applyTutor();const c=S.chats[S.lang];if(!c.length)c.push({r:'t',text:hello(),tr:`Ciao! Sono ${tc().name}. Come stai oggi?`,hello:true});
  const sc=curScen(),ss=S.scen[S.lang];let last=-1;c.forEach((m,i)=>{if(m.r==='t')last=i});
@@ -597,7 +649,7 @@ function renderChat(){applyTutor();const c=S.chats[S.lang];if(!c.length)c.push({
  if(sc){const ph=scenPh(sc)||[],u=ss.used||[];$('scb').innerHTML=`<b>${esc(sc.title)}</b><span class="note">Obiettivo: usa queste ${ph.length} frasi · ne hai usate ${u.length}</span><div class="bar"><i style="width:${ph.length?u.length/ph.length*100:0}%;background:var(--ok)"></i></div><div class="row"><button data-showph>Vedi le frasi</button><button data-endscen>Termina scenario</button></div>`}
  $('log').innerHTML=c.map((m,i)=>m.r==='me'
   ?`<div class="msg me">${esc(m.text)}</div>`+(m.fix&&m.fix.correction?`<div class="fix"><span><b>${esc(m.fix.praise||'Bene!')}</b> ${esc(m.fix.explain||'')}</span><span>Si dice: <b>${esc(m.fix.correction)}</b></span><div class="row"><button data-rep="${i}">Ripeti con me</button><button data-sayfix="${i}">Ascolta</button></div></div>`:'')
-  :`<div class="msg tut">${tutWords(m.text,i)}${m.show&&m.tr?`<div class="tr">${esc(m.tr)}</div>`:''}<div class="mini">${synth?`<button data-say="${i}">Ascolta</button>`:''}${m.tr?(i===last&&!m.show?`<button class="it" data-ita="${i}">Non ho capito, dimmelo in italiano</button>`:`<button data-tr="${i}">${m.show?'Nascondi':'Traduci'}</button>`):''}</div></div>`).join('')
+  :`<div class="msg tut">${tutWords(m.text,i)}${m.show&&m.tr?`<div class="tr">${esc(m.tr)}</div>`:''}<div class="mini">${synth?`<button data-say="${i}">Ascolta</button>`:''}${m.tr?(i===last&&!m.show?`<button class="it" data-ita="${i}">Non ho capito, dimmelo in italiano</button>`:`<button data-tr="${i}">${m.show?'Nascondi':'Traduci'}</button>`):(sample&&!m.hello?`<button data-trai="${i}">Traduci</button>`:'')}</div></div>`).join('')
   +(busy?`<div class="typing">${esc(tc().name)} sta pensando…</div>`:'');
  $('log').scrollTop=$('log').scrollHeight;showMic()}
 function histText(n){const t=tc();return S.chats[S.lang].filter(m=>!m.hello).slice(-(n||14)).map(m=>(m.r==='me'?'Studente: ':t.name+': ')+m.text).join('\n')}
@@ -609,7 +661,7 @@ function persona(){const t=tc(),sc=curScen(),ph=sc?(scenPh(sc)||[]):null;
 async function send(text){text=text.trim();if(!text||busy)return;
  if(!sample){needKey();if(callOn)stopCall();return}
  const c=S.chats[S.lang];c.push({r:'me',text});said();$('inp').value='';busy=true;
- const sc=curScen();if(sc){const ss=S.scen[S.lang],ph=scenPh(sc)||[];ss.used=ss.used||[];const hw=norm(text);ph.forEach((p,k)=>{if(ss.used.includes(k))return;const pw=norm(p[0]);const hit=pw.filter(w=>hw.includes(w)).length;if(pw.length&&hit/pw.length>=.75)ss.used.push(k)})}
+ markUsed(text);
  renderChat();
  const prompt=`${persona()}
 Conversazione finora:
@@ -646,7 +698,7 @@ Restituisci SOLO JSON: {"score":voto intero da 1 a 10,"comment":"2 frasi semplic
   errors:(Array.isArray(j.errors)?j.errors:[]).slice(0,5).map(e=>({wrong:String(e.wrong||''),right:String(e.right||''),why:String(e.why||'')})),
   words:(Array.isArray(j.words)?j.words:[]).filter(w=>Array.isArray(w)&&w[0]&&w[1]).slice(0,5).map(w=>[String(w[0]),String(w[1])])};
  S.hist.unshift(h);S.hist=S.hist.slice(0,50);
- if(isScen&&sc){ph.forEach((p,k)=>{addMine(p[0],p[1],sc.voc||'Le mie frasi');if(used.includes(k))srsHit(p[0],p[1],true)});S.scenDone[S.lang+'|'+sc.id]=today();activity(20)}else activity(10);save();
+ if(isScen&&sc){ph.forEach((p,k)=>{addMine(p[0],p[1],sc.voc||'Le mie frasi');if(used.includes(k))srsHit(p[0],p[1],true)});S.scenDone[S.lang+'|'+sc.id]=today();bump('scen');activity(20)}else activity(10);save();
  openSheet(`<h3>Voto: ${score}/10</h3>${h.comment?`<p style="margin:0">${esc(h.comment)}</p>`:''}
  ${isScen?`<b>Le frasi dello scenario</b><div class="phl">${ph.map((p,k)=>`<div class="ph ${used.includes(k)?'u':''}"><div><b>${used.includes(k)?'✓ ':''}${esc(p[0])}</b><span>${esc(p[1])}</span></div></div>`).join('')}</div><p class="note">Hai usato ${used.length} frasi su ${ph.length}. Le ho salvate tutte nelle tue parole per il ripasso.</p>`:''}
  ${h.errors.length?`<b>Errori da ricordare</b><ul>${h.errors.map(e=>`<li><s>${esc(e.wrong)}</s> → <b>${esc(e.right)}</b><br><span class="note">${esc(e.why)}</span></li>`).join('')}</ul>`:''}
@@ -662,7 +714,7 @@ async function openWord(w,mi){const ctx=(S.chats[S.lang][mi]||{}).text||'';
  }catch(e){const x=$('wres');if(x)x.textContent=aiErr(e)}}
 
 /* ---------- SCENARI ---------- */
-const CICO={lavoro:'<path d="M9 4h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V6a2 2 0 0 1 2-2zm0 3h6V6H9z"/>',cantiere:'<path d="M11 3h2v5h-2zM6.5 6.2l1.6-1A8 8 0 0 0 4 12v2h16v-2a8 8 0 0 0-4.1-6.8l1.6 1M2 15h20v3H2z"/>',vita:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'};
+const CICO={tecnico:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',lavoro:'<path d="M9 4h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V6a2 2 0 0 1 2-2zm0 3h6V6H9z"/>',cantiere:'<path d="M11 3h2v5h-2zM6.5 6.2l1.6-1A8 8 0 0 0 4 12v2h16v-2a8 8 0 0 0-4.1-6.8l1.6 1M2 15h20v3H2z"/>',vita:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'};
 const icon=c=>`<span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">${CICO[c]}</svg></span>`;
 function renderScen(){const v=$('v-scen');
  if(SV.view==='list'){v.innerHTML=`<div><h2>Scenari</h2><p class="note">Conversazioni guidate di 5-10 minuti: alla fine sai dire 5 frasi nuove.</p></div>
@@ -689,7 +741,7 @@ function renderParole(){const v=$('v-parole'),cats=catsAll(),due=dueList().lengt
    <button class="tile" data-game="repeat"><b>Ascolta e ripeti</b><span>Voto alla pronuncia</span></button></div>
   <h3>Categorie</h3><div class="grid">${Object.entries(cats).map(([k,a])=>{const n=a.filter(x=>(S.srs[S.lang][x[0]]||{}).b>=1).length;return`<button class="tile" data-cat="${esc(k)}"><b>${esc(k)}</b><span>${n}/${a.length} imparate</span><div class="bar"><i style="width:${a.length?n/a.length*100:0}%"></i></div></button>`}).join('')}</div>
   <button class="dk" data-addph>+ Aggiungi una frase che ti serve</button>
-  <h3>Altro</h3><div class="grid"><button class="tile" data-photo><b>Fotografa e capisci</b><span>Manuali, etichette, mail</span></button>${isEN()?'<button class="tile" data-errori><b>Errori da evitare</b><span>I 10 errori degli italiani</span></button>':''}<button class="tile" data-gram><b>Grammatica</b><span>Spiegazioni semplici con l’AI</span></button><button class="tile" data-aiph><b>Frasi su misura</b><span>L’AI crea 8 frasi sul tuo argomento</span></button></div>`;return}
+  <h3>Altro</h3><div class="grid"><button class="tile" data-write><b>Scrivi con me</b><span>Email e messaggi</span></button><button class="tile" data-story><b>Storie da ascoltare</b><span>Con 3 domande</span></button><button class="tile" data-photo><b>Fotografa e capisci</b><span>Manuali, etichette, mail</span></button>${isEN()?'<button class="tile" data-errori><b>Errori da evitare</b><span>I 10 errori degli italiani</span></button>':''}<button class="tile" data-gram><b>Grammatica</b><span>Spiegazioni semplici con l’AI</span></button><button class="tile" data-aiph><b>Frasi su misura</b><span>L’AI crea 8 frasi sul tuo argomento</span></button></div>`;return}
  const back='<button class="back" data-pback>← Le tue parole</button>';
  if(PV.view==='cat'){const a=cats[PV.cat]||[];v.innerHTML=`${back}<h2>${esc(PV.cat)}</h2><button class="go" data-catquiz ${a.length?'':'disabled'}>Fai il quiz di questa categoria</button>
   <div class="phl">${a.map((p,k)=>{const b=(S.srs[S.lang][p[0]]||{}).b>=1;return`<div class="ph ${b?'u':''}"><div><b>${b?'✓ ':''}${esc(p[0])}</b><span>${esc(p[1])}</span></div>${synth?`<button data-cs="${k}">Ascolta</button>`:''}<button data-cr="${k}">Ripeti</button></div>`}).join('')}</div>`;return}
@@ -697,6 +749,22 @@ function renderParole(){const v=$('v-parole'),cats=catsAll(),due=dueList().lengt
   v.innerHTML=`${back}<div class="card">${quizHTML(Q)}</div>`;return}
  if(PV.view==='repeat'){v.innerHTML=`${back}<div class="card"><span class="note">Ascolta e ripeti · frase ${PV.i+1}</span><div id="rpron" style="display:grid;gap:12px"></div><button class="dk" data-rnext>Un'altra frase</button></div>`;
   const x=PV.items[PV.i%PV.items.length];if(!PR||PR.host!=='rpron'||PR.t!==x[0])PR={t:x[0],it:x[1],host:'rpron',res:null,rec:false};renderPron();return}
+ if(PV.view==='story'){const st=PV.st;
+  if(!st){v.innerHTML=`${back}<h2>Storie da ascoltare</h2><p class="note">Una storia breve al tuo livello, letta dal tutor, con 3 domande alla fine.</p><div class="grid">${[['lavoro','Al lavoro'],['vita','Vita quotidiana'],['viaggio','In viaggio'],['sorpresa','Sorprendimi']].map(([k,t])=>`<button class="tile" data-stopic="${k}" ${PV.loading?'disabled':''}><b>${t}</b><span>Livello ${esc(S.level)}</span></button>`).join('')}</div>${PV.loading?'<p class="loading">Scrivo la storia…</p>':''}${PV.err?`<p class="note">${esc(PV.err)}</p>`:''}`;return}
+  v.innerHTML=`${back}<div class="card"><h2>${esc(st.title)}</h2><div class="row"><button class="go" data-stplay="1">Ascolta la storia</button><button class="ln" data-stplay="0.8">Lenta</button></div>
+  <details><summary><b>Leggi il testo</b></summary><p style="white-space:pre-wrap;font-size:18px">${esc(st.text)}</p></details>
+  <details><summary><b>Traduzione</b></summary><p style="white-space:pre-wrap">${esc(st.tr)}</p></details></div>
+  <h3>Hai capito?</h3>${st.qs.map((q,k)=>{const a=PV.ans[k];return`<div class="card"><b>${k+1}. ${esc(q.q)}</b><div class="optq">${q.o.map((o,i)=>`<button data-sa="${k}:${i}" class="${a!=null?(i===q.a?'ok':(i===a?'ko':'')):''}">${esc(o)}</button>`).join('')}</div></div>`}).join('')}
+  ${st.phrases.length?`<h3>Frasi dalla storia</h3><div class="phl">${st.phrases.map((p,k)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div><button data-sts="${k}">Ascolta</button><button data-str="${k}">Ripeti</button></div>`).join('')}</div><button class="dk" data-stsave ${st.saved?'disabled':''}>${st.saved?'Frasi salvate ✓':'Salva le frasi nel ripasso'}</button>`:''}
+  <button class="ln" data-stnew>Un'altra storia</button>`;return}
+ if(PV.view==='write'){const r=PV.res;v.innerHTML=`${back}<h2>Scrivi con me</h2><p class="note">Scrivi in italiano cosa vuoi dire: lo preparo in ${esc(LN())} e ti spiego le frasi.</p>
+  <div class="card set"><label>A chi scrivi<select id="w-to">${['un cliente','un fornitore','il capo','un collega','un’altra persona'].map(x=>`<option ${PV.to===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div class="row"><button class="${PV.kind==='msg'?'ln':'dk'}" data-wk="mail">Email</button><button class="${PV.kind==='msg'?'dk':'ln'}" data-wk="msg">Messaggio</button></div>
+  <label>Cosa vuoi dire<textarea id="w-txt" rows="4" placeholder="Es. Il pezzo di ricambio arriva lunedì, la macchina sarà pronta martedì.">${esc(PV.txt||'')}</textarea></label>
+  <button class="go" data-wgo ${PV.busy?'disabled':''}>${PV.busy?'Scrivo…':'Scrivi in '+esc(LN())}</button></div>
+  ${PV.err?`<p class="note">${esc(PV.err)}</p>`:''}
+  ${r?`<div class="card">${r.subject?`<span class="note">Oggetto</span><b>${esc(r.subject)}</b>`:''}<div class="expl" style="font-size:17px;white-space:pre-wrap">${esc(r.text)}</div><div class="row"><button class="go" data-wcopy>Copia il testo</button><button class="ln" data-wsay>Ascolta</button></div><details><summary><b>Traduzione di controllo</b></summary><p style="white-space:pre-wrap">${esc(r.tr)}</p></details>${r.tip?`<p class="note">${esc(r.tip)}</p>`:''}</div>
+  ${r.phrases.length?`<h3>Frasi chiave</h3><div class="phl">${r.phrases.map((p,k)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div><button data-ws="${k}">Ascolta</button><button data-wr="${k}">Ripeti</button></div>`).join('')}</div><button class="dk" data-wsave ${r.saved?'disabled':''}>${r.saved?'Frasi salvate ✓':'Salva le frasi nel ripasso'}</button>`:''}`:''}`;return}
  if(PV.view==='photo'){v.innerHTML=`${back}<h2>Fotografa e capisci</h2><p class="note">Fai una foto a un manuale, un'etichetta, un cartello o una mail in ${esc(LN())}: te la traduco, te la spiego e salvo le frasi utili.</p>
   <button class="go" data-pick style="min-height:64px;font-size:19px" ${PV.busy?'disabled':''}>${PV.img?'Un’altra foto':'Scatta o scegli una foto'}</button>
   ${PV.img?`<img src="${PV.img}" alt="La tua foto" style="width:100%;max-height:300px;object-fit:contain;border-radius:16px;background:var(--card)">`:''}
@@ -719,6 +787,18 @@ async function loadGram(force){const key=S.lang+'|'+PV.topic+'|'+S.level;if(!for
   const d={explain:String(j.explain||''),examples:(j.examples||[]).filter(e=>Array.isArray(e)).map(e=>[String(e[0]||''),String(e[1]||'')]).slice(0,4),exercises:(j.exercises||[]).filter(x=>x&&Array.isArray(x.o)&&x.o.length>1).map(x=>({q:String(x.q||''),o:x.o.map(String).slice(0,4),a:Math.max(0,Math.min(x.o.length-1,parseInt(x.a)||0)),why:String(x.why||'')})).slice(0,6)};
   if(!d.explain||!d.exercises.length)throw 0;S.gcache[key]=d;save();PV.data=d;PV.ans={};renderParole()
  }catch(e){PV.err=aiErr(e);renderParole()}}
+async function loadStory(topic){if(needKey())return;PV={view:'story',loading:true};renderParole();
+ const T={lavoro:'una giornata di lavoro in officina o in cantiere',vita:'la vita di tutti i giorni (famiglia, spesa, casa)',viaggio:'un viaggio',sorpresa:'un argomento a scelta, divertente'}[topic];
+ try{const j=await ask(`Scrivi una breve storia in ${LN()} per un italiano adulto di livello ${S.level} (circa ${['A1','A2'].includes(S.level)?90:150} parole), tema: ${T}. Frasi semplici e naturali, con un po' di dialogo. Restituisci SOLO JSON: {"title":"titolo in ${LN()}","text":"la storia","tr":"traduzione italiana","qs":[{"q":"domanda in italiano sulla storia","o":["risposta","risposta","risposta"],"a":indice della risposta giusta 0-2}],"phrases":[["frase utile presa dalla storia","traduzione italiana"]]}. 3 domande e 3 frasi.`,2200);
+  const qs=(j.qs||[]).filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length>1).map(q=>({q:String(q.q),o:q.o.map(String).slice(0,4),a:Math.max(0,Math.min(q.o.length-1,parseInt(q.a)||0))})).slice(0,4);
+  if(!j.text||!qs.length)throw 0;PV={view:'story',ans:{},st:{title:String(j.title||''),text:String(j.text),tr:String(j.tr||''),qs,phrases:(Array.isArray(j.phrases)?j.phrases:[]).filter(x=>Array.isArray(x)&&x[0]).map(x=>[String(x[0]),String(x[1]||'')]).slice(0,4)}}
+ }catch(e){PV={view:'story',err:e&&e.code?aiErr(e):'Non sono riuscito a scrivere la storia, riprova.'}}
+ if(view==='parole'&&PV.view==='story')renderParole()}
+async function writeAI(){const txt=$('w-txt').value.trim();PV.txt=txt;PV.to=$('w-to').value;if(!txt){toast('Scrivi cosa vuoi dire.');return}if(needKey())return;PV.busy=true;PV.err='';renderParole();
+ try{const j=await ask(`Aiuta un italiano a scrivere in ${LN()}. Scrivi ${PV.kind==='msg'?'un messaggio breve (tipo WhatsApp)':'una email'} per ${PV.to}, in ${LN()} semplice, chiaro e professionale (livello ${S.level}), partendo da questo testo in italiano: "${txt}". ${S.name?'Firma con il nome '+S.name+'.':''} Restituisci SOLO JSON: {"subject":"${PV.kind==='msg'?'':'oggetto della email'}","text":"testo completo in ${LN()}","tr":"traduzione italiana di controllo","phrases":[["frase chiave usata nel testo","traduzione"]],"tip":"un consiglio breve in italiano"}. 4 frasi chiave.`,1600);
+  if(!j.text)throw 0;PV.res={subject:PV.kind==='msg'?'':String(j.subject||''),text:String(j.text),tr:String(j.tr||''),tip:String(j.tip||''),phrases:(Array.isArray(j.phrases)?j.phrases:[]).filter(x=>Array.isArray(x)&&x[0]).map(x=>[String(x[0]),String(x[1]||'')]).slice(0,5)};S.tot.write++;activity(5)
+ }catch(e){PV.err=e&&e.code?aiErr(e):'Non sono riuscito a scrivere il testo, riprova.'}
+ PV.busy=false;if(view==='parole'&&PV.view==='write')renderParole()}
 function photoRes(r){return `<div class="card"><b>${esc(r.what)}</b>${r.explain?`<div class="expl">${esc(r.explain)}</div>`:''}
  ${r.translation?`<details><summary><b>Traduzione completa</b></summary><p style="white-space:pre-wrap">${esc(r.translation)}</p></details>`:''}${r.original?`<details><summary><b>Testo originale</b></summary><p style="white-space:pre-wrap">${esc(r.original)}</p></details>`:''}</div>
  ${r.phrases.length?`<h3>Frasi utili</h3><div class="phl">${r.phrases.map((p,k)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div><button data-fs="${k}">Ascolta</button><button data-fr="${k}">Ripeti</button></div>`).join('')}</div><button class="dk" data-fsave ${r.saved?'disabled':''}>${r.saved?'Frasi salvate ✓':'Salva le frasi nel ripasso'}</button>`:''}`}
@@ -727,7 +807,7 @@ async function processPhoto(file){if(!file)return;if(needKey()){return}PV={view:
   const sc=Math.min(1,1600/Math.max(bmp.naturalWidth,bmp.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(bmp.naturalWidth*sc);cv.height=Math.round(bmp.naturalHeight*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);URL.revokeObjectURL(bmp.src);
   const url=cv.toDataURL('image/jpeg',.85);PV.img=url;renderParole();
   const j=await ask(`Nella foto c'è un testo (manuale, etichetta, cartello, mail o documento). Lo studente è italiano e studia ${LN()}. Restituisci SOLO JSON: {"what":"cos'è, una riga in italiano","original":"testo trascritto, massimo 1200 caratteri","translation":"traduzione italiana completa e semplice","explain":"spiegazione semplice in italiano: cosa dice e cosa bisogna fare, massimo 80 parole","phrases":[["frase utile in ${LN()} presa dal testo o legata al testo","traduzione italiana"]]}. Al massimo 6 frasi. Se non c'è testo leggibile, scrivilo in "what" e lascia vuoto il resto.`,2000,{mime:'image/jpeg',data:url.split(',')[1]});
-  PV.res={what:String(j.what||''),original:String(j.original||''),translation:String(j.translation||''),explain:String(j.explain||''),phrases:(Array.isArray(j.phrases)?j.phrases:[]).filter(x=>Array.isArray(x)&&x[0]).map(x=>[String(x[0]),String(x[1]||'')]).slice(0,6)};activity(5)
+  PV.res={what:String(j.what||''),original:String(j.original||''),translation:String(j.translation||''),explain:String(j.explain||''),phrases:(Array.isArray(j.phrases)?j.phrases:[]).filter(x=>Array.isArray(x)&&x[0]).map(x=>[String(x[0]),String(x[1]||'')]).slice(0,6)};S.tot.photo++;activity(5)
  }catch(e){PV.err=e&&e.code?aiErr(e):'Non riesco a leggere la foto: prova con una foto più nitida.'}
  PV.busy=false;if(view==='parole'&&PV.view==='photo')renderParole()}
 function addPhraseSheet(){const cats=Object.keys(catsAll()).concat(['Le mie frasi']).filter((x,i,a)=>a.indexOf(x)===i);
@@ -742,13 +822,63 @@ async function aiPhrases(){const t=$('ai-top').value.trim();if(!t||needKey())ret
   S.custom[S.lang].push({title,words:ph});ph.forEach(p=>srsAdd(p[0],p[1]));save();closeSheet();PV={view:'cat',cat:title};renderParole()
  }catch(e){const n=$('ai-note');if(n)n.textContent=aiErr(e)}}
 
+/* ---------- BADGE E SFIDE ---------- */
+function bump(k,n){const t=today();S.cnt[t]=S.cnt[t]||{};S.cnt[t][k]=(S.cnt[t][k]||0)+(n||1)}
+const learnedAll=()=>LK.reduce((a,l)=>a+Object.values(S.srs[l]||{}).filter(e=>e.b>=1).length,0);
+const BADGES=[['first','Primo passo','La prima lezione',()=>Object.keys(S.lesson).length>=1],['s3','3 giorni','Serie di 3 giorni',()=>S.best>=3],['s7','Una settimana','Serie di 7 giorni',()=>S.best>=7],['s30','Un mese','Serie di 30 giorni',()=>S.best>=30],
+ ['f50','50 frasi','50 frasi imparate',()=>learnedAll()>=50],['f100','100 frasi','100 frasi imparate',()=>learnedAll()>=100],['sc5','5 scenari','5 scenari finiti',()=>Object.keys(S.scenDone).length>=5],['sc18','Tutti gli scenari','18 scenari finiti',()=>Object.keys(S.scenDone).length>=18],
+ ['p90','Pronuncia top','Voto 90 o più',()=>(S.bestPron||0)>=90],['photo','Fotografo','Una foto tradotta',()=>S.tot.photo>=1],['write','Scrittore','Un testo scritto',()=>S.tot.write>=1],['story','Buon orecchio','Una storia finita',()=>S.tot.story>=1],['live','In linea','Una chiamata dal vivo',()=>S.tot.live>=1]];
+const CH=[{t:'Completa 3 scenari',k:'scen',n:3},{t:'Ripassa 30 frasi',k:'rev',n:30},{t:'Fai 5 lezioni del giorno',k:'lesson',n:5},{t:'Ascolta 2 storie',k:'story',n:2},{t:'Parla 40 minuti',k:'min',n:40}];
+function weekStart(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return dstr(d)}
+function challenge(){const ws=weekStart(),base=new Date(ws+'T12:00'),c=CH[Math.floor(base.getTime()/(7*864e5))%CH.length];let v=0;
+ for(let i=0;i<7;i++){const d=dstr(new Date(base.getTime()+i*864e5));if(d>today())break;v+=c.k==='min'?Math.floor((S.days[d]||0)/60):((S.cnt[d]||{})[c.k]||0)}return Object.assign({},c,{v:Math.min(v,c.n),ws})}
+function checkBadges(silent){S.badges=S.badges||{};
+ for(const b of BADGES){if(!S.badges[b[0]]&&b[3]()){S.badges[b[0]]=today();if(!silent)toast('Nuovo badge: '+b[1]+'!')}}
+ const c=challenge();if(c.v>=c.n&&!S.chDone[c.ws]){S.chDone[c.ws]=1;S.xp+=50;if(!silent)toast('Sfida della settimana completata! +50 punti')}}
+const MEDAL='<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h4l1 3 1-3h4l-3 6.2A7 7 0 1 1 9.9 8.2zM12 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 1.8 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>';
+async function shareProgress(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),F='ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',wk=weekStats();
+ g.fillStyle='#2B4EFF';g.fillRect(0,0,1080,1350);g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(960,160,300,0,7);g.fill();g.beginPath();g.arc(80,1250,220,0,7);g.fill();
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r[0],y);g.lineTo(x+w-r[1],y);g.quadraticCurveTo(x+w,y,x+w,y+r[1]);g.lineTo(x+w,y+h-r[2]);g.quadraticCurveTo(x+w,y+h,x+w-r[2],y+h);g.lineTo(x+r[3],y+h);g.quadraticCurveTo(x,y+h,x,y+h-r[3]);g.lineTo(x,y+r[0]);g.quadraticCurveTo(x,y,x+r[0],y);g.closePath()};
+ g.fillStyle='#fff';rr(90,90,96,96,[28,28,28,8]);g.fill();g.fillStyle='#2B4EFF';rr(114,118,48,34,[9,9,9,9]);g.fill();g.beginPath();g.moveTo(124,150);g.lineTo(122,166);g.lineTo(138,150);g.fill();
+ g.fillStyle='#fff';g.font=`900 64px ${F}`;g.fillText('Parla',210,158);
+ g.font=`700 46px ${F}`;g.fillText((S.name?S.name+' sta imparando ':'Sto imparando ')+LN(),90,320);
+ g.font=`900 220px ${F}`;const num=String(streakN()),nw=g.measureText(num).width;g.fillStyle='#FFD23F';g.fillRect(250,470,nw+40,44);g.fillStyle='#fff';g.fillText(num,270,520);
+ g.font=`150px ${F}`;g.fillText('🔥',80,505);
+ g.font=`700 52px ${F}`;g.fillText(streakN()===1?'giorno di fila':'giorni di fila',90,610);
+ const rows=[[learnedN()+'',' frasi imparate'],[wk.min+'',' minuti questa settimana'],[Object.keys(S.badges||{}).length+'',' badge'],[LVL[S.level],' · livello '+S.level]];
+ rows.forEach((r,i)=>{const y=790+i*120;g.fillStyle='rgba(255,255,255,.14)';rr(90,y-80,900,100,[24,24,24,24]);g.fill();g.fillStyle='#fff';g.font=`900 56px ${F}`;g.fillText(r[0],130,y-12);const w=g.measureText(r[0]).width;g.font=`600 42px ${F}`;g.fillText(r[1],130+w,y-12)});
+ g.font=`700 34px ${F}`;g.fillStyle='rgba(255,255,255,.8)';g.fillText('by OBTEC',90,1270);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;const file=new File([blob],'parla-progressi.png',{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'I miei progressi con Parla'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='parla-progressi.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Immagine scaricata: mandala su WhatsApp dalla galleria.')}
+
+/* ---------- ACCOUNT E CLOUD (Firebase, facoltativo) ---------- */
+const FBV='12.10.0';let FB=null,FBU=null,fbT=null,fbMsg='';
+async function fbInit(){const cfg=window.PARLA_FIREBASE;if(!cfg)return null;if(FB)return FB;
+ try{const[a,u,f]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`)));const app=a.initializeApp(cfg);
+  FB={u,f,auth:u.getAuth(app),db:f.getFirestore(app)};u.onAuthStateChanged(FB.auth,us=>{FBU=us;renderAccount();if(us)fbPull()});u.getRedirectResult(FB.auth).catch(()=>{})
+ }catch(e){FB=null;fbMsg='Firebase non si avvia: controlla firebase-config.js e la connessione.';renderAccount()}return FB}
+async function fbLogin(){const fb=await fbInit();if(!fb)return;const p=new fb.u.GoogleAuthProvider();
+ try{await fb.u.signInWithPopup(fb.auth,p)}catch(e){const c=e&&e.code||'';if(/popup|operation-not-supported|web-storage/.test(c))fb.u.signInWithRedirect(fb.auth,p).catch(()=>toast('Accesso non riuscito.'));else if(!/cancelled|closed/.test(c))toast('Accesso non riuscito: '+c)}}
+async function fbLogout(){if(FB)try{await FB.u.signOut(FB.auth)}catch(e){}}
+async function fbPull(){if(!FB||!FBU)return;try{const snap=await FB.f.getDoc(FB.f.doc(FB.db,'users',FBU.uid));
+ if(snap.exists()){const d=snap.data();if((d.upd||0)>(S.upd||0)&&d.state){const v=JSON.parse(d.state);S=loadState(v);S.onb=true;S.upd=d.upd;localSave();initForm();setLang(S.lang);renderTop();toast('Progressi scaricati dal cloud.');fbMsg='Sincronizzato.';renderAccount();return}}
+ fbPush(true)}catch(e){fbMsg='Sincronizzazione non riuscita: controlla le regole di Firestore.';renderAccount()}}
+function fbPush(now){if(!FB||!FBU)return;clearTimeout(fbT);fbT=setTimeout(async()=>{try{const c=Object.assign({},S);delete c.gcache;await FB.f.setDoc(FB.f.doc(FB.db,'users',FBU.uid),{state:JSON.stringify(c),upd:S.upd||Date.now(),name:S.name||''});fbMsg='Salvato nel cloud alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.';renderAccount()}catch(e){fbMsg='Salvataggio nel cloud non riuscito.';renderAccount()}},now?0:4000)}
+function renderAccount(){const a=$('acct');if(!a)return;
+ if(!window.PARLA_FIREBASE){a.innerHTML='<p class="note">Non ancora attivo. Con un account i progressi si salvano nel cloud e li ritrovi su ogni telefono: per attivarlo segui le istruzioni nel README del progetto (Firebase, gratis).</p>';return}
+ a.innerHTML=FBU?`<p style="margin:0">Collegato come <b>${esc(FBU.email||FBU.displayName||'utente')}</b></p><div class="row"><button class="ln" data-fbsync>Sincronizza ora</button><button class="ln" data-fblogout>Esci</button></div><p class="note">${esc(fbMsg)}</p>`
+  :`<button class="go" data-fblogin>Accedi con Google</button><p class="note">${esc(fbMsg||'Accedi per salvare i progressi nel cloud.')}</p>`}
+
 /* ---------- PROGRESSI ---------- */
 function renderProg(){const v=$('v-prog'),wk=weekStats(),lv=['A1','A2','B1','B2','C1'],li=lv.indexOf(S.level);
  const days=[...Array(7)].map((_,i)=>{const d=addDays(i-6);return{min:Math.round((S.days[d]||0)/60),lab:['Do','Lu','Ma','Me','Gi','Ve','Sa'][new Date(d+'T12:00').getDay()]}}),mx=Math.max(+S.plan.mins||10,...days.map(x=>x.min));
  const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),first=(new Date(y,mo,1).getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();
  const cells=[];for(let i=0;i<first;i++)cells.push('<span style="background:none"></span>');for(let d=1;d<=nd;d++){const ds=dstr(new Date(y,mo,d));const g=(S.days[ds]||0)>=60||S.lesson[ds];cells.push(`<span class="${g?'g':''} ${ds===today()?'t':''}">${d}</span>`)}
  const hs=S.hist.filter(h=>h.lang===S.lang);
+ const ch=challenge(),nb=Object.keys(S.badges||{}).length;
  v.innerHTML=`<h2>I tuoi progressi</h2>
+ <div class="lessoncard ${ch.v>=ch.n?'done':''}"><span class="lk">Sfida della settimana</span><p class="lt" style="font-size:24px">${esc(ch.t)}</p><div class="bar"><i style="width:${ch.v/ch.n*100}%"></i></div><span class="note">${ch.v>=ch.n?'Completata! +50 punti':ch.v+' di '+ch.n+' · si rinnova ogni lunedì'}</span></div>
  <div class="card"><span class="note">Livello</span><b style="font-size:24px">${esc(LVL[S.level])} (${S.level})</b><div class="bar"><i style="width:${(li+1)/5*100}%"></i></div></div>
  <div class="two"><div class="stat"><b>${learnedN()}</b><span>frasi imparate</span></div><div class="stat"><b>${Object.values(S.said).reduce((a,b)=>a+b,0)}</b><span>frasi dette</span></div>
  <div class="stat"><b>🔥 ${streakN()}</b><span>giorni di fila</span></div><div class="stat"><b>${S.xp}</b><span>punti</span></div></div>
@@ -756,7 +886,9 @@ function renderProg(){const v=$('v-prog'),wk=weekStats(),lv=['A1','A2','B1','B2'
  <div class="days">${days.map(x=>`<div><span>${x.min}</span><i style="height:${Math.max(3,x.min/mx*80)}px"></i><span>${x.lab}</span></div>`).join('')}</div></div>
  <div class="card"><b>${['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'][mo]} ${y}</b><span class="note">In verde i giorni in cui hai studiato.</span>
  <div class="cal">${['L','M','M','G','V','S','D'].map(d=>`<span class="h">${d}</span>`).join('')}${cells.join('')}</div></div>
- <div class="card hist"><b>Conversazioni e scenari</b>${hs.length?hs.slice(0,12).map(h=>`<details><summary>${esc(h.date.split('-').reverse().join('/'))} · ${esc(h.topic)} · ${h.score}/10</summary>${h.comment?`<p style="margin:6px 0 0">${esc(h.comment)}</p>`:''}${h.errors.length?`<ul>${h.errors.map(e=>`<li><s>${esc(e.wrong)}</s> → <b>${esc(e.right)}</b></li>`).join('')}</ul>`:''}</details>`).join(''):'<p class="note">Ancora niente: finisci uno scenario o tocca «Termina» dopo una conversazione.</p>'}</div>`}
+ <div class="card hist"><b>Conversazioni e scenari</b>${hs.length?hs.slice(0,12).map(h=>`<details><summary>${esc(h.date.split('-').reverse().join('/'))} · ${esc(h.topic)} · ${h.score}/10</summary>${h.comment?`<p style="margin:6px 0 0">${esc(h.comment)}</p>`:''}${h.errors.length?`<ul>${h.errors.map(e=>`<li><s>${esc(e.wrong)}</s> → <b>${esc(e.right)}</b></li>`).join('')}</ul>`:''}</details>`).join(''):'<p class="note">Ancora niente: finisci uno scenario o tocca «Termina» dopo una conversazione.</p>'}</div>
+ <h3>Badge · ${nb} di ${BADGES.length}</h3><div class="bdg">${BADGES.map(b=>`<div class="bd ${S.badges&&S.badges[b[0]]?'':'off'}">${MEDAL}<b>${esc(b[1])}</b><span>${esc(b[2])}</span></div>`).join('')}</div>
+ <button class="go" data-share>Condividi i miei progressi</button>`}
 
 /* ---------- ONBOARDING ---------- */
 let OB={step:0,ok:0,ans:null,i:0};
@@ -775,7 +907,7 @@ function loadProv(p){PVD=p;lsk('parla.prov',p);const X=PROV[p];APIKEY=lsk(X.k);M
  $('model').innerHTML=X.models.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('model').value=MODEL;$('provhelp').textContent=X.help;
  natNote();sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Senza chiave funzionano lezioni, ripasso, pronuncia ed errori; il tutor AI no.'}
 function initForm(){$('o-lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v.lang}</option>`).join('');
- $('o-name').value=S.name;$('o-lang').value=S.lang;$('o-level').value=S.level;$('o-goal').value=S.plan.goal;$('o-rate').value=String(S.rate||1);$('o-auto').checked=!!S.auto;$('o-mins').value=String(S.plan.mins||10);$('o-remind').value=S.remind||'19:00';$('o-nat').checked=S.natural!==false;$('o-aipron').checked=S.aipron!==false;natNote()}
+ $('o-name').value=S.name;$('o-lang').value=S.lang;$('o-level').value=S.level;$('o-goal').value=S.plan.goal;$('o-rate').value=String(S.rate||1);$('o-auto').checked=!!S.auto;$('o-mins').value=String(S.plan.mins||10);$('o-remind').value=S.remind||'19:00';$('o-nat').checked=S.natural!==false;$('o-aipron').checked=S.aipron!==false;$('o-live').checked=S.live!==false;natNote()}
 function natNote(){const n=$('natnote');if(n)n.textContent=gk()?'Voce e pronuncia usano la tua chiave Gemini (anche se per la chat scegli un altro servizio).':'Per attivarle salva una chiave Google Gemini qui sopra: poi puoi tornare a un altro servizio per la chat, la chiave Gemini resta salvata.'}
 function tutSheet(){const t=tc();openSheet(`<h3>Il tuo tutor</h3><label style="display:grid;gap:4px;font-weight:700">Nome<input type="text" id="t-name" value="${esc(t.name)}"></label>
  <div class="row"><button class="${t.m?'ln':'dk'}" data-tm="0">Donna</button><button class="${t.m?'dk':'ln'}" data-tm="1">Uomo</button></div>
@@ -799,7 +931,7 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.oba!=null&&OB.ans==null){OB.ans=+D.oba;if(OB.ans===ONB[OB.i].a)OB.ok++;renderOnb();return}
  if('obnext' in D||'obskip' in D){OB.i++;OB.ans=null;if(OB.i>=ONB.length)OB.step=4;renderOnb();return}
  if(D.obend){S.level=D.obend;S.onb=true;S.plan.start=today();save();$('onb').classList.add('hide');setLang('en');go('home');return}
- if('parlaora' in D){H={view:'home'};go('parla');if(sample&&SR&&!micDenied)startCall();else if(!sample)needKey();return}
+ if('parlaora' in D){H={view:'home'};go('parla');if(liveOn())startLive();else if(sample&&SR&&!micDenied)startCall();else if(!sample)needKey();return}
  if('lesson' in D){startLesson();return}
  if('lexit' in D){H={view:'home'};PR=null;renderHome();return}
  if('lnext' in D){const L=H;if(L.i<L.items.length-1){L.i++;renderLesson()}else{L.step='quiz';L.Q={qs:makeQuiz(L.items,'mix'),q:0,ok:0,ans:null};PR=null;renderLesson();quizPlay(L.Q)}return}
@@ -808,13 +940,13 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.qa!=null||'qnext' in D||'qplay' in D){const inL=view==='home'&&H.view==='lesson';const Q=inL?H.Q:PV.Q;if(!Q)return;
   if('qplay' in D){quizPlay(Q);return}
   if(D.qa!=null){quizAnswer(Q,+D.qa);inL?renderLesson():renderParole();return}
-  Q.q++;Q.ans=null;if(Q.q>=Q.qs.length){activity(Q.ok*5);if(inL){H.step='done';S.lesson[today()]=true;H.items.forEach(x=>srsAdd(x[0],x[1]));activity(20);save()}}
+  Q.q++;Q.ans=null;if(Q.q>=Q.qs.length){activity(Q.ok*5);if(inL){H.step='done';S.lesson[today()]=true;bump('lesson');H.items.forEach(x=>srsAdd(x[0],x[1]));activity(20);save()}}
   inL?renderLesson():renderParole();if(Q.q<Q.qs.length)quizPlay(Q);return}
  if(D.pplay){if(PR)say(PR.t,S.lang,+D.pplay);return}
  if('prec' in D){pronRec();return}
  if('close' in D){closeSheet();return}
  if(b.id==='micbtn'){micClick();return}
- if(b.id==='hfbtn'){callOn?stopCall():startCall();return}
+ if(b.id==='hfbtn'){if(LV){stopLive();return}if(callOn){stopCall();return}liveOn()?startLive():startCall();return}
  if(b.id==='endbtn'){evaluate(!!curScen());return}
  if('tutsheet' in D){tutSheet();return}
  if(D.tm!=null){const cur=S.tcfg[S.lang],nm=$('t-name').value.trim(),defs=TUTORS[S.lang].map(t=>t.name);cur.m=D.tm==='1';delete cur.voice;cur.name=!nm||defs.includes(nm)?TUTORS[S.lang][+D.tm].name:nm;tutSheet();return}
@@ -859,6 +991,27 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.fs!=null){const p=PV.res&&PV.res.phrases[+D.fs];if(p)say(p[0]);return}
  if(D.fr!=null){const p=PV.res&&PV.res.phrases[+D.fr];if(p)openRepeat(p[0],p[1]);return}
  if('fsave' in D){if(PV.res){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle foto'));PV.res.saved=true;toast('Frasi salvate in «Dalle foto».');renderParole()}return}
+ if('write' in D){PV={view:'write',kind:'mail'};go('parole');return}
+ if('story' in D){PV={view:'story'};go('parole');return}
+ if(D.stopic){loadStory(D.stopic);return}
+ if(D.stplay){say(PV.st.text,S.lang,+D.stplay);return}
+ if(D.sa){const[k,i]=D.sa.split(':').map(Number);if(PV.ans[k]==null){PV.ans[k]=i;const st=PV.st;if(st.qs.every((q,x)=>PV.ans[x]!=null)&&!st.done){st.done=true;S.tot.story++;bump('story');const ok=st.qs.filter((q,x)=>PV.ans[x]===q.a).length;activity(5+ok*5);toast(`${ok} risposte giuste su ${st.qs.length}`)}renderParole()}return}
+ if(D.sts!=null){say(PV.st.phrases[+D.sts][0]);return}
+ if(D.str!=null){const p=PV.st.phrases[+D.str];openRepeat(p[0],p[1]);return}
+ if('stsave' in D){PV.st.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle storie'));PV.st.saved=true;toast('Frasi salvate in «Dalle storie».');renderParole();return}
+ if('stnew' in D){PV={view:'story'};renderParole();return}
+ if(D.wk){PV.txt=$('w-txt').value;PV.to=$('w-to').value;PV.kind=D.wk;renderParole();return}
+ if('wgo' in D){writeAI();return}
+ if('wcopy' in D){const r=PV.res;const t=(r.subject?r.subject+'\n\n':'')+r.text;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Testo copiato: incollalo nella mail o in WhatsApp.')).catch(()=>toast('Tieni premuto sul testo per copiarlo.'));return}
+ if('wsay' in D){say(PV.res.text);return}
+ if(D.ws!=null){say(PV.res.phrases[+D.ws][0]);return}
+ if(D.wr!=null){const p=PV.res.phrases[+D.wr];openRepeat(p[0],p[1]);return}
+ if('wsave' in D){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Le mie frasi'));PV.res.saved=true;toast('Frasi salvate nel ripasso.');renderParole();return}
+ if(D.trai!=null){const m=S.chats[S.lang][+D.trai];b.disabled=true;ask(`Traduci in italiano semplice: "${m.text}". Restituisci SOLO JSON: {"tr":""}`,400).then(j=>{m.tr=String(j.tr||'');m.show=true;save();renderChat()}).catch(e=>{toast(aiErr(e));b.disabled=false});return}
+ if('share' in D){shareProgress();return}
+ if('fblogin' in D){fbLogin();return}
+ if('fblogout' in D){fbLogout();return}
+ if('fbsync' in D){fbPull();return}
  if('addph' in D){addPhraseSheet();return}
  if('apsave' in D){if(addMine($('ap-en').value,$('ap-it').value,$('ap-cat').value)){closeSheet();toast('Frase salvata.');renderParole()}else toast('Scrivi la frase e la traduzione.');return}
  if('aiph' in D){aiPhSheet();return}
@@ -882,6 +1035,7 @@ $('o-rate').addEventListener('change',e=>{S.rate=+e.target.value;save()});
 $('o-auto').addEventListener('change',e=>{S.auto=e.target.checked;save()});
 $('o-nat').addEventListener('change',e=>{S.natural=e.target.checked;natFail=0;save()});
 $('o-aipron').addEventListener('change',e=>{S.aipron=e.target.checked;save()});
+$('o-live').addEventListener('change',e=>{S.live=e.target.checked;save()});
 $('o-mins').addEventListener('change',e=>{S.plan.mins=+e.target.value;save()});
 $('o-remind').addEventListener('change',e=>{S.remind=e.target.value||'19:00';save()});
 $('prov').addEventListener('change',e=>loadProv(e.target.value));
@@ -892,7 +1046,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-lastAct<90
 
 /* avvio */
 initForm();loadProv(lsk('parla.prov')||'gemini');if(synth){synth.getVoices();synth.onvoiceschanged=()=>{}}
-renderTop();applyTutor();showMic();go('home');if(!S.onb)showOnb();
+checkBadges(true);localSave();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();go('home');if(!S.onb)showOnb();
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').classList.remove('hide')});
 $('inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').classList.add('hide')});
