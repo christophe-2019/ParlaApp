@@ -28,6 +28,72 @@ select,input[type=text],input[type=password],input[type=time]{min-height:48px;bo
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:10px}
 .big{font-size:clamp(24px,6vw,30px);font-weight:800;line-height:1.2}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Benvenuto e domande iniziali (stile scuro) ---- */
+#onb.pk{background:#000;color:#fff;display:block;padding:0;place-items:initial;overflow-y:auto;overflow-x:hidden;font-family:inherit}
+#onb.pk.ill{background:linear-gradient(180deg,#1E1340 0%,#241650 60%,#2A1A5E 100%)}
+#onb.pk .in{width:min(560px,100%);margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:0;padding:max(14px,env(safe-area-inset-top)) 20px 0;text-align:center}
+#onb.pk h2{font-size:clamp(26px,7vw,32px);font-weight:800;line-height:1.15;letter-spacing:-.02em;margin:26px 4px 10px}
+#onb.pk .sub{font-size:17px;line-height:1.4;opacity:.92;margin:0 6px 18px}
+#onb.pk button{font-family:inherit}
+#onb.pk .obh{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:10px}
+#onb.pk .oback{width:48px;height:48px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;background:#1C1C1F;color:#fff;text-align:center}
+#onb.pk.ill .oback{background:rgba(255,255,255,.1)}
+#onb.pk .obbar{height:6px;border-radius:9px;background:#2B2B30;overflow:hidden;width:70%;justify-self:center}
+#onb.pk.ill .obbar{background:rgba(255,255,255,.14)}
+#onb.pk .obbar i{display:block;height:100%;background:#7A4DFF;border-radius:9px;transition:width .35s ease}
+#onb.pk .opts{display:grid;gap:12px;margin-top:8px}
+#onb.pk .opt{min-height:70px;border-radius:24px;background:#19191B;color:#fff;display:flex;align-items:center;gap:16px;padding:12px 22px;font-size:19px;font-weight:500;text-align:left;border:2px solid transparent;line-height:1.25}
+#onb.pk .opt.sel{border-color:#7A4DFF;background:#15102C}
+#onb.pk .opt.ok{border-color:#2EBD6B;background:#0F2A1B}#onb.pk .opt.ko{border-color:#E5484D;background:#2E1214}
+#onb.pk .opt .em{font-size:30px;line-height:1;flex:none;min-width:34px;text-align:center}
+#onb.pk .flagr{width:52px;height:36px;display:block;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+#onb.pk .lv{font-size:28px;font-weight:900;color:#8E6BFF;letter-spacing:-.02em;text-shadow:0 2px 0 #4B2BB8}
+#onb.pk .obin{min-height:72px;border-radius:24px;background:#19191B;color:#fff;border:2px solid #19191B;font-size:20px;padding:0 22px;margin-top:14px}
+#onb.pk .obin:focus{border-color:#7A4DFF;outline:none}
+#onb.pk .ctaw{position:sticky;bottom:0;margin-top:auto;padding:18px 0 max(18px,env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),#000 28%)}
+#onb.pk.ill .ctaw{background:none}
+#onb.pk .cta{width:100%;min-height:64px;border-radius:999px;background:#7A4DFF;color:#fff;font-size:21px;font-weight:700;text-align:center;padding:0 20px;box-shadow:0 10px 30px rgba(122,77,255,.35)}
+#onb.pk .cta:disabled{opacity:.45;box-shadow:none}
+#onb.pk .cta.alt{background:#1B1530;color:#B9A0FF;box-shadow:none;margin-top:12px}
+#onb.pk .oskip{background:none;color:#B9A0FF;min-height:56px;font-size:17px;text-align:center;margin-top:8px}
+#onb.pk .obbox{margin-top:auto;margin-top:28px;background:#12102A;border-radius:28px;padding:26px 22px;display:grid;justify-items:center;gap:12px}
+#onb.pk .obbox p{margin:0;color:#A98BFF;font-size:19px;line-height:1.4;font-weight:500}
+#onb.pk .ophoto{position:relative;width:min(88%,420px);margin:6px auto 0;flex:1;min-height:300px;max-height:58vh;display:flex}
+#onb.pk .ophoto>img,#onb.pk .ophoto>svg{width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:34px;box-shadow:0 24px 60px rgba(10,0,40,.55);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+#onb.pk .ophoto.sm{flex:none;height:min(34vh,300px);min-height:200px;width:min(70%,300px)}
+#onb.pk .ophoto.lv{width:min(100%,460px);padding-left:70px}
+#onb.pk .larc{position:absolute;left:0;top:4%;bottom:10%;display:flex;flex-direction:column;justify-content:space-between;z-index:2}
+#onb.pk .larc b{font-size:30px;font-weight:900;color:#8E6BFF;opacity:calc(1 - var(--i)*.09);transform:translateX(calc((3 - var(--i)) * (3 - var(--i)) * -2px + 16px))}
+#onb.pk .fico{position:absolute;z-index:2;width:74px;height:74px;border-radius:50%;background:#33266A;color:#B79BFF;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#onb.pk .fico svg{width:34px;height:34px}
+#onb.pk .fico.i1{top:-14px;left:50%;transform:translateX(-50%)}#onb.pk .fico.i2{top:16%;right:-22px}#onb.pk .fico.i3{top:22%;left:-22px}#onb.pk .fico.i4{top:52%;right:-18px}
+#onb.pk .phone{width:min(78%,330px);margin:16px auto 0;border-radius:44px;border:6px solid #2A2A2E;background:linear-gradient(#1D1442,#000 70%);padding:56px 22px 22px;display:grid;justify-items:center;gap:14px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+#onb.pk .phone b{font-size:26px;line-height:1.15;color:#6B4FD8;font-weight:800}
+#onb.pk .pbar{width:100%;height:6px;border-radius:9px;background:#2B2B30;margin-top:30px}#onb.pk .pbar i{display:block;width:12%;height:100%;border-radius:9px;background:#7A4DFF}
+#onb.pk .ptime{width:100%;display:flex;justify-content:space-between;font-size:13px;color:#8A8A92}
+#onb.pk .pctl{display:flex;gap:10px;align-items:center}#onb.pk .pctl span{width:42px;height:42px;border-radius:50%;background:#1F1F23;display:grid;place-items:center;font-size:13px;color:#9A9AA2}
+#onb.pk .pctl .pp{width:56px;height:56px;background:#7A4DFF;color:#fff;font-size:18px}
+#onb.pk .pstart{width:100%;border-radius:999px;background:#7A4DFF;padding:14px;font-weight:700;font-size:16px}
+#onb.pk .fbc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-30px;position:relative;z-index:2}
+#onb.pk .fbk{min-height:0;background:#fff;color:#1B1340;border-radius:22px;padding:16px 8px 14px;display:grid;justify-items:center;gap:6px;text-align:center;border:3px solid transparent;box-shadow:0 12px 26px rgba(0,0,0,.35);transform:rotate(-3deg)}
+#onb.pk .fbk:nth-child(2){transform:translateY(-10px)}#onb.pk .fbk:nth-child(3){transform:rotate(3deg)}
+#onb.pk .fbk.sel{border-color:#7A4DFF;box-shadow:0 0 0 4px rgba(122,77,255,.35),0 12px 26px rgba(0,0,0,.35)}
+#onb.pk .fbk .face{width:58px;height:58px;border-radius:40%;position:relative}
+#onb.pk .fbk .face::after{content:'';position:absolute;left:50%;top:56%;width:22px;height:11px;border:3px solid rgba(0,0,0,.55);border-top:0;border-radius:0 0 22px 22px;transform:translateX(-50%)}
+#onb.pk .fbk .face::before{content:'';position:absolute;left:30%;top:32%;width:5px;height:5px;border-radius:50%;background:rgba(0,0,0,.6);box-shadow:16px 0 0 rgba(0,0,0,.6)}
+#onb.pk .fbk b{font-size:17px}#onb.pk .fbk small{font-size:12px;color:#5D5A75;line-height:1.2}
+#onb.pk .psum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 14px}
+#onb.pk .psum div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;text-align:left;display:grid;gap:2px}
+#onb.pk .psum span{font-size:13px;opacity:.7}#onb.pk .psum b{font-size:17px}
+#onb.pk .wcol{position:relative;height:min(46vh,420px);margin:0 -20px;flex:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#onb.pk .wcol img{position:absolute;width:46%;aspect-ratio:3/4;object-fit:cover;object-position:center 15%;border-radius:28px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#onb.pk .wcol .c0{left:3%;top:4%;transform:rotate(-6deg);z-index:2}#onb.pk .wcol .c1{right:3%;top:0;transform:rotate(5deg);z-index:1}
+#onb.pk .wcol .c2{left:14%;top:44%;transform:rotate(4deg);z-index:3;width:38%}#onb.pk .wcol .c3{right:12%;top:40%;transform:rotate(-4deg);z-index:4;width:38%}
+#onb.pk .wlogo{width:104px;height:104px;border-radius:28px;margin:-40px auto 0;position:relative;z-index:5;box-shadow:0 14px 34px rgba(122,77,255,.45)}
+#onb.pk .wt{font-size:clamp(30px,8.4vw,40px);font-weight:800;letter-spacing:-.02em;margin:22px 0 8px}
+#onb.pk .cta2{margin-top:auto;padding-top:18px}
+#onb.pk .wby{margin:12px 0 max(14px,env(safe-area-inset-bottom));font-size:13px;opacity:.5;font-weight:700}
 </style>
 </head>
 <body>
@@ -174,7 +240,7 @@ button.card{text-align:left;min-height:0}
     <label>Il tuo nome<input type="text" id="o-name" autocomplete="given-name"></label>
     <label>Lingua da imparare<select id="o-lang"></select></label>
     <label>Livello<select id="o-level"><option value="A1">Principiante (A1)</option><option value="A2">Base (A2)</option><option value="B1">Intermedio (B1)</option><option value="B2">Intermedio avanzato (B2)</option><option value="C1">Avanzato (C1)</option></select></label>
-    <label>Perché studi<select id="o-goal"><option value="lavoro">Per il lavoro</option><option value="viaggi">Per viaggiare</option><option value="vita">Per la vita di tutti i giorni</option></select></label>
+    <label>Perché studi<select id="o-goal"><option value="lavoro">Per il lavoro</option><option value="viaggi">Per viaggiare</option><option value="vita">Per la vita di tutti i giorni</option><option value="studio">Per studiare all’estero</option><option value="estero">Per vivere all’estero</option><option value="crescita">Per crescita personale</option></select></label>
     <button class="ln" data-tutpick>Scegli il tutor</button>
     <button class="ln" id="o-retest">Rifai il test iniziale</button>
     <h3>Tutor AI</h3>
@@ -491,7 +557,7 @@ const {LANGS,TUTORS,W,GRAM,PHR,SCAT,SCEN,ERR,ONB,TL,MODES,FAST,PHOTOS}=window.PA
 const LK=Object.keys(LANGS);
 const IV=[0,1,3,7,16,35];
 const LVL={A1:'Principiante',A2:'Base',B1:'Intermedio',B2:'Intermedio avanzato',C1:'Avanzato'};
-const GOALTXT={lavoro:'per il lavoro',viaggi:'per viaggiare',vita:'per la vita di tutti i giorni'};
+const GOALTXT={lavoro:'per il lavoro',viaggi:'per viaggiare',vita:'per la vita di tutti i giorni',studio:'per studiare all’estero',estero:'per vivere all’estero',crescita:'per crescita personale'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -592,7 +658,7 @@ const PROV={
  anthropic:{lbl:'Chiave API Anthropic',ph:'sk-ant-…',k:'parla.key',m:'parla.model',models:[['claude-haiku-5-5','Claude Haiku 5.5 (veloce, economico)'],['claude-sonnet-5-5','Claude Sonnet 5.5 (più preciso)']],help:'La crei su platform.claude.com → Settings → API keys (serve un credito in Billing).'},
  llama:{lbl:'Chiave API Meta Llama',ph:'LLM|…',k:'parla.key.llama',m:'parla.model.llama',models:[['Llama-4-Maverick-17B-128E-Instruct-FP8','Llama 4 Maverick'],['Llama-4-Scout-17B-16E-Instruct-FP8','Llama 4 Scout (più veloce)']],help:'La crei su llama.developer.meta.com → API keys (può servire la lista d’attesa).'}};
 let PVD='gemini',APIKEY='',MODEL='';
-async function ask(prompt,maxTok,media){const mt=maxTok||1000;let r;
+async function ask(prompt,maxTok,media){const mt=maxTok||1000;let r;if(S.nat&&S.nat!=='it'&&NATL[S.nat])prompt+=`\n\nIMPORTANTE: lo studente è madrelingua ${NATL[S.nat][1]}. Tutto ciò che sopra è indicato 'in italiano' o 'traduzione italiana' (spiegazioni, traduzioni, commenti, consigli) scrivilo invece in ${NATL[S.nat][1]}.`;
  if(PVD==='llama')r=await fetch('https://api.llama.com/compat/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+APIKEY},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:media?[{type:'image_url',image_url:{url:'data:'+media.mime+';base64,'+media.data}},{type:'text',text:prompt}]:prompt}]})});
  else if(PVD==='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':APIKEY},body:JSON.stringify({contents:[{role:'user',parts:media?[{inlineData:{mimeType:media.mime,data:media.data}},{text:prompt}]:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:mt*2}})});
  else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:media?[{type:'image',source:{type:'base64',media_type:media.mime,data:media.data}},{type:'text',text:prompt}]:prompt}]})});
@@ -890,7 +956,7 @@ function renderChat(){applyTutor();const c=S.chats[S.lang];if(!c.length)c.push({
 function histText(n){const t=tc();return S.chats[S.lang].filter(m=>!m.hello).slice(-(n||14)).map(m=>(m.r==='me'?'Studente: ':t.name+': ')+m.text).join('\n')}
 const ITERR='Errori tipici degli italiani da correggere sempre: '+ERR.map(e=>`"${e.w}" → "${e.r}"`).join('; ')+'.';
 function persona(){const t=tc(),sc=curScen(),ph=sc?(scenPh(sc)||[]):null,md=S.mode[S.lang];
- return `Sei ${t.name}, ${t.m?'un tutor':'una tutor'} di ${LN()} per italiani adulti che lavorano e hanno poco tempo, con carattere ${tp().style}, sempre positivo e semplice${isEN()?` (inglese ${(ACC[t.accent]||ACC.us)[0].toLowerCase()})`:''}. Lo studente si chiama ${S.name||'lo studente'}, livello ${S.level} (${LVL[S.level]}), studia ${GOALTXT[S.plan.goal]}. `
+ return `Sei ${t.name}, ${t.m?'un tutor':'una tutor'} di ${LN()} per italiani adulti che lavorano e hanno poco tempo, con carattere ${tp().style}, sempre positivo e semplice${isEN()?` (inglese ${(ACC[t.accent]||ACC.us)[0].toLowerCase()})`:''}. Lo studente si chiama ${S.name||'lo studente'}, livello ${S.level} (${LVL[S.level]}), studia ${GOALTXT[S.plan.goal]}. `+profTxt()
  +(isEN()?ITERR+' ':'')
  +(sc?`SCENARIO GUIDATO: ${sc.role} Interpreta il tuo ruolo e parla solo in ${LN()}. Guida lo studente a usare queste frasi obiettivo: ${ph.map(p=>'"'+p[0]+'"').join(', ')}. Se lo studente è bloccato, suggerisci la frase giusta con un piccolo aiuto.`:md?modeRole(md):'Conversazione libera su vita quotidiana e lavoro.')}
 function modeRole(md){return md.kind==='deb'?`DIBATTITO sull'affermazione: «${md.topic}». Chiedi prima allo studente se è d'accordo, poi sostieni con gentilezza la posizione opposta con argomenti semplici e chiedigli sempre di motivare.`:md.kind==='int'?`COLLOQUIO DI LAVORO: tu sei il selezionatore, il posto è: ${md.topic}. Fai una domanda alla volta come in un vero colloquio e reagisci alle risposte.`:`DISCUSSIONE sull'argomento: ${md.topic}. Fai domande aperte, racconta brevemente la tua opinione e fai parlare lo studente.`}
@@ -1127,7 +1193,7 @@ async function fbLogin(){const fb=await fbInit();if(!fb)return;const p=new fb.u.
  try{await fb.u.signInWithPopup(fb.auth,p)}catch(e){const c=e&&e.code||'';if(/popup|operation-not-supported|web-storage/.test(c))fb.u.signInWithRedirect(fb.auth,p).catch(()=>toast('Accesso non riuscito.'));else if(!/cancelled|closed/.test(c))toast('Accesso non riuscito: '+c)}}
 async function fbLogout(){if(FB)try{await FB.u.signOut(FB.auth)}catch(e){}}
 async function fbPull(){if(!FB||!FBU)return;try{const snap=await FB.f.getDoc(FB.f.doc(FB.db,'users',FBU.uid));
- if(snap.exists()){const d=snap.data();if((d.upd||0)>(S.upd||0)&&d.state){const v=JSON.parse(d.state);S=loadState(v);S.onb=true;S.upd=d.upd;localSave();initForm();setLang(S.lang);renderTop();toast('Progressi scaricati dal cloud.');fbMsg='Sincronizzato.';renderAccount();return}}
+ if(snap.exists()){const d=snap.data();if((d.upd||0)>(S.upd||0)&&d.state){const v=JSON.parse(d.state);S=loadState(v);S.onb=true;S.upd=d.upd;$('onb').classList.add('hide');localSave();initForm();setLang(S.lang);renderTop();toast('Progressi scaricati dal cloud.');fbMsg='Sincronizzato.';renderAccount();return}}
  fbPush(true)}catch(e){fbMsg='Sincronizzazione non riuscita: controlla le regole di Firestore.';renderAccount()}}
 function fbPush(now){if(!FB||!FBU)return;clearTimeout(fbT);fbT=setTimeout(async()=>{try{const c=Object.assign({},S);delete c.gcache;await FB.f.setDoc(FB.f.doc(FB.db,'users',FBU.uid),{state:JSON.stringify(c),upd:S.upd||Date.now(),name:S.name||''});fbMsg='Salvato nel cloud alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.';renderAccount()}catch(e){fbMsg='Salvataggio nel cloud non riuscito.';renderAccount()}},now?0:4000)}
 function renderAccount(){const a=$('acct');if(!a)return;
@@ -1161,7 +1227,7 @@ function renderProg(){const v=$('v-prog'),wk=weekStats(),lv=['A1','A2','B1','B2'
  <button class="go" data-share>Condividi i miei progressi</button>`}
 
 /* ---------- ONBOARDING ---------- */
-let OB={step:'w',ok:0,ans:null,i:0};
+let OB={i:-1,p:{}};
 const FLAG={es:'<rect width="60" height="60" fill="#C60B1E"/><rect y="15" width="60" height="30" fill="#FFC400"/>',
  it:'<rect width="20" height="60" fill="#009246"/><rect x="20" width="20" height="60" fill="#fff"/><rect x="40" width="20" height="60" fill="#CE2B37"/>',
  en:'<rect width="60" height="60" fill="#012169"/><path d="M0 0L60 60M60 0L0 60" stroke="#fff" stroke-width="12"/><path d="M0 0L60 60M60 0L0 60" stroke="#C8102E" stroke-width="4"/><path d="M30 0v60M0 30h60" stroke="#fff" stroke-width="18"/><path d="M30 0v60M0 30h60" stroke="#C8102E" stroke-width="10"/>',
@@ -1170,19 +1236,71 @@ const FLAG={es:'<rect width="60" height="60" fill="#C60B1E"/><rect y="15" width=
 const flag=k=>`<svg viewBox="0 0 60 60" class="flag"><defs><clipPath id="fc${k}"><circle cx="30" cy="30" r="30"/></clipPath></defs><g clip-path="url(#fc${k})">${FLAG[k]}</g></svg>`;
 const LAUREL='<svg viewBox="0 0 30 60" class="laur"><g fill="#C79A2B"><path d="M22 58C8 50 4 34 8 18" stroke="#C79A2B" stroke-width="2.5" fill="none"/><ellipse cx="7" cy="16" rx="3.5" ry="7" transform="rotate(-10 7 16)"/><ellipse cx="4.5" cy="28" rx="3.5" ry="7" transform="rotate(-30 4.5 28)"/><ellipse cx="6" cy="40" rx="3.5" ry="7" transform="rotate(-50 6 40)"/><ellipse cx="12" cy="50" rx="3.5" ry="7" transform="rotate(-70 12 50)"/><ellipse cx="14" cy="24" rx="3" ry="6" transform="rotate(30 14 24)"/><ellipse cx="15" cy="36" rx="3" ry="6" transform="rotate(15 15 36)"/></g></svg>';
 function showOnb(){$('onb').classList.remove('hide');renderOnb()}
-function renderOnb(){const o=$('onbin'),dots=n=>`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
- if(OB.step==='w'){$('onb').classList.add('welc');const p=Object.assign({},TL.en[0],{wave:true});
-  o.innerHTML=`<h1 class="wh">Impara le lingue con tutor AI</h1><div class="flags">${['es','it','en','fr','de'].map(flag).join('')}</div>
-  <div class="wav">${avatarSVG(p)}</div>
-  <div class="wbadges"><div>${LAUREL}<span><b>5 lingue</b><small>da imparare</small></span>${LAUREL.replace('class="laur"','class="laur r"')}</div><div>${LAUREL}<span><b>24/7</b><small>tutor sempre con te</small></span>${LAUREL.replace('class="laur"','class="laur r"')}</div></div>
-  <button class="go wgo" data-obstart>Inizia</button><p class="wby">by OBTEC</p>`;return}
- $('onb').classList.remove('welc');
- if(OB.step===0){o.innerHTML=`${dots(0)}<h2>Ciao! Sono il tuo tutor di inglese.</h2><p>Come ti chiami?</p><input type="text" id="ob-name" value="${esc(S.name)}" autocomplete="given-name" placeholder="Il tuo nome"><button class="go" data-ob="name">Avanti</button>`;return}
- if(OB.step===1){o.innerHTML=`${dots(1)}<h2>Perché vuoi imparare l'inglese?</h2>${[['lavoro','Per il lavoro'],['viaggi','Per viaggiare'],['vita','Per la vita di tutti i giorni']].map(([k,t])=>`<button data-obgoal="${k}">${t}</button>`).join('')}`;return}
- if(OB.step===2){o.innerHTML=`${dots(2)}<h2>Quanto tempo hai al giorno?</h2>${[5,10,15].map(m=>`<button data-obmins="${m}">${m} minuti${m===10?' (consigliato)':''}</button>`).join('')}`;return}
- if(OB.step===3){const q=ONB[OB.i];o.innerHTML=`${dots(3)}<p>Piccolo test · domanda ${OB.i+1} di ${ONB.length}</p><h2>${esc(q.q)}</h2>${q.o.map((x,i)=>`<button data-oba="${i}" class="${OB.ans!=null?(i===q.a?'ok':(i===OB.ans?'ko':'')):''}">${esc(x)}</button>`).join('')}${OB.ans!=null?'<button class="go" data-obnext>Avanti</button>':'<button data-obskip style="background:none;text-align:center;font-size:16px">Non lo so</button>'}`;return}
- const lv=OB.ok<=1?'A1':OB.ok<=3?'A2':'B1';
- o.innerHTML=`${dots(4)}<h2>Il tuo piano</h2><p>Livello: <b>${LVL[lv]}</b> (${OB.ok} giuste su 5).</p><p>Tu vuoi l'inglese ${GOALTXT[S.plan.goal]}: facciamo <b>${S.plan.mins} minuti al giorno per 30 giorni</b>. Ogni giorno 5 frasi nuove e una chiacchierata con il tutor.</p><button class="go" data-obend="${lv}">Iniziamo!</button>`}
+const flagR=k=>`<svg viewBox="0 0 60 42" class="flagr"><defs><clipPath id="fr${k}"><rect width="60" height="42" rx="9"/></clipPath></defs><g clip-path="url(#fr${k})"><g transform="scale(1 .7)">${FLAG[k]}</g></g></svg>`;
+const NATL={it:['Italiano','italiano'],en:['English','inglese'],fr:['Français','francese'],es:['Español','spagnolo'],de:['Deutsch','tedesco']};
+const OBQ={
+ lang:{t:'Quale lingua vuoi imparare?',o:()=>['en','es','de','it','fr'].map(k=>[k,flagR(k),LANGS[k].lang])},
+ nat:{t:'Qual è la tua lingua madre?',s:'Spiegazioni e traduzioni del tutor arriveranno in questa lingua',o:()=>['it','en','fr','es','de'].map(k=>[k,flagR(k),NATL[k][0]])},
+ gen:{t:'Sei uomo o donna?',s:'Così il tutor si rivolge a te nel modo giusto',o:()=>[['m','👨','Uomo'],['f','👩','Donna'],['x','🤔','Preferisco non dirlo']]},
+ age:{t:'Quanti anni hai?',o:()=>[['u18','','Meno di 18 anni'],['18','','18-24'],['25','','25-34'],['35','','35-44'],['45','','45 o più']]},
+ why:{t:'Perché vuoi imparare una nuova lingua?',s:'Creiamo un piano di studio adatto al tuo obiettivo',o:()=>[['lavoro','💼','Per il lavoro'],['viaggi','✈️','Viaggi'],['studio','🎓','Studiare all’estero'],['estero','🏡','Vivere all’estero'],['crescita','💪','Crescita personale']]},
+ skills:{t:'Cosa vuoi saper fare?',s:'Puoi sceglierne più di una',multi:1,o:()=>[['officina','🔧','Lavoro in officina e cantiere'],['telefono','📞','Telefonate ed email'],['emergenze','🚑','Emergenze'],['cibo','🍽️','Cibo e caffè'],['citta','🗺️','Muoversi in città'],['salute','🏥','Salute e medico'],['trasporti','🚌','Trasporti'],['shopping','🛍️','Shopping'],['problemi','🧩','Risolvere problemi']]},
+ speed:{t:'Entro quando vuoi vedere i primi risultati?',s:'Serve a decidere il ritmo del tuo piano',o:()=>[['20','🚀','1 mese'],['15','🏎️','2-3 mesi'],['10','🚴','6 mesi'],['8','🚶','1 anno'],['5','🐢','Non ho fretta']]},
+ lvl:{t:'Come descriveresti il tuo livello?',s:'Parla va bene per ogni livello',o:()=>[['A0','<b class="lv">A0</b>','Non conosco per niente questa lingua'],['A1','<b class="lv">A1</b>','Capisco e dico frasi molto semplici'],['A2','<b class="lv">A2</b>','Gestisco brevi chiacchierate su cose che conosco'],['B1','<b class="lv">B1</b>','Parlo di argomenti quotidiani'],['B2','<b class="lv">B2</b>','Parlo in modo scorrevole con i madrelingua'],['C1','<b class="lv">C1</b>','Mi esprimo bene su qualsiasi argomento'],['C2','<b class="lv">C2</b>','Parlo come un madrelingua']]},
+ conf:{t:'Quanto ti senti sicuro a parlare ad alta voce?',s:'Il tutor si adatta a come ti senti',o:()=>[['0','🥶','Non riesco proprio a parlare'],['1','😩','Molto nervoso'],['2','😰','Un po’ nervoso'],['3','😌','Abbastanza sicuro'],['4','😎','Molto sicuro']]},
+ tstyle:{t:'Che tipo di tutor preferisci?',s:'Ti aiutiamo a trovare il tutor giusto',o:()=>[['amichevole','👋','Amichevole e informale'],['formale','💼','Serio e ordinato'],['divertente','😆','Divertente e scherzoso']]},
+ fear:{t:'Hai paura di iniziare a parlare per primo?',s:'Qui puoi sbagliare senza problemi',o:()=>[['1','👍','Sì'],['0','👎','No']]}
+};
+const OBILL=['hi','plan','lvlintro','listen','fb','done'];
+function obSteps(){return ['lang','nat','gen','age','name','hi','why','skills','speed','plan','lvlintro','lvl','conf','listen','tstyle','fear','fb',...(S.lang==='en'?['test']:[]),'done']}
+function obPh(i){const t=(TL[S.lang]||TL.en),p=t[i%t.length]||t[0];return p&&p.src?`<img src="${p.src}" alt="${esc(p.name)}">`:avatarSVG(p)}
+const OBICO={video:'<path d="M3 7a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm14 3 4-3v10l-4-3z"/>',chat:'<path d="M4 4h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3z"/>',book:'<path d="M5 3h9l5 5v13H5zM13 3v6h6"/>',mic:'<path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm-7 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11z"/>',star:'<path d="m12 2 3 7 7 .6-5.3 4.6L18.3 21 12 17.3 5.7 21l1.6-6.8L2 9.6 9 9z"/>'};
+const obIco=(k,c)=>`<span class="fico ${c}"><svg viewBox="0 0 24 24" fill="currentColor">${OBICO[k]}</svg></span>`;
+function renderOnb(){const o=$('onbin'),on=$('onb');on.classList.remove('welc');on.classList.add('pk');on.scrollTop=0;
+ if(OB.i==null)OB.i=-1;OB.p=OB.p||{};
+ if(OB.i<0){on.classList.add('ill');
+  o.innerHTML=`<div class="wcol">${['en','fr'].flatMap(l=>TL[l].slice(0,2)).map((p,i)=>`<img class="c${i}" src="${p.src}" alt="${esc(p.name)}">`).join('')}</div>
+  <img class="wlogo" src="icon-192.png" alt=""><h1 class="wt">Benvenuto in Parla</h1><p class="sub">Rispondi a qualche domanda (2 minuti): creiamo un piano solo per te.</p>
+  <div class="cta2"><button class="cta" data-ostart>Inizia</button>${window.PARLA_FIREBASE?'<button class="cta alt" data-oacc="login">Hai già un account? Accedi</button>':'<button class="cta alt" data-oacc="backup">Hai già un backup? Caricalo</button>'}</div><p class="wby">by OBTEC</p>`;return}
+ const st=obSteps(),k=st[OB.i],n=st.length;on.classList.toggle('ill',OBILL.includes(k));
+ const head=`<div class="obh"><button class="oback" data-oback aria-label="Indietro"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button><div class="obbar"><i style="width:${Math.round((OB.i+1)/n*100)}%"></i></div><span></span></div>`;
+ const cta=(t,dis)=>`<div class="ctaw"><button class="cta" data-onext ${dis?'disabled':''}>${t||'Continua'}</button></div>`;
+ const q=OBQ[k];
+ if(q){const v=OB.p[k],sel=x=>q.multi?(v||[]).includes(x):v===x;
+  let extra='';
+  if(k==='fear'&&v!=null)extra=`<div class="obbox"><svg viewBox="0 0 24 24" width="44" height="44" fill="#A98BFF"><path d="M12 21s-8-5.3-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 5.7-8 11-8 11z"/></svg><p>${v==='1'?'Tranquillo! Il tutor inizia sempre per primo, parla piano e ti incoraggia a ogni passo.':'Perfetto! I tutor creano un ambiente sicuro e incoraggiante per ogni livello.'}</p></div>`;
+  o.innerHTML=`${head}<h2>${q.t}</h2>${q.s?`<p class="sub">${q.s}</p>`:''}<div class="opts">${q.o().map(([val,em,lab])=>`<button class="opt ${sel(val)?'sel':''}" data-oo="${k}|${val}">${em?`<span class="em">${em}</span>`:''}<span>${esc(lab)}</span></button>`).join('')}</div>${extra}${q.multi?cta('Continua',!(v||[]).length):k==='fear'&&v!=null?cta():''}`;return}
+ if(k==='name'){o.innerHTML=`${head}<h2>Come vuoi che ti chiamino i tutor?</h2><input type="text" id="ob-name" class="obin" value="${esc(S.name)}" autocomplete="given-name" placeholder="Scrivi il tuo nome" enterkeyhint="done">${cta()}`;setTimeout(()=>{const i=$('ob-name');if(i)i.focus()},50);return}
+ if(k==='hi'){o.innerHTML=`${head}<h2>Piacere di conoscerti, ${esc(S.name||'amico')}!</h2><p class="sub">I tutor ti chiameranno così. Adesso vediamo i tuoi obiettivi.</p><div class="ophoto">${obPh(0)}</div>${cta()}`;return}
+ if(k==='plan'){o.innerHTML=`${head}<h2>Parla crea un piano di studio solo per te</h2><p class="sub">Per arrivare al tuo obiettivo nel modo più veloce</p><div class="ophoto fl">${obIco('video','i1')}${obIco('chat','i2')}${obIco('book','i3')}${obIco('mic','i4')}${obPh(1)}</div>${cta()}`;return}
+ if(k==='lvlintro'){o.innerHTML=`${head}<h2>Vediamo il tuo livello!</h2><p class="sub">Non sei solo: quasi tutti vogliono parlare con sicurezza al lavoro, in viaggio o all’estero, proprio come te.</p><div class="ophoto lv"><div class="larc">${['C2','C1','B2','B1','A2','A1','A0'].map((l,i)=>`<b style="--i:${i}">${l}</b>`).join('')}</div>${obPh(0)}</div>${cta()}`;return}
+ if(k==='listen'){o.innerHTML=`${head}<h2>Allena l’orecchio: capisci meglio chi parla</h2><div class="phone"><svg viewBox="0 0 24 24" width="54" height="54" fill="#6B4FD8"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg><b>Riunione online: presentazioni</b><div class="pbar"><i></i></div><div class="ptime"><span>0:15</span><span>2:45</span></div><div class="pctl"><span>❝</span><span>↺5</span><span class="pp">❚❚</span><span>5↻</span><span>1x</span></div><span class="pstart">Inizia la lezione</span></div>${cta()}`;return}
+ if(k==='fb'){const v=OB.p.fb||'equilibrato';o.innerHTML=`${head}<h2>Scegli come vuoi essere corretto</h2><p class="sub">Puoi cambiarlo quando vuoi</p><div class="ophoto sm">${obPh(1)}</div><div class="fbc">${[['dolce','#7ED492','Dolce','solo gli errori importanti'],['equilibrato','#7CC4F2','Equilibrato','gli errori più utili'],['severo','#F6B35C','Severo','ogni errore']].map(([val,c,t,d])=>`<button class="fbk ${v===val?'sel':''}" data-oo="fb|${val}"><span class="face" style="background:${c}"></span><b>${t}</b><small>${d}</small></button>`).join('')}</div>${cta()}`;OB.p.fb=v;return}
+ if(k==='test'){const T=OB.t||(OB.t={i:0,ok:0,ans:null}),qq=ONB[T.i];
+  o.innerHTML=`${head}<p class="sub">Piccolo test · domanda ${T.i+1} di ${ONB.length}</p><h2>${esc(qq.q)}</h2><div class="opts">${qq.o.map((x,i)=>`<button class="opt ${T.ans!=null?(i===qq.a?'ok':(i===T.ans?'ko':'')):''}" data-oba="${i}"><span>${esc(x)}</span></button>`).join('')}</div>${T.ans!=null?cta(T.i+1<ONB.length?'Avanti':'Vedi il risultato'):'<button class="oskip" data-otskip>Salta il test</button>'}`;return}
+ if(k==='done'){const lv=obLevel();o.innerHTML=`${head}<h2>Il tuo piano è pronto, ${esc(S.name||'amico')}!</h2><div class="ophoto sm">${obPh(0)}</div><div class="psum"><div><span>Lingua</span><b>${esc(LANGS[S.lang].lang)}</b></div><div><span>Obiettivo</span><b>${esc(GOALTXT[S.plan.goal]||'')}</b></div><div><span>Livello</span><b>${esc(LVL[lv])} (${lv})</b></div><div><span>Ogni giorno</span><b>${S.plan.mins} minuti</b></div></div><p class="sub">30 giorni: ogni giorno 5 frasi nuove e una chiacchierata con il tutor.</p><div class="ctaw"><button class="cta" data-ofin>Iniziamo!</button></div>`}
+}
+function obLevel(){const self={A0:'A1',C2:'C1'}[OB.p.lvl]||OB.p.lvl||S.level||'A2';const T=OB.t;if(T&&T.done){const t=T.ok<=1?'A1':T.ok<=3?'A2':'B1';return ['B2','C1'].includes(self)&&T.ok>=4?self:t}return self}
+function obPick(k,v){const q=OBQ[k];
+ if(q&&q.multi){const a=OB.p[k]||[];OB.p[k]=a.includes(v)?a.filter(x=>x!==v):a.concat(v);renderOnb();return}
+ OB.p[k]=v;
+ if(k==='lang')setLang(v);
+ if(k==='nat')S.nat=v;if(k==='gen')S.gen=v;if(k==='age')S.age=v;if(k==='why')S.plan.goal=v;if(k==='speed')S.plan.mins=+v;if(k==='conf')S.conf=+v;if(k==='tstyle')S.tstyle=v;if(k==='fear')S.fear=v==='1';if(k==='fb')S.fbk=v;if(k==='lvl')S.level=obLevel();
+ save();if(k==='fear'||k==='fb'){renderOnb();return}
+ renderOnb();setTimeout(()=>{OB.i++;renderOnb()},220)}
+function obNext(){const k=obSteps()[OB.i];
+ if(k==='name'){const v=$('ob-name').value.trim().slice(0,30);if(!v){$('ob-name').focus();return}S.name=v;save()}
+ if(k==='skills'){S.skills=OB.p.skills||[];save()}
+ if(k==='fb'){S.fbk=OB.p.fb;save()}
+ if(k==='test'){const T=OB.t;T.i++;T.ans=null;if(T.i<ONB.length){renderOnb();return}T.done=1}
+ OB.i++;renderOnb()}
+function obFinish(){S.level=obLevel();S.onb=true;S.plan.start=today();save();$('onb').classList.add('hide');$('onb').classList.remove('pk','ill');setLang(S.lang);go('home')}
+function profTxt(){const g={m:'Lo studente è un uomo (usa il maschile).',f:'La studentessa è una donna (usa il femminile).'}[S.gen]||'';
+ const ts={amichevole:'Tono: amichevole e informale.',formale:'Tono: serio, ordinato e professionale.',divertente:'Tono: divertente e scherzoso.'}[S.tstyle]||'';
+ const fb={dolce:'Correzioni dolci: correggi solo gli errori importanti, uno per volta.',equilibrato:'Correggi gli errori più utili, con gentilezza.',severo:'Correzioni severe: segnala ogni errore, anche piccolo.'}[S.fbk]||'';
+ const sh=(S.conf!=null&&S.conf<=1)||S.fear?'Lo studente è timido a parlare: incoraggialo molto e usa frasi molto semplici.':'';
+ const sk=(S.skills||[]).length?'Gli interessano: '+S.skills.map(x=>(OBQ.skills.o().find(o=>o[0]===x)||[,,x])[2]).join(', ')+'.':'';
+ return [g,ts,fb,sh,sk].filter(Boolean).join(' ')+' '}
 
 /* ---------- OPZIONI ---------- */
 function loadProv(p){PVD=p;lsk('parla.prov',p);const X=PROV[p];APIKEY=lsk(X.k);MODEL=lsk(X.m)||X.models[0][0];
@@ -1215,13 +1333,14 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  const wsp=e.target.closest('.w');if(wsp){openWord(wsp.dataset.word,+wsp.dataset.mi);return}
  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(D.go){go(D.go);return}
- if('obstart' in D){OB.step=0;renderOnb();return}
- if(D.ob==='name'){S.name=$('ob-name').value.trim().slice(0,30);OB.step=1;renderOnb();return}
- if(D.obgoal){S.plan.goal=D.obgoal;OB.step=2;renderOnb();return}
- if(D.obmins){S.plan.mins=+D.obmins;OB.step=3;OB.i=0;OB.ok=0;OB.ans=null;renderOnb();return}
- if(D.oba!=null&&OB.ans==null){OB.ans=+D.oba;if(OB.ans===ONB[OB.i].a)OB.ok++;renderOnb();return}
- if('obnext' in D||'obskip' in D){OB.i++;OB.ans=null;if(OB.i>=ONB.length)OB.step=4;renderOnb();return}
- if(D.obend){S.level=D.obend;S.onb=true;S.plan.start=today();save();$('onb').classList.add('hide');setLang('en');go('home');return}
+ if('ostart' in D){OB.i=0;renderOnb();return}
+ if(D.oacc){if(D.oacc==='login')fbLogin();else $('impfile').click();return}
+ if('oback' in D){OB.i--;renderOnb();return}
+ if(D.oo){const [k,v]=D.oo.split('|');obPick(k,v);return}
+ if('onext' in D){obNext();return}
+ if(D.oba!=null){const T=OB.t;if(T&&T.ans==null){T.ans=+D.oba;if(T.ans===ONB[T.i].a)T.ok++;renderOnb()}return}
+ if('otskip' in D){OB.t={i:0,ok:0,ans:null,skip:1};OB.i++;renderOnb();return}
+ if('ofin' in D){obFinish();return}
  if('parlaora' in D){H={view:'home'};go('parla');if(liveOn())startLive();else if(sample&&SR&&!micDenied)startCall();else if(!sample)needKey();return}
  if('lesson' in D){startLesson();return}
  if('lexit' in D){H={view:'home'};PR=null;renderHome();return}
@@ -1320,15 +1439,15 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if('aigo' in D){aiPhrases();return}
  if(b.id==='savekey'){APIKEY=$('apikey').value.trim();MODEL=$('model').value;lsk(PROV[PVD].k,APIKEY);lsk(PROV[PVD].m,MODEL);sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave inserita.';natFail=0;natNote();return}
  if(b.id==='delkey'){APIKEY='';$('apikey').value='';lsk(PROV[PVD].k,'');sample=null;$('keynote').textContent='Chiave cancellata da questo telefono.';natNote();return}
- if(b.id==='o-retest'){OB={step:0,ok:0,ans:null,i:0};showOnb();return}
+ if(b.id==='o-retest'){OB={i:-1,p:{}};showOnb();return}
  if(b.id==='icsbtn'){download('parla-promemoria.ics',makeIcs(),'text/calendar');toast('Apri il file scaricato per aggiungerlo al calendario.');return}
  if(b.id==='expbtn'){download('parla-backup-'+today()+'.json',JSON.stringify(S),'application/json');$('bknote').textContent='Backup scaricato: tienilo per esempio su Google Drive.';return}
  if(b.id==='impbtn'){$('impfile').click();return}
 });
-document.addEventListener('keydown',e=>{lastAct=Date.now();if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('w')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{lastAct=Date.now();if(e.key==='Enter'&&e.target.id==='ob-name'){e.preventDefault();obNext();return}if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('w')){e.preventDefault();e.target.click()}});
 $('photofile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';processPhoto(f)});
 $('form').addEventListener('submit',e=>{e.preventDefault();send($('inp').value)});
-$('impfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||typeof v!=='object'||!v.chats)throw 0;S=loadState(v);S.onb=true;save();$('bknote').textContent='Backup caricato.';setLang(S.lang)}catch(x){$('bknote').textContent='File non valido: scegli un backup di Parla (.json).'}e.target.value=''});
+$('impfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||typeof v!=='object'||!v.chats)throw 0;S=loadState(v);S.onb=true;save();$('onb').classList.add('hide');$('bknote').textContent='Backup caricato.';setLang(S.lang)}catch(x){$('bknote').textContent='File non valido: scegli un backup di Parla (.json).'}e.target.value=''});
 $('o-name').addEventListener('change',e=>{S.name=e.target.value.trim().slice(0,30);save()});
 $('o-lang').addEventListener('change',e=>setLang(e.target.value));
 $('o-level').addEventListener('change',e=>{S.level=e.target.value;save()});
