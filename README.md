@@ -15,6 +15,7 @@ App per imparare **inglese, italiano e francese** con un tutor AI: conversazione
 Nell'app apri **Opzioni** e scegli il **Servizio AI**:
 
 - **Anthropic (Claude):** crea la chiave su platform.claude.com → Settings → API keys (serve un credito in Billing). Imposta un limite di spesa mensile.
+- **Google Gemini:** crea la chiave su aistudio.google.com → Get API key (c'è un uso gratuito con limiti).
 - **Meta AI (Llama):** crea la chiave su llama.developer.meta.com → API keys (Meta può chiedere di iscriversi prima a una lista d'attesa).
 
 Poi incolla la chiave e tocca **Salva chiave**. Ogni servizio ha la sua chiave, salvata a parte.
@@ -29,7 +30,7 @@ La chiave resta solo sul tuo dispositivo (va inserita su ogni telefono o PC).
 
 ## Aggiornare l'app
 
-Carica il nuovo `index.html` e in `sw.js` aumenta il numero di versione (ora è `parla-v2`: poi v3, v4…), così telefoni e PC scaricano la nuova versione.
+Carica il nuovo `index.html` e in `sw.js` aumenta il numero di versione (ora è `parla-v3`: poi v3, v4…), così telefoni e PC scaricano la nuova versione.
 
 ## Note
 

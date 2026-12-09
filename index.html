@@ -160,7 +160,7 @@ select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radi
 <style>.set{display:grid;gap:14px}.set label{display:grid;gap:4px;font-weight:700;font-size:14px}.set p{margin:0}.tab{padding:0 4px;font-size:15px}</style>
 <div class="panel hide set" id="p-set">
   <h2 style="font-size:22px">Opzioni</h2>
-  <label>Servizio AI<select id="prov"><option value="anthropic">Anthropic (Claude)</option><option value="llama">Meta AI (Llama)</option></select></label>
+  <label>Servizio AI<select id="prov"><option value="anthropic">Anthropic (Claude)</option><option value="llama">Meta AI (Llama)</option><option value="gemini">Google Gemini</option></select></label>
   <label><span id="keylbl">Chiave API Anthropic</span><input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" style="min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px"></label>
   <label>Modello<select id="model"></select></label>
   <div class="row"><button class="go" id="savekey">Salva chiave</button><button id="delkey">Cancella chiave</button></div>
@@ -242,9 +242,10 @@ function say(text){if(!tts||!text)return;synth.cancel();const u=new SpeechSynthe
 
 async function ask(prompt){const P=PROV[PV];let r;
  if(PV==='llama')r=await fetch('https://api.llama.com/compat/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+APIKEY},body:JSON.stringify({model:MODEL,max_tokens:900,messages:[{role:'user',content:prompt}]})});
+ else if(PV==='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':APIKEY},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:2000}})});
  else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:900,messages:[{role:'user',content:prompt}]})});
- if(!r.ok){const e=new Error('api');e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403)?'bad_key':'err';throw e}
- const d=await r.json();const t=PV==='llama'?String(d.choices?.[0]?.message?.content??(d.completion_message?.content?.text||'')):(d.content||[]).map(c=>c.text||'').join('');
+ if(!r.ok){const e=new Error('api');e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403||(PV==='gemini'&&r.status===400))?'bad_key':'err';throw e}
+ const d=await r.json();const t=PV==='gemini'?(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''):PV==='llama'?String(d.choices?.[0]?.message?.content??(d.completion_message?.content?.text||'')):(d.content||[]).map(c=>c.text||'').join('');
  const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
 
 async function send(text){text=text.trim();if(!text||busy)return;
@@ -261,7 +262,7 @@ Restituisci SOLO JSON: {"reply":"","correction":"","tip":"","translation":""}`;
   if(j.correction&&j.correction.trim()&&j.correction.trim().toLowerCase()!==text.toLowerCase()){me.fix=j.correction;me.tip=j.tip||''}
   c.push({r:'t',text:String(j.reply||'…'),tr:j.translation||''});S.msgs++;activity(5);busy=false;renderChat();renderStats();
   if(S.auto)say(String(j.reply||''))
- }catch(e){busy=false;c.push({r:'t',text:e&&e.code==='rate_limited'?'Troppe richieste: aspetta un momento e riprova.':e&&e.code==='bad_key'?'Chiave API non valida: controllala in Opzioni.':(PV==='llama'?'Meta AI non ha risposto: controlla la chiave o riprova più tardi.':'Non sono riuscita a rispondere. Controlla la connessione e riprova.'),tr:''});renderChat()}
+ }catch(e){busy=false;c.push({r:'t',text:e&&e.code==='rate_limited'?'Troppe richieste: aspetta un momento e riprova.':e&&e.code==='bad_key'?'Chiave API non valida: controllala in Opzioni.':(PV==='gemini'?'Gemini non ha risposto: controlla la chiave o riprova più tardi.':PV==='llama'?'Meta AI non ha risposto: controlla la chiave o riprova più tardi.':'Non sono riuscita a rispondere. Controlla la connessione e riprova.'),tr:''});renderChat()}
  save()}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
@@ -340,6 +341,7 @@ $('auto').addEventListener('change',e=>{S.auto=e.target.checked;save()});
 
 const PROV={
  anthropic:{lbl:'Chiave API Anthropic',ph:'sk-ant-…',k:'parla.key',m:'parla.model',models:[['claude-haiku-5-5','Claude Haiku 5.5 (veloce, economico)'],['claude-sonnet-5-5','Claude Sonnet 5.5 (più preciso)']],help:'La crei su platform.claude.com → Settings → API keys (serve un credito in Billing). Imposta un limite di spesa mensile.'},
+ gemini:{lbl:'Chiave API Google Gemini',ph:'AIza…',k:'parla.key.gemini',m:'parla.model.gemini',models:[['gemini-3.7-flash','Gemini 3.7 Flash (più preciso)'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (più veloce, economico)']],help:'La crei gratis su aistudio.google.com → Get API key. Google offre un uso gratuito con limiti; oltre quello si paga.'},
  llama:{lbl:'Chiave API Meta Llama',ph:'LLM|…',k:'parla.key.llama',m:'parla.model.llama',models:[['Llama-4-Maverick-17B-128E-Instruct-FP8','Llama 4 Maverick (più preciso)'],['Llama-4-Scout-17B-16E-Instruct-FP8','Llama 4 Scout (più veloce)']],help:'La crei su llama.developer.meta.com → API keys (Meta può chiedere di iscriversi prima a una lista d’attesa).'}};
 let PV='anthropic',APIKEY='',MODEL='';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v==='')localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return''}};

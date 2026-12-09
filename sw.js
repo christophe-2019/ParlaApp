@@ -1,6 +1,6 @@
 // Parla by OBTEC - service worker: l'app si apre anche senza internet.
 // Quando aggiorni index.html, cambia il numero di versione qui sotto.
-const CACHE = 'parla-v2';
+const CACHE = 'parla-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
