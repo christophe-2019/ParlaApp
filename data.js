@@ -156,26 +156,29 @@ ONB: [
 // ---------- Tutor da scegliere (aspetto, voce, carattere) ----------
 window.PARLA_DATA.TL = {
  en: [
-  {id:'emma', name:'Emma', m:false, accent:'us', voice:'Kore', photo:'emmaA', hero:'emmaB', skin:'#F6CBA9', hair:'#6B3A22', hs:'long', shirt:'#FFFFFF', eye:'#4E8F5A', tags:['Dolce','Paziente','Incoraggia sempre'], style:'dolce, paziente, incoraggia sempre lo studente'},
-  {id:'jack', name:'Jack', m:true, accent:'gb', voice:'Puck', photo:'jack', skin:'#F0C4A0', hair:'#5a3a22', hs:'short', shirt:'#8EC5F0', eye:'#5A3A22', tags:['Calmo','Chiaro','Esempi di lavoro'], style:'calmo e chiaro, spiega con esempi presi dal mondo del lavoro'}
+  {id:'emma', name:'Emma', m:false, accent:'us', voice:'Kore', src:'tutors/emma.jpg', photo:'emmaA', skin:'#F6CBA9', hair:'#6B3A22', hs:'long', shirt:'#FFFFFF', eye:'#4E8F5A', tags:['Dolce','Paziente','Incoraggia sempre'], style:'dolce, paziente, incoraggia sempre lo studente'},
+  {id:'jack', name:'Jack', m:true, accent:'gb', voice:'Puck', src:'tutors/jack.jpg', photo:'jack', skin:'#F0C4A0', hair:'#5a3a22', hs:'short', shirt:'#8EC5F0', eye:'#5A3A22', tags:['Calmo','Chiaro','Esempi di lavoro'], style:'calmo e chiaro, spiega con esempi presi dal mondo del lavoro'}
  ],
  it: [
+  {id:'aisha', name:'Aisha', m:false, voice:'Kore', src:'tutors/aisha.jpg', skin:'#8D5A3B', hair:'#1b1b1b', hs:'long', shirt:'#C0392B', tags:['Solare','Paziente'], style:'solare e paziente, incoraggia sempre'},
   {id:'giulia', eye:'#6B4A2E', name:'Giulia', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#1c1410', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'marco', name:'Marco', m:true, voice:'Charon', skin:'#E9B48E', hair:'#3b2a1e', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
   {id:'chiara', name:'Chiara', m:false, voice:'Aoede', skin:'#F3D2BC', hair:'#7A3E1D', hs:'curly', shirt:'#9BC4A6', tags:['Calma','Chiara'], style:'calma e chiara'},
   {id:'luca', name:'Luca', m:true, voice:'Puck', skin:'#D7A27A', hair:'#1b1b1b', hs:'buzz', shirt:'#C0392B', tags:['Divertente','Energico'], style:'divertente ed energico'}
  ],
  fr: [
-  {id:'sophie', name:'Sophie', m:false, voice:'Aoede', photo:'sophie', skin:'#F7D3BD', hair:'#E6C36A', hs:'long', shirt:'#F7A8C4', eye:'#3C8FB0', tags:['Allegra','Elegante','Parla lentamente'], style:'allegra ed elegante, parla lentamente e con frasi semplici per i principianti'},
-  {id:'lucas', name:'Lucas', m:true, voice:'Orus', photo:'lucas', skin:'#E9B48E', hair:'#1b1b1b', hs:'short', shirt:'#5DBB63', eye:'#4E8F5A', tags:['Divertente','Energico','Vita vera'], style:'divertente ed energico, usa esempi di vita vera'}
+  {id:'sophie', name:'Sophie', m:false, voice:'Aoede', src:'tutors/sophie.jpg', photo:'sophie', skin:'#F7D3BD', hair:'#E6C36A', hs:'long', shirt:'#F7A8C4', eye:'#3C8FB0', tags:['Allegra','Elegante','Parla lentamente'], style:'allegra ed elegante, parla lentamente e con frasi semplici per i principianti'},
+  {id:'lucas', name:'Lucas', m:true, voice:'Orus', src:'tutors/lucas.jpg', photo:'lucas', skin:'#E9B48E', hair:'#1b1b1b', hs:'short', shirt:'#5DBB63', eye:'#4E8F5A', tags:['Divertente','Energico','Vita vera'], style:'divertente ed energico, usa esempi di vita vera'}
  ],
  es: [
+  {id:'mateo', name:'Mateo', m:true, voice:'Puck', src:'tutors/mateo.jpg', skin:'#7A4A2E', hair:'#1b1b1b', hs:'curly', shirt:'#E8833A', tags:['Simpatico','Calmo'], style:'simpatico e calmo, usa esempi di vita quotidiana'},
   {id:'sofia', name:'Sofía', m:false, voice:'Kore', skin:'#E9B48E', hair:'#22160f', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'diego', name:'Diego', m:true, voice:'Charon', skin:'#D7A27A', hair:'#1d1d1d', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
   {id:'lucia', eye:'#4E8F5A', name:'Lucía', m:false, voice:'Aoede', skin:'#F5C7A1', hair:'#6B3A1E', hs:'bob', shirt:'#E57373', tags:['Solare','Sicura'], style:'solare e sicura'},
   {id:'javier', name:'Javier', m:true, voice:'Puck', skin:'#8D5A3B', hair:'#1b1b1b', hs:'curly', shirt:'#3E6B48', tags:['Divertente','Energico'], style:'divertente ed energico'}
  ],
  de: [
+  {id:'finn', name:'Finn', m:true, voice:'Puck', src:'tutors/finn.jpg', skin:'#F3D2BC', hair:'#D9B866', hs:'short', shirt:'#24305A', tags:['Allegro','Chiaro'], style:'allegro e chiaro, spiega passo per passo'},
   {id:'anna', eye:'#3D6FA8', name:'Anna', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#b8862f', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'lukas', name:'Lukas', m:true, voice:'Charon', skin:'#F3D2BC', hair:'#5a3c22', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
   {id:'lena', eye:'#5B7C99', name:'Lena', m:false, voice:'Aoede', skin:'#F5C7A1', hair:'#B9B4AE', hs:'bun', shirt:'#9BC4A6', tags:['Calma','Precisa'], style:'calma e precisa'},
