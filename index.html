@@ -193,6 +193,9 @@ button.card{text-align:left;min-height:0}
     <h3>Voce</h3>
     <label>Velocità del tutor<select id="o-rate"><option value="0.8">Lenta</option><option value="0.9">Un po' lenta</option><option value="1">Normale</option><option value="1.1">Veloce</option></select></label>
     <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="o-auto" style="width:22px;height:22px"> Il tutor legge ad alta voce</label>
+    <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="o-nat" style="width:22px;height:22px"> Voce naturale (Gemini)</label>
+    <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="o-aipron" style="width:22px;height:22px"> Pronuncia ascoltata dall'AI (Gemini)</label>
+    <p class="note" id="natnote"></p>
     <h3>Obiettivo e promemoria</h3>
     <label>Minuti al giorno<select id="o-mins"><option value="5">5 minuti</option><option value="10">10 minuti</option><option value="15">15 minuti</option><option value="20">20 minuti</option></select></label>
     <label>Promemoria serale<input type="time" id="o-remind"></label>
@@ -233,6 +236,7 @@ button.card{text-align:left;min-height:0}
 .onb .ok{background:var(--ok)}.onb .ko{background:var(--ko)}
 .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}.dots i.on{background:#fff}
 </style>
+<input type="file" id="photofile" accept="image/*" class="hide">
 <div class="sheetbg hide" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast hide" id="toast"></div>
 <div class="onb hide" id="onb"><div class="in" id="onbin"></div></div>
@@ -276,11 +280,53 @@ const LN=()=>LANGS[S.lang].lang.toLowerCase();
 const isEN=()=>S.lang==='en';
 const tc=()=>S.tcfg[S.lang];
 const code=l=>l==='en'?(S.tcfg.en.accent==='gb'?'en-GB':'en-US'):(LANGS[l]?LANGS[l].sr:'it-IT');
+/* ---------- Gemini: voce naturale, audio, immagini ---------- */
+const gk=()=>lsk('parla.key.gemini');
+const natOn=()=>S.natural!==false&&!!gk();
+const aiPronOn=()=>S.aipron!==false&&!!gk()&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const AU=new Audio();AU.preload='auto';
+const fromB64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const toB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+function wavWrap(pcm,rate){const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>{for(let i=0;i<t.length;i++)h.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');h.setUint32(4,36+pcm.length,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,pcm.length,true);
+ const o=new Uint8Array(44+pcm.length);o.set(new Uint8Array(h.buffer),0);o.set(pcm,44);return o}
+function encodeWav(f,inRate,outRate){const ratio=inRate/outRate,n=Math.floor(f.length/ratio),pcm=new DataView(new ArrayBuffer(n*2));
+ for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(f.length,Math.floor((i+1)*ratio));let s=0;for(let j=a;j<b;j++)s+=f[j];s=b>a?s/(b-a):0;s=Math.max(-1,Math.min(1,s));pcm.setInt16(i*2,s<0?s*0x8000:s*0x7fff,true)}
+ return wavWrap(new Uint8Array(pcm.buffer),outRate)}
+const SILENT=URL.createObjectURL(new Blob([wavWrap(new Uint8Array(480),24000)],{type:'audio/wav'}));
+async function gem(model,parts,gen){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gk()},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gen})});
+ if(!r.ok){const e=new Error('api');e.status=r.status;e.code=r.status===429?'rate_limited':(r.status===401||r.status===403)?'bad_key':'err';throw e}return r.json()}
+async function geminiJSON(parts){const d=await gem(PVD==='gemini'?MODEL:'gemini-3.7-flash',parts,{responseMimeType:'application/json',maxOutputTokens:2500});
+ const t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
+const ttsCache=new Map();
+const tutVoice=()=>tc().voice||(tc().m?'Charon':'Kore');
+function ttsBlob(text){const v=tutVoice(),key=v+'|'+text;if(ttsCache.has(key))return ttsCache.get(key);
+ const p=(async()=>{const tries=[['gemini-3.8-flash-lite-tts',{voice:v}],['gemini-3.8-flash-lite-tts',{prebuiltVoiceConfig:{voiceName:v}}],['gemini-3.1-flash-tts-preview',{prebuiltVoiceConfig:{voiceName:v}}]];let d,err;
+  for(const[m,vc]of tries){try{d=await gem(m,[{text}],{responseModalities:['AUDIO'],speechConfig:{voiceConfig:vc}});break}catch(e){err=e;if(e.code==='bad_key'||e.code==='rate_limited')throw e}}
+  if(!d)throw err||new Error('tts');
+  const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData||x.inline_data),id=part&&(part.inlineData||part.inline_data);if(!id||!id.data)throw new Error('noaudio');
+  let b=fromB64(id.data);const mt=String(id.mimeType||id.mime_type||'').toLowerCase();
+  if(!(b[0]===82&&b[1]===73&&b[2]===70&&b[3]===70))b=wavWrap(b,+((mt.match(/rate=(\d+)/)||[])[1])||24000);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
+ ttsCache.set(key,p);p.catch(()=>ttsCache.delete(key));if(ttsCache.size>150)ttsCache.delete(ttsCache.keys().next().value);return p}
+let curFin=null,sayTok=0;
+function playUrl(url,rate){return new Promise(res=>{if(curFin)curFin();let done=false;const fin=()=>{if(done)return;done=true;if(curFin===fin)curFin=null;AU.onended=AU.onerror=AU.onpause=null;setTalk(false);res()};curFin=fin;
+ AU.onended=fin;AU.onerror=fin;AU.src=url;AU.defaultPlaybackRate=rate;AU.playbackRate=rate;try{AU.preservesPitch=true}catch(e){}
+ AU.play().then(()=>{if(done)return;setTalk(true);AU.onpause=fin}).catch(fin)})}
+async function startRecorder(){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){ac.close().catch(()=>{});throw e}
+ if(ac.state==='suspended')ac.resume().catch(()=>{});
+ const src=ac.createMediaStreamSource(stream),sp=ac.createScriptProcessor(4096,1,1),chunks=[];let speech=false,silent=0,done=false,res;const t0=Date.now(),p=new Promise(r=>res=r);
+ const finish=(keep,manual)=>{if(done)return;done=true;try{sp.disconnect();src.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());const rate=ac.sampleRate;ac.close().catch(()=>{});
+  if(!keep){res(null);return}let n=0;chunks.forEach(c=>n+=c.length);const all=new Float32Array(n);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});res({b64:toB64(encodeWav(all,rate,16000)),speech:speech||(manual&&n>rate*.4)})};
+ sp.onaudioprocess=e=>{if(done)return;const d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length);
+  if(rms>0.012){speech=true;silent=0}else if(speech)silent+=d.length/ac.sampleRate;if((speech&&silent>1.4)||Date.now()-t0>12000)finish(true,false)};
+ src.connect(sp);sp.connect(ac.destination);return{done:p,stop:()=>finish(true,true),cancel:()=>finish(false)}}
 
 /* ---------- utilità ---------- */
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hide'),3400)}
 function openSheet(html){$('sheet').innerHTML=html;$('sheetbg').classList.remove('hide')}
-function closeSheet(){if(PR&&PR.host==='sheet'){if(rec)try{rec.abort()}catch(e){}PR=null}$('sheetbg').classList.add('hide');$('sheet').innerHTML=''}
+function closeSheet(){if(PR&&PR.host==='sheet'){if(rec)try{rec.abort()}catch(e){}if(PR.ctl)PR.ctl.cancel();PR=null}$('sheetbg').classList.add('hide');$('sheet').innerHTML=''}
 function needKey(){if(sample)return false;toast('Per il tutor AI inserisci la chiave API in Opzioni (ingranaggio in alto).');return true}
 function activity(xp){S.xp+=xp;const t=today();if(S.streak.last!==t){S.streak.n=S.streak.last===addDays(-1)?S.streak.n+1:1;S.streak.last=t}save();renderTop()}
 function said(){const t=today();S.said[t]=(S.said[t]||0)+1}
@@ -295,11 +341,11 @@ const PROV={
  anthropic:{lbl:'Chiave API Anthropic',ph:'sk-ant-…',k:'parla.key',m:'parla.model',models:[['claude-haiku-5-5','Claude Haiku 5.5 (veloce, economico)'],['claude-sonnet-5-5','Claude Sonnet 5.5 (più preciso)']],help:'La crei su platform.claude.com → Settings → API keys (serve un credito in Billing).'},
  llama:{lbl:'Chiave API Meta Llama',ph:'LLM|…',k:'parla.key.llama',m:'parla.model.llama',models:[['Llama-4-Maverick-17B-128E-Instruct-FP8','Llama 4 Maverick'],['Llama-4-Scout-17B-16E-Instruct-FP8','Llama 4 Scout (più veloce)']],help:'La crei su llama.developer.meta.com → API keys (può servire la lista d’attesa).'}};
 let PVD='gemini',APIKEY='',MODEL='';
-async function ask(prompt,maxTok){const mt=maxTok||1000;let r;
- if(PVD==='llama')r=await fetch('https://api.llama.com/compat/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+APIKEY},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:prompt}]})});
- else if(PVD==='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':APIKEY},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:mt*2}})});
- else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:prompt}]})});
- if(!r.ok){const e=new Error('api');e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403||(PVD==='gemini'&&r.status===400))?'bad_key':'err';throw e}
+async function ask(prompt,maxTok,media){const mt=maxTok||1000;let r;
+ if(PVD==='llama')r=await fetch('https://api.llama.com/compat/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+APIKEY},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:media?[{type:'image_url',image_url:{url:'data:'+media.mime+';base64,'+media.data}},{type:'text',text:prompt}]:prompt}]})});
+ else if(PVD==='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':APIKEY},body:JSON.stringify({contents:[{role:'user',parts:media?[{inlineData:{mimeType:media.mime,data:media.data}},{text:prompt}]:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:mt*2}})});
+ else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:media?[{type:'image',source:{type:'base64',media_type:media.mime,data:media.data}},{type:'text',text:prompt}]:prompt}]})});
+ if(!r.ok){const e=new Error('api');e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403||(PVD==='gemini'&&r.status===400&&!media))?'bad_key':'err';throw e}
  const d=await r.json();
  const t=PVD==='gemini'?(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''):PVD==='llama'?String(d.choices?.[0]?.message?.content??(d.completion_message?.content?.text||'')):(d.content||[]).map(c=>c.text||'').join('');
  const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
@@ -310,9 +356,15 @@ function setTalk(on){$('face').classList.toggle('talking',on);$('status').textCo
 function pickVoice(cd,male){if(!synth)return null;const all=synth.getVoices(),c=cd.toLowerCase();let vs=all.filter(v=>v.lang.replace('_','-').toLowerCase()===c);if(!vs.length)vs=all.filter(v=>v.lang.toLowerCase().startsWith(c.slice(0,2)));
  const mre=/(^|\W)(male|uomo|homme|hombre|mann|diego|jorge|thomas|daniel|luca|paul|markus|yannick|alex|fred|rishi|arthur|oliver|george|guy|ryan)/i,fre=/female|donna|femme|mujer|frau|samantha|alice|amelie|karen|anna|monica|paulina|helena|elsa|victoria|zira|kate|serena|martha|libby|sonia|google/i;
  return male?(vs.find(v=>mre.test(v.name.replace(/female/ig,'')))||vs[0]||null):(vs.find(v=>fre.test(v.name))||vs[0]||null)}
-function say(text,l,rate){return new Promise(res=>{if(!synth||!text)return res();const lang=l||S.lang,cd=code(lang);const u=new SpeechSynthesisUtterance(text);u.lang=cd;u.voice=pickVoice(cd,lang===S.lang?tc().m:false);u.pitch=lang===S.lang&&tc().m?.85:1.05;u.rate=(rate||1)*(+S.rate||1);
+function sayBrowser(text,l,rate){return new Promise(res=>{if(!synth||!text)return res();synth.cancel();const lang=l||S.lang,cd=code(lang);const u=new SpeechSynthesisUtterance(text);u.lang=cd;u.voice=pickVoice(cd,lang===S.lang?tc().m:false);u.pitch=lang===S.lang&&tc().m?.85:1.05;u.rate=(rate||1)*(+S.rate||1);
  let done=false;const fin=()=>{if(done)return;done=true;setTalk(false);res()};u.onstart=()=>setTalk(true);u.onend=fin;u.onerror=fin;synth.speak(u);setTimeout(()=>{if(!synth.speaking&&!synth.pending)fin()},text.length*200+5000)})}
-async function sayQ(list){if(synth)synth.cancel();for(const[t,l]of list){if(t&&String(t).trim())await say(String(t).trim(),l)}}
+function stopSpeech(){sayTok++;if(synth)synth.cancel();try{AU.pause()}catch(e){}if(curFin)curFin();setTalk(false)}
+let natFail=0;
+async function say(text,l,rate){text=String(text||'').trim();if(!text)return;const tk=sayTok;
+ if(natOn()&&natFail<3){try{const u=await ttsBlob(text);natFail=0;if(tk!==sayTok)return;await playUrl(u,(rate||1)*(+S.rate||1));return}catch(e){if(tk!==sayTok)return;natFail++;if(natFail===3)toast('Voce naturale non disponibile ora: uso la voce del telefono.')}}
+ await sayBrowser(text,l,rate)}
+async function sayQ(list){stopSpeech();const tk=sayTok,items=list.map(x=>[String(x[0]||'').trim(),x[1]]).filter(x=>x[0]);if(natOn())items.forEach(x=>ttsBlob(x[0]).catch(()=>{}));
+ for(const[t,l]of items){if(tk!==sayTok)break;await say(t,l)}}
 function setListen(on){listening=on;const ch=on&&!callOn&&!PR;$('micbtn').classList.toggle('on',ch);$('status').textContent=on?'Ti ascolto…':callOn?'Mani libere attivo':'In ascolto'}
 function listen(o){if(!SR||micDenied)return false;if(rec){try{rec.abort()}catch(e){}}
  const r=new SR();rec=r;r.lang=code(S.lang);r.interimResults=true;r.continuous=!!o.cont;r.maxAlternatives=o.alts||1;let fin='',alts=[];
@@ -323,14 +375,14 @@ function listen(o){if(!SR||micDenied)return false;if(rec){try{rec.abort()}catch(
  try{r.start();return true}catch(e){return false}}
 function showMic(){const ok=!!SR&&!micDenied;$('micbtn').disabled=!ok;$('hfbtn').disabled=!ok;
  $('micnote').textContent=ok?(callOn?'Mani libere: parla quando vuoi, il tutor ti risponde da solo.':'Tocca il microfono, parla, poi toccalo di nuovo.'):'Il microfono funziona in Chrome (va consentito). Intanto puoi scrivere.'}
-function micClick(){if(callOn)return;if(listening&&rec){rec.stop();return}if(synth)synth.cancel();
+function micClick(){if(callOn)return;if(listening&&rec){rec.stop();return}stopSpeech();
  listen({cont:true,onText:(f,m)=>{$('inp').value=(f+' '+m).trim()},onEnd:()=>{const v=$('inp').value.trim();if(v)send(v)}})}
 function callListen(){if(!callOn)return;$('inp').value='';
  const ok=listen({cont:false,onText:(f,m)=>{$('inp').value=(f+' '+m).trim()},onEnd:(f,a,err)=>{if(!callOn)return;const v=$('inp').value.trim();
   if(v){callMiss=0;send(v)}else{if(err==='not-allowed'||err==='service-not-allowed'){stopCall();return}if(++callMiss>5){stopCall();toast('Mani libere chiuso: non ti ho sentito.');return}setTimeout(callListen,300)}}});
  if(!ok)stopCall()}
-function startCall(){if(needKey())return;if(!SR||micDenied){toast('Il microfono funziona in Chrome.');return}callOn=true;callMiss=0;if(view!=='parla')go('parla');if(synth)synth.cancel();$('hfbtn').classList.add('on');$('hfbtn').textContent='Chiudi';showMic();callListen()}
-function stopCall(){callOn=false;if(rec){try{rec.abort()}catch(e){}}if(synth)synth.cancel();setTalk(false);$('hfbtn').classList.remove('on');$('hfbtn').textContent='Mani libere';setListen(false);showMic()}
+function startCall(){if(needKey())return;if(!SR||micDenied){toast('Il microfono funziona in Chrome.');return}callOn=true;callMiss=0;if(view!=='parla')go('parla');stopSpeech();$('hfbtn').classList.add('on');$('hfbtn').textContent='Chiudi';showMic();callListen()}
+function stopCall(){callOn=false;if(rec){try{rec.abort()}catch(e){}}stopSpeech();setTalk(false);$('hfbtn').classList.remove('on');$('hfbtn').textContent='Mani libere';setListen(false);showMic()}
 
 /* ---------- pronuncia: Ripeti con me ---------- */
 const norm=s=>String(s).toLowerCase().replace(/[’']/g,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
@@ -340,20 +392,33 @@ function pronScore(target,heard){const disp=target.split(/\s+/).filter(Boolean),
  const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(T[i]===Hh[j]){hit[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
  let k=0;const marks=parts.map(p=>{let ok=true;for(let q=0;q<p.length;q++){if(!hit[k++])ok=false}return ok});
  return{score:n?Math.max(1,Math.round(hit.filter(Boolean).length/n*100)):1,disp,marks}}
-function pronHTML(){const p=PR;if(!p)return'';const r=p.res,micOk=SR&&!micDenied;
+function pronHTML(){const p=PR;if(!p)return'';const r=p.res,micOk=aiPronOn()||(SR&&!micDenied);
  return `${p.host==='sheet'?'<h3>Ripeti con me</h3>':''}
  ${r?`<p class="pw">${r.disp.map((w,i)=>`<span class="${r.marks[i]?'y':'n'}">${esc(w)}</span>`).join(' ')}</p>
    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="score">${r.score}</span><b>/100 · ${r.score>=90?'Perfetto!':r.score>=70?'Molto bene!':r.score>=40?'Quasi, riprova':'Riprova con calma'}</b></div>
-   <p class="note">Ho sentito: «${esc(r.heard||'niente')}». In verde le parole giuste, in rosso quelle da sistemare.</p>`
+   <p class="note">${r.ai?'Valutata dall’AI ascoltando la tua voce. ':''}Ho sentito: «${esc(r.heard||'niente')}». In verde le parole giuste, in rosso quelle da sistemare.</p>
+   ${r.wt&&r.wt.length?`<ul style="margin:0;padding-left:20px">${r.wt.map(x=>`<li><b>${esc(x.w)}</b>: ${esc(x.tip)}</li>`).join('')}</ul>`:''}${r.tips&&r.tips.length?`<div class="expl">${r.tips.map(esc).join('\n')}</div>`:''}`
   :`<p class="pw">${esc(p.t)}</p>`}
  ${p.it?`<p class="note" style="font-size:16px">${esc(p.it)}</p>`:''}
  <div class="row"><button class="ln" data-pplay="1">Ascolta come si dice</button><button class="ln" data-pplay="0.7">Lenta</button></div>
- <button class="${p.rec?'ln':'go'}" data-prec ${micOk?'':'disabled'} style="min-height:60px;font-size:19px">${p.rec?'Ti ascolto… parla ora':r?'Riprova':'Ripeti con me'}</button>
+ <button class="${p.rec||p.busy?'ln':'go'}" data-prec ${micOk&&!p.busy?'':'disabled'} style="min-height:60px;font-size:19px">${p.busy?'Ascolto la tua pronuncia…':p.rec?(p.ctl?'Parla ora · tocca quando hai finito':'Ti ascolto… parla ora'):r?'Riprova':'Ripeti con me'}</button>
  ${micOk?'':'<p class="note">Il microfono funziona in Chrome.</p>'}
  ${p.host==='sheet'?'<button class="ln" data-close>Chiudi</button>':''}`}
 function renderPron(){if(!PR)return;const h=$(PR.host);if(h)h.innerHTML=pronHTML()}
 function openRepeat(t,it){if(callOn)stopCall();PR={t,it,host:'sheet',res:null,rec:false};openSheet(pronHTML())}
-function pronRec(){if(!PR||PR.rec)return;const p=PR;if(synth)synth.cancel();p.rec=true;renderPron();
+function pronRec(){if(!PR)return;if(PR.ctl){PR.ctl.stop();return}if(PR.rec||PR.busy)return;if(aiPronOn())pronRecAI();else pronRecSR()}
+async function pronRecAI(){const p=PR;stopSpeech();let ctl;try{ctl=await startRecorder()}catch(e){toast('Consenti il microfono per la pronuncia.');if(SR&&!micDenied)pronRecSR();return}
+ if(PR!==p){ctl.cancel();return}p.ctl=ctl;p.rec=true;renderPron();const wav=await ctl.done;p.ctl=null;p.rec=false;if(PR!==p)return;
+ if(!wav||!wav.speech){toast('Non ti ho sentito, riprova.');renderPron();return}
+ p.busy=true;renderPron();
+ try{const j=await geminiJSON([{inlineData:{mimeType:'audio/wav',data:wav.b64}},{text:`Sei un insegnante di pronuncia di ${LN()} per italiani. Lo studente doveva dire: "${p.t}". Ascolta l'audio e valuta la pronuncia con attenzione ai suoni difficili per gli italiani${isEN()?' (th, h aspirata, vocali lunghe e corte, r, consonanti finali, -ed e -s finali)':''}. Sii giusto: se la frase è chiara e corretta dai un voto alto. Restituisci SOLO JSON: {"heard":"cosa hai sentito","score":numero da 1 a 100,"words":[{"w":"ogni parola della frase attesa, in ordine","ok":true,"tip":"se ok è false: consiglio brevissimo in italiano su come dirla"}],"tips":["al massimo 2 consigli semplici in italiano"]}`}]);
+  const words=(Array.isArray(j.words)?j.words:[]).map(x=>({w:String(x.w||''),ok:x.ok!==false,tip:String(x.tip||'')})).filter(x=>x.w);
+  const r=words.length?{disp:words.map(x=>x.w),marks:words.map(x=>x.ok),wt:words.filter(x=>!x.ok&&x.tip)}:pronScore(p.t,String(j.heard||''));
+  r.score=Math.max(1,Math.min(100,parseInt(j.score)||r.score||1));r.heard=String(j.heard||'');r.tips=(Array.isArray(j.tips)?j.tips:[]).map(String).filter(Boolean).slice(0,2);r.ai=true;
+  p.res=r;said();activity(Math.round(r.score/25))
+ }catch(e){toast(e&&e.code?aiErr(e):'Non sono riuscito a valutare l’audio, riprova.')}
+ p.busy=false;if(PR===p)renderPron()}
+function pronRecSR(){if(!PR||PR.rec)return;const p=PR;stopSpeech();p.rec=true;renderPron();
  const ok=listen({cont:false,alts:5,onEnd:(f,alts)=>{if(PR!==p)return;p.rec=false;const cands=alts.length?alts:[f];let best=null;
   for(const h of cands){const r=pronScore(p.t,h);r.heard=h;if(!best||r.score>best.score)best=r}
   if(f||alts.length){p.res=best;said();activity(Math.round(best.score/25))}else toast('Non ti ho sentito, riprova.');renderPron()}});
@@ -385,7 +450,7 @@ function quizAnswer(Q,i){if(Q.ans!=null)return;Q.ans=i;const q=Q.qs[Q.q],ok=q.o[
 function quizPlay(Q){const q=Q&&Q.qs[Q.q];if(q&&q.ty==='listen')say(q.w)}
 
 /* ---------- navigazione ---------- */
-function go(v){if(v!=='parla'&&callOn)stopCall();if(v!==view&&PR&&PR.host!=='sheet')PR=null;view=v;['home','parla','scen','parole','prog','set'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
+function go(v){if(v!=='parla'&&callOn)stopCall();if(v!==view&&PR&&PR.host!=='sheet'){if(PR.ctl)PR.ctl.cancel();PR=null}view=v;['home','parla','scen','parole','prog','set'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));document.querySelector('.gear').setAttribute('aria-current',v==='set');
  if(v==='home')renderHome();if(v==='prog')renderProg();if(v==='parole')renderParole();if(v==='scen')renderScen();if(v==='parla')renderChat();window.scrollTo(0,0)}
 
@@ -408,6 +473,7 @@ function renderHome(){const h=$('v-home');
   <button class="${done?'ln':'go'}" data-lesson>${done?'Fatto ✓ · rifai la lezione':'Inizia la lezione · 5 minuti'}</button></div>
  <div class="card"><div class="task"><b>${due} ${due===1?'frase':'frasi'} da ripassare</b><span class="note">Te le ripropongo prima che le dimentichi.</span></div><button class="dk" data-review ${due?'':'disabled'}>Ripassa ora</button></div>
  <div class="card"><span class="note">Il tuo piano</span><b>${esc(LANGS[S.lang].lang)} ${GOALTXT[S.plan.goal]}: ${g} minuti al giorno per 30 giorni</b><div class="bar"><i style="width:${day/30*100}%"></i></div><span class="note">Giorno ${day} di 30 · livello ${esc(LVL[S.level])}</span></div>
+ <button class="card" data-photo><b>Fotografa e capisci</b><span class="note">Fai una foto a un manuale, un'etichetta o una mail in ${esc(LN())}: te la traduco e spiego.</span></button>
  ${isEN()?`<button class="card" data-errori><b>Errori da evitare</b><span class="note">I 10 errori più comuni degli italiani, con mini-test.</span></button>`:''}
  ${wd===0||wd===1?`<div class="card"><b>La tua settimana</b><span>Hai imparato ${wk.ph} ${wk.ph===1?'frase':'frasi'}, detto ${wk.said} frasi e parlato ${wk.min} minuti.</span></div>`:''}`}
 function startLesson(){const pool=lessonPool(),known=S.srs[S.lang];let items=shuffle(pool.filter(x=>!known[x[0]])).slice(0,5);if(items.length<5)items=items.concat(shuffle(pool.filter(x=>!items.includes(x))).slice(0,5-items.length));
@@ -471,7 +537,7 @@ async function startScen(id){const sc=SCEN.find(x=>x.id===id);if(!sc||needKey())
  try{const j=await ask(`${persona()}\nInizia tu lo scenario con una prima battuta breve (1-2 frasi) in ${LN()}, adatta al livello ${S.level}. Restituisci SOLO JSON: {"reply":"","translation":"traduzione in italiano"}`);
   c.length=0;c.push({r:'t',text:String(j.reply||'…'),tr:String(j.translation||'')});busy=false;save();renderChat();if(S.auto)say(String(j.reply||''))
  }catch(e){busy=false;c.length=0;c.push({r:'t',text:aiErr(e),tr:''});renderChat()}}
-function resetChat(){if(callOn)stopCall();if(synth)synth.cancel();S.chats[S.lang]=[];S.scen[S.lang]=null;save();renderChat()}
+function resetChat(){if(callOn)stopCall();stopSpeech();S.chats[S.lang]=[];S.scen[S.lang]=null;save();renderChat()}
 async function evaluate(isScen){const c=S.chats[S.lang],sc=curScen(),ss=S.scen[S.lang],ph=sc?(scenPh(sc)||[]):[];const spoke=c.some(m=>m.r==='me');
  if(!isScen&&c.filter(m=>m.r==='me').length<2){toast('Di’ almeno due frasi prima della valutazione.');return}if(callOn)stopCall();
  openSheet(`<h3>${isScen?'Fine scenario':'Valutazione'}</h3><p class="loading">${sample&&spoke?'Sto valutando…':''}</p>`);
@@ -528,7 +594,7 @@ function renderParole(){const v=$('v-parole'),cats=catsAll(),due=dueList().lengt
    <button class="tile" data-game="repeat"><b>Ascolta e ripeti</b><span>Voto alla pronuncia</span></button></div>
   <h3>Categorie</h3><div class="grid">${Object.entries(cats).map(([k,a])=>{const n=a.filter(x=>(S.srs[S.lang][x[0]]||{}).b>=1).length;return`<button class="tile" data-cat="${esc(k)}"><b>${esc(k)}</b><span>${n}/${a.length} imparate</span><div class="bar"><i style="width:${a.length?n/a.length*100:0}%"></i></div></button>`}).join('')}</div>
   <button class="dk" data-addph>+ Aggiungi una frase che ti serve</button>
-  <h3>Altro</h3><div class="grid">${isEN()?'<button class="tile" data-errori><b>Errori da evitare</b><span>I 10 errori degli italiani</span></button>':''}<button class="tile" data-gram><b>Grammatica</b><span>Spiegazioni semplici con l’AI</span></button><button class="tile" data-aiph><b>Frasi su misura</b><span>L’AI crea 8 frasi sul tuo argomento</span></button></div>`;return}
+  <h3>Altro</h3><div class="grid"><button class="tile" data-photo><b>Fotografa e capisci</b><span>Manuali, etichette, mail</span></button>${isEN()?'<button class="tile" data-errori><b>Errori da evitare</b><span>I 10 errori degli italiani</span></button>':''}<button class="tile" data-gram><b>Grammatica</b><span>Spiegazioni semplici con l’AI</span></button><button class="tile" data-aiph><b>Frasi su misura</b><span>L’AI crea 8 frasi sul tuo argomento</span></button></div>`;return}
  const back='<button class="back" data-pback>← Le tue parole</button>';
  if(PV.view==='cat'){const a=cats[PV.cat]||[];v.innerHTML=`${back}<h2>${esc(PV.cat)}</h2><button class="go" data-catquiz ${a.length?'':'disabled'}>Fai il quiz di questa categoria</button>
   <div class="phl">${a.map((p,k)=>{const b=(S.srs[S.lang][p[0]]||{}).b>=1;return`<div class="ph ${b?'u':''}"><div><b>${b?'✓ ':''}${esc(p[0])}</b><span>${esc(p[1])}</span></div>${synth?`<button data-cs="${k}">Ascolta</button>`:''}<button data-cr="${k}">Ripeti</button></div>`}).join('')}</div>`;return}
@@ -536,6 +602,10 @@ function renderParole(){const v=$('v-parole'),cats=catsAll(),due=dueList().lengt
   v.innerHTML=`${back}<div class="card">${quizHTML(Q)}</div>`;return}
  if(PV.view==='repeat'){v.innerHTML=`${back}<div class="card"><span class="note">Ascolta e ripeti · frase ${PV.i+1}</span><div id="rpron" style="display:grid;gap:12px"></div><button class="dk" data-rnext>Un'altra frase</button></div>`;
   const x=PV.items[PV.i%PV.items.length];if(!PR||PR.host!=='rpron'||PR.t!==x[0])PR={t:x[0],it:x[1],host:'rpron',res:null,rec:false};renderPron();return}
+ if(PV.view==='photo'){v.innerHTML=`${back}<h2>Fotografa e capisci</h2><p class="note">Fai una foto a un manuale, un'etichetta, un cartello o una mail in ${esc(LN())}: te la traduco, te la spiego e salvo le frasi utili.</p>
+  <button class="go" data-pick style="min-height:64px;font-size:19px" ${PV.busy?'disabled':''}>${PV.img?'Un’altra foto':'Scatta o scegli una foto'}</button>
+  ${PV.img?`<img src="${PV.img}" alt="La tua foto" style="width:100%;max-height:300px;object-fit:contain;border-radius:16px;background:var(--card)">`:''}
+  ${PV.busy?'<p class="loading">Leggo e traduco…</p>':''}${PV.err?`<p class="note">${esc(PV.err)}</p>`:''}${PV.res?photoRes(PV.res):''}`;return}
  if(PV.view==='err'){v.innerHTML=`${back}<h2>Errori da evitare</h2><p class="note">Gli errori più comuni degli italiani in inglese.</p><button class="go" data-errtest>Fai il mini-test</button>
   ${ERR.map((e,k)=>`<div class="err"><span><s>✗ ${esc(e.w)}</s></span><span><b>✓ ${esc(e.r)}</b></span><span class="note">${esc(e.why)}</span><div class="row">${synth?`<button class="ln" data-errsay="${k}">Ascolta</button>`:''}<button class="ln" data-errrep="${k}">Ripeti</button></div></div>`).join('')}`;return}
  if(PV.view==='errtest'){const T=PV.T;if(T.q>=T.qs.length){v.innerHTML=`${back}<div class="card done" style="justify-items:center;text-align:center"><p class="score">${T.ok}/${T.qs.length}</p><b>${T.ok===T.qs.length?'Perfetto, niente errori da italiano!':'Rileggi gli errori e riprova.'}</b><button class="dk" data-errori style="width:100%">Rivedi gli errori</button></div>`;return}
@@ -554,6 +624,17 @@ async function loadGram(force){const key=S.lang+'|'+PV.topic+'|'+S.level;if(!for
   const d={explain:String(j.explain||''),examples:(j.examples||[]).filter(e=>Array.isArray(e)).map(e=>[String(e[0]||''),String(e[1]||'')]).slice(0,4),exercises:(j.exercises||[]).filter(x=>x&&Array.isArray(x.o)&&x.o.length>1).map(x=>({q:String(x.q||''),o:x.o.map(String).slice(0,4),a:Math.max(0,Math.min(x.o.length-1,parseInt(x.a)||0)),why:String(x.why||'')})).slice(0,6)};
   if(!d.explain||!d.exercises.length)throw 0;S.gcache[key]=d;save();PV.data=d;PV.ans={};renderParole()
  }catch(e){PV.err=aiErr(e);renderParole()}}
+function photoRes(r){return `<div class="card"><b>${esc(r.what)}</b>${r.explain?`<div class="expl">${esc(r.explain)}</div>`:''}
+ ${r.translation?`<details><summary><b>Traduzione completa</b></summary><p style="white-space:pre-wrap">${esc(r.translation)}</p></details>`:''}${r.original?`<details><summary><b>Testo originale</b></summary><p style="white-space:pre-wrap">${esc(r.original)}</p></details>`:''}</div>
+ ${r.phrases.length?`<h3>Frasi utili</h3><div class="phl">${r.phrases.map((p,k)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div><button data-fs="${k}">Ascolta</button><button data-fr="${k}">Ripeti</button></div>`).join('')}</div><button class="dk" data-fsave ${r.saved?'disabled':''}>${r.saved?'Frasi salvate ✓':'Salva le frasi nel ripasso'}</button>`:''}`}
+async function processPhoto(file){if(!file)return;if(needKey()){return}PV={view:'photo',busy:true};go('parole');
+ try{const bmp=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(file)});
+  const sc=Math.min(1,1600/Math.max(bmp.naturalWidth,bmp.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(bmp.naturalWidth*sc);cv.height=Math.round(bmp.naturalHeight*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);URL.revokeObjectURL(bmp.src);
+  const url=cv.toDataURL('image/jpeg',.85);PV.img=url;renderParole();
+  const j=await ask(`Nella foto c'è un testo (manuale, etichetta, cartello, mail o documento). Lo studente è italiano e studia ${LN()}. Restituisci SOLO JSON: {"what":"cos'è, una riga in italiano","original":"testo trascritto, massimo 1200 caratteri","translation":"traduzione italiana completa e semplice","explain":"spiegazione semplice in italiano: cosa dice e cosa bisogna fare, massimo 80 parole","phrases":[["frase utile in ${LN()} presa dal testo o legata al testo","traduzione italiana"]]}. Al massimo 6 frasi. Se non c'è testo leggibile, scrivilo in "what" e lascia vuoto il resto.`,2000,{mime:'image/jpeg',data:url.split(',')[1]});
+  PV.res={what:String(j.what||''),original:String(j.original||''),translation:String(j.translation||''),explain:String(j.explain||''),phrases:(Array.isArray(j.phrases)?j.phrases:[]).filter(x=>Array.isArray(x)&&x[0]).map(x=>[String(x[0]),String(x[1]||'')]).slice(0,6)};activity(5)
+ }catch(e){PV.err=e&&e.code?aiErr(e):'Non riesco a leggere la foto: prova con una foto più nitida.'}
+ PV.busy=false;if(view==='parole'&&PV.view==='photo')renderParole()}
 function addPhraseSheet(){const cats=Object.keys(catsAll()).concat(['Le mie frasi']).filter((x,i,a)=>a.indexOf(x)===i);
  openSheet(`<h3>Aggiungi una frase</h3><label style="display:grid;gap:4px;font-weight:700">Frase in ${esc(LN())}<input type="text" id="ap-en" placeholder="Es. Pass me the ladder, please."></label>
  <label style="display:grid;gap:4px;font-weight:700">In italiano<input type="text" id="ap-it" placeholder="Es. Passami la scala, per favore."></label>
@@ -597,20 +678,22 @@ function renderOnb(){const o=$('onbin'),dots=n=>`<div class="dots">${[0,1,2,3,4]
 function loadProv(p){PVD=p;lsk('parla.prov',p);const X=PROV[p];APIKEY=lsk(X.k);MODEL=lsk(X.m)||X.models[0][0];
  $('prov').value=p;$('keylbl').textContent=X.lbl;$('apikey').placeholder=X.ph;$('apikey').value=APIKEY;
  $('model').innerHTML=X.models.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('model').value=MODEL;$('provhelp').textContent=X.help;
- sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Senza chiave funzionano lezioni, ripasso, pronuncia ed errori; il tutor AI no.'}
+ natNote();sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Senza chiave funzionano lezioni, ripasso, pronuncia ed errori; il tutor AI no.'}
 function initForm(){$('o-lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v.lang}</option>`).join('');
- $('o-name').value=S.name;$('o-lang').value=S.lang;$('o-level').value=S.level;$('o-goal').value=S.plan.goal;$('o-rate').value=String(S.rate||1);$('o-auto').checked=!!S.auto;$('o-mins').value=String(S.plan.mins||10);$('o-remind').value=S.remind||'19:00'}
+ $('o-name').value=S.name;$('o-lang').value=S.lang;$('o-level').value=S.level;$('o-goal').value=S.plan.goal;$('o-rate').value=String(S.rate||1);$('o-auto').checked=!!S.auto;$('o-mins').value=String(S.plan.mins||10);$('o-remind').value=S.remind||'19:00';$('o-nat').checked=S.natural!==false;$('o-aipron').checked=S.aipron!==false;natNote()}
+function natNote(){const n=$('natnote');if(n)n.textContent=gk()?'Voce e pronuncia usano la tua chiave Gemini (anche se per la chat scegli un altro servizio).':'Per attivarle salva una chiave Google Gemini qui sopra: poi puoi tornare a un altro servizio per la chat, la chiave Gemini resta salvata.'}
 function tutSheet(){const t=tc();openSheet(`<h3>Il tuo tutor</h3><label style="display:grid;gap:4px;font-weight:700">Nome<input type="text" id="t-name" value="${esc(t.name)}"></label>
  <div class="row"><button class="${t.m?'ln':'dk'}" data-tm="0">Donna</button><button class="${t.m?'dk':'ln'}" data-tm="1">Uomo</button></div>
+ ${natOn()?`<span class="note">Voce naturale</span><div class="row">${(t.m?['Charon','Puck','Orus']:['Kore','Aoede','Leda']).map((v,i)=>`<button class="${tutVoice()===v?'dk':'ln'}" data-tv="${v}">Voce ${i+1}</button>`).join('')}</div>${isEN()?'<p class="note">Con la voce naturale l’accento dipende dalla voce scelta; quello sotto vale per il microfono e la voce del telefono.</p>':''}`:''}
  ${isEN()?`<div class="row"><button class="${t.accent==='gb'?'ln':'dk'}" data-tacc="us">Accento americano</button><button class="${t.accent==='gb'?'dk':'ln'}" data-tacc="gb">Accento britannico</button></div>`:''}
  <button class="go" data-tsave>Salva</button>${synth?'<button class="ln" data-ttest>Senti la voce</button>':''}`)}
 function makeIcs(){const [hh,mm]=(S.remind||'19:00').split(':');const ds=today().replace(/-/g,'');const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const url=location.href.split('#')[0];
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OBTEC//Parla//IT','BEGIN:VEVENT','UID:parla-'+Date.now()+'@obtec','DTSTAMP:'+st,'DTSTART:'+ds+'T'+hh+mm+'00','DURATION:PT'+(+S.plan.mins||10)+'M','RRULE:FREQ=DAILY',
   'SUMMARY:Parla: hai 5 minuti? Facciamo 2 frasi insieme','DESCRIPTION:Apri Parla: '+url,'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Hai 5 minuti? Facciamo 2 frasi insieme','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
-function setLang(l){if(callOn)stopCall();S.lang=l;save();if(synth)synth.cancel();SV={view:'list'};PV={view:'home'};H={view:'home'};PR=null;applyTutor();initForm();go(view)}
+function setLang(l){if(callOn)stopCall();S.lang=l;save();stopSpeech();SV={view:'list'};PV={view:'home'};H={view:'home'};PR=null;applyTutor();initForm();go(view)}
 
 /* ---------- eventi ---------- */
-document.addEventListener('click',e=>{lastAct=Date.now();
+document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.src=SILENT;AU.play().catch(()=>{})}
  if(e.target===$('sheetbg')){closeSheet();return}
  const wsp=e.target.closest('.w');if(wsp){openWord(wsp.dataset.word,+wsp.dataset.mi);return}
  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
@@ -639,8 +722,9 @@ document.addEventListener('click',e=>{lastAct=Date.now();
  if(b.id==='hfbtn'){callOn?stopCall():startCall();return}
  if(b.id==='endbtn'){evaluate(!!curScen());return}
  if('tutsheet' in D){tutSheet();return}
- if(D.tm!=null){const cur=S.tcfg[S.lang],nm=$('t-name').value.trim(),defs=TUTORS[S.lang].map(t=>t.name);cur.m=D.tm==='1';cur.name=!nm||defs.includes(nm)?TUTORS[S.lang][+D.tm].name:nm;tutSheet();return}
+ if(D.tm!=null){const cur=S.tcfg[S.lang],nm=$('t-name').value.trim(),defs=TUTORS[S.lang].map(t=>t.name);cur.m=D.tm==='1';delete cur.voice;cur.name=!nm||defs.includes(nm)?TUTORS[S.lang][+D.tm].name:nm;tutSheet();return}
  if(D.tacc){const cur=S.tcfg[S.lang];cur.name=$('t-name').value.trim()||cur.name;cur.accent=D.tacc;tutSheet();return}
+ if(D.tv){const cur=S.tcfg[S.lang];cur.name=$('t-name').value.trim()||cur.name;cur.voice=D.tv;save();tutSheet();say(hello());return}
  if('tsave' in D){S.tcfg[S.lang].name=($('t-name').value.trim()||tc().name).slice(0,20);const c=S.chats[S.lang];if(c.length===1&&c[0].hello)S.chats[S.lang]=[];save();closeSheet();applyTutor();if(view==='parla')renderChat();toast('Tutor salvato.');return}
  if('ttest' in D){S.tcfg[S.lang].name=$('t-name').value.trim()||tc().name;say(hello());return}
  if(D.say!=null){say(S.chats[S.lang][+D.say].text);return}
@@ -675,18 +759,24 @@ document.addEventListener('click',e=>{lastAct=Date.now();
  if(D.gt!=null){PV.topic=+D.gt;PV.data=null;PV.err='';loadGram(false);return}
  if('gregen' in D){loadGram(true);return}
  if(D.ga){const[k,i]=D.ga.split(':').map(Number);if(PV.ans[k]==null){PV.ans[k]=i;if(i===PV.data.exercises[k].a)activity(3);renderParole()}return}
+ if('photo' in D){PV={view:'photo'};go('parole');return}
+ if('pick' in D){$('photofile').click();return}
+ if(D.fs!=null){const p=PV.res&&PV.res.phrases[+D.fs];if(p)say(p[0]);return}
+ if(D.fr!=null){const p=PV.res&&PV.res.phrases[+D.fr];if(p)openRepeat(p[0],p[1]);return}
+ if('fsave' in D){if(PV.res){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle foto'));PV.res.saved=true;toast('Frasi salvate in «Dalle foto».');renderParole()}return}
  if('addph' in D){addPhraseSheet();return}
  if('apsave' in D){if(addMine($('ap-en').value,$('ap-it').value,$('ap-cat').value)){closeSheet();toast('Frase salvata.');renderParole()}else toast('Scrivi la frase e la traduzione.');return}
  if('aiph' in D){aiPhSheet();return}
  if('aigo' in D){aiPhrases();return}
- if(b.id==='savekey'){APIKEY=$('apikey').value.trim();MODEL=$('model').value;lsk(PROV[PVD].k,APIKEY);lsk(PROV[PVD].m,MODEL);sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave inserita.';return}
- if(b.id==='delkey'){APIKEY='';$('apikey').value='';lsk(PROV[PVD].k,'');sample=null;$('keynote').textContent='Chiave cancellata da questo telefono.';return}
+ if(b.id==='savekey'){APIKEY=$('apikey').value.trim();MODEL=$('model').value;lsk(PROV[PVD].k,APIKEY);lsk(PROV[PVD].m,MODEL);sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave inserita.';natFail=0;natNote();return}
+ if(b.id==='delkey'){APIKEY='';$('apikey').value='';lsk(PROV[PVD].k,'');sample=null;$('keynote').textContent='Chiave cancellata da questo telefono.';natNote();return}
  if(b.id==='o-retest'){OB={step:0,ok:0,ans:null,i:0};showOnb();return}
  if(b.id==='icsbtn'){download('parla-promemoria.ics',makeIcs(),'text/calendar');toast('Apri il file scaricato per aggiungerlo al calendario.');return}
  if(b.id==='expbtn'){download('parla-backup-'+today()+'.json',JSON.stringify(S),'application/json');$('bknote').textContent='Backup scaricato: tienilo per esempio su Google Drive.';return}
  if(b.id==='impbtn'){$('impfile').click();return}
 });
 document.addEventListener('keydown',e=>{lastAct=Date.now();if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('w')){e.preventDefault();e.target.click()}});
+$('photofile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';processPhoto(f)});
 $('form').addEventListener('submit',e=>{e.preventDefault();send($('inp').value)});
 $('impfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||typeof v!=='object'||!v.chats)throw 0;S=loadState(v);S.onb=true;save();$('bknote').textContent='Backup caricato.';setLang(S.lang)}catch(x){$('bknote').textContent='File non valido: scegli un backup di Parla (.json).'}e.target.value=''});
 $('o-name').addEventListener('change',e=>{S.name=e.target.value.trim().slice(0,30);save()});
@@ -695,13 +785,15 @@ $('o-level').addEventListener('change',e=>{S.level=e.target.value;save()});
 $('o-goal').addEventListener('change',e=>{S.plan.goal=e.target.value;save()});
 $('o-rate').addEventListener('change',e=>{S.rate=+e.target.value;save()});
 $('o-auto').addEventListener('change',e=>{S.auto=e.target.checked;save()});
+$('o-nat').addEventListener('change',e=>{S.natural=e.target.checked;natFail=0;save()});
+$('o-aipron').addEventListener('change',e=>{S.aipron=e.target.checked;save()});
 $('o-mins').addEventListener('change',e=>{S.plan.mins=+e.target.value;save()});
 $('o-remind').addEventListener('change',e=>{S.remind=e.target.value||'19:00';save()});
 $('prov').addEventListener('change',e=>loadProv(e.target.value));
 $('model').addEventListener('change',e=>{MODEL=e.target.value;lsk(PROV[PVD].m,MODEL)});
 
 /* tempo di studio: conta solo con l'app aperta e in uso */
-setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-lastAct<90000||listening||busy||(synth&&synth.speaking))){const t=today();S.days[t]=(S.days[t]||0)+15;const k=Object.keys(S.days).sort();while(k.length>400)delete S.days[k.shift()];save();if(view==='home'&&H.view==='home'&&S.days[t]%60===0)renderHome()}},15000);
+setInterval(()=>{if(document.visibilityState==='visible'&&(Date.now()-lastAct<90000||listening||busy||(synth&&synth.speaking)||!AU.paused)){const t=today();S.days[t]=(S.days[t]||0)+15;const k=Object.keys(S.days).sort();while(k.length>400)delete S.days[k.shift()];save();if(view==='home'&&H.view==='home'&&S.days[t]%60===0)renderHome()}},15000);
 
 /* avvio */
 initForm();loadProv(lsk('parla.prov')||'gemini');if(synth){synth.getVoices();synth.onvoiceschanged=()=>{}}

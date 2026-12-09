@@ -15,6 +15,13 @@ Pronuncia: voto da 1 a 100, parole giuste in verde e da sistemare in rosso, «As
 ## Pubblicarla su GitHub Pages
 Carica tutti i file (`index.html`, `data.js`, `manifest.json`, `sw.js`, icone, README) e attiva **Settings → Pages → main / (root)**.
 
+## Funzioni con Gemini (consigliate)
+- **Voce naturale:** il tutor parla con una voce umana (Gemini TTS); 3 voci da donna e 3 da uomo in *Cambia tutor*.
+- **Pronuncia ascoltata dall'AI:** registra la tua voce e ti dice quali parole e suoni sistemare.
+- **Fotografa e capisci:** foto di manuali, etichette, mail → traduzione, spiegazione e frasi da salvare.
+
+Si attivano in *Opzioni → Voce* e usano la chiave Gemini, anche se per la chat scegli un altro servizio. Senza chiave Gemini l'app usa la voce e il microfono del telefono.
+
 ## Attivare il tutor AI
 In **Opzioni** (ingranaggio in alto) scegli il servizio e incolla la chiave:
 - **Google Gemini:** aistudio.google.com → Get API key (c'è un uso gratuito con limiti).
@@ -28,7 +35,7 @@ Senza chiave funzionano: lezione del giorno, ripasso, mini-giochi, pronuncia, er
 Android/PC: menu del browser → *Installa app*. iPhone: Safari → *Condividi* → *Aggiungi a schermata Home*.
 
 ## Aggiornare l'app
-Carica i file nuovi e in `sw.js` aumenta la versione (ora `parla-v5`).
+Carica i file nuovi e in `sw.js` aumenta la versione (ora `parla-v6`).
 
 ## Note
 - L'app si apre dalla copia salvata sul telefono, quindi è istantanea e funziona anche offline.
