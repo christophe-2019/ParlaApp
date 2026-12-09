@@ -1,0 +1,17 @@
+{
+  "name": "Parla – tutor AI di lingue",
+  "short_name": "Parla",
+  "description": "Impara inglese, italiano e francese con un tutor AI. By OBTEC.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d3b66",
+  "theme_color": "#0d3b66",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

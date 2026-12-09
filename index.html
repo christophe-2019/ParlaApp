@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parla con il tutor</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d3b66">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parla">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amichevole e incoraggiante, come una videochiamata con un insegnante simpatico
+   IDEA: una chiamata con il tutor: il volto in alto, la conversazione sotto
+   PICTURE: l'avatar disegnato del tutor che sbatte le palpebre e muove la bocca quando parla
+   COLOUR and TYPE: blu oceano profondo, bianco, accento del tutor (corallo EN, verde IT, blu FR); Nunito
+   LAYOUT: telefono prima: avatar, schede, chat; da 900px avatar fisso a sinistra e pannelli a destra */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#08131f);--card:light-dark(#fff,#102236);--ink:light-dark(#0d2238,#e9f1fa);--mute:light-dark(#5a6b80,#93a6bb);--line:light-dark(#dde5ee,#1e3550);--deep:#0d3b66;--acc:#ff6b4a;--accs:light-dark(#fff0ec,#3a1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;font-weight:900;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#fff;padding:14px max(4vw,14px) 0}
+.brand{display:flex;align-items:baseline;gap:10px;max-width:1240px;margin:0 auto}
+.brand h1{font-size:30px}.inst{margin-left:auto;background:#fff;color:var(--deep);min-height:38px;font-size:14px}.brand small{opacity:.7;font-weight:700;font-size:13px}
+.langs{display:flex;gap:8px;max-width:1240px;margin:12px auto 0;overflow-x:auto;padding-bottom:14px}
+.lang{flex:none;background:rgba(255,255,255,.1);color:#fff;display:flex;gap:8px;align-items:center;padding:0 14px}
+.lang b{font-family:Nunito;font-size:13px;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 7px}
+.lang[aria-pressed=true]{background:#fff;color:var(--deep)}.lang[aria-pressed=true] b{background:var(--acc);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(4vw,14px) 40px;display:grid;gap:18px}
+@media(min-width:900px){.wrap{grid-template-columns:360px minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
+</style>
+<header class="top">
+  <div class="brand"><h1>Parla</h1><small>by OBTEC · tutor AI di lingue</small><button id="inst" class="inst hide">Installa app</button></div>
+  <div class="langs" id="langs" role="group" aria-label="Lingua da imparare"></div>
+</header>
+<main class="wrap">
+<style>
+.stage{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.face{background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 60%,var(--deep)));height:250px;display:grid;place-items:center;position:relative}
+.face svg{height:230px;width:auto;align-self:end}
+.eye{animation:blink 4.5s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mouth{transform-origin:center;transform-box:fill-box;transform:scaleY(.35);transition:transform .2s}
+.talking .mouth{animation:talk .28s infinite alternate}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.15)}}
+.ring{position:absolute;inset:auto auto 14px 14px;background:rgba(0,0,0,.28);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.who{padding:14px 18px 18px;display:grid;gap:10px}
+.who h2{font-size:24px}.who p{margin:0;color:var(--mute);font-size:15px}
+.bigmic{background:var(--acc);color:#fff;min-height:56px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px}
+.bigmic.on{background:#e02f2f;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 8px rgba(224,47,47,.2)}}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<section class="stage" aria-label="Il tuo tutor">
+  <div class="face" id="face">
+    <svg viewBox="0 0 200 220" aria-hidden="true">
+      <path d="M30 220c4-44 34-66 70-66s66 22 70 66z" fill="#fff" opacity=".95"/>
+      <path d="M78 150h44v22c-6 8-38 8-44 0z" fill="#e8b48f"/>
+      <path id="hairB" d="M42 96c-6-60 26-84 58-84s66 22 58 84c4 26-4 52-12 64H54c-8-12-16-38-12-64z" fill="#3a2418"/>
+      <ellipse cx="100" cy="98" rx="50" ry="58" fill="#f1c5a3"/>
+      <path d="M50 92c-2-42 26-60 50-60s54 16 50 58c-18-6-34-20-42-36-12 22-36 34-58 38z" id="hairF" fill="#3a2418"/>
+      <ellipse class="eye" cx="80" cy="100" rx="6" ry="7.5" fill="#1b1b2a"/>
+      <ellipse class="eye" cx="120" cy="100" rx="6" ry="7.5" fill="#1b1b2a"/>
+      <circle cx="68" cy="118" r="8" fill="#ff8f7a" opacity=".35"/><circle cx="132" cy="118" r="8" fill="#ff8f7a" opacity=".35"/>
+      <ellipse class="mouth" cx="100" cy="130" rx="13" ry="8" fill="#8a2b2b"/>
+    </svg>
+    <span class="ring" id="status">In ascolto</span>
+  </div>
+  <div class="who">
+    <h2 id="tname">Emma</h2>
+    <p id="tdesc">La tua tutor di inglese</p>
+    <button class="bigmic" id="bigmic"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg><span id="miclabel">Parla con il tutor</span></button>
+    <div class="note" id="micnote"></div>
+  </div>
+</section>
+
+<section aria-label="Attività">
+<style>
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:5px;margin-bottom:14px}
+.tab{flex:1;background:none;color:var(--mute)}.tab[aria-selected=true]{background:var(--deep);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.opts label{display:grid;font-size:13px;color:var(--mute);font-weight:700;gap:2px;flex:1 1 130px}
+select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.chk{display:flex!important;align-items:center;gap:8px;flex:1 1 100%!important}
+.log{display:flex;flex-direction:column;gap:10px;height:min(52vh,460px);overflow-y:auto;padding:6px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap}
+.tut{background:var(--accs);align-self:flex-start;border-bottom-left-radius:6px}
+.me{background:var(--deep);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.fix{align-self:flex-end;max-width:86%;font-size:14px;background:light-dark(#fff8db,#2f2a12);border-radius:12px;padding:8px 12px;margin-top:-4px}
+.fix b{display:block}
+.tr{font-size:14px;color:var(--mute);margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+.mini{display:flex;gap:6px;margin-top:6px}.mini button{min-height:34px;font-size:13px;padding:0 10px;background:var(--card);border:1px solid var(--line)}
+.typing{color:var(--mute);font-style:italic;font-size:14px}
+.send{display:flex;gap:8px;margin-top:12px}
+.send input{flex:1}
+.ic{background:var(--bg);border:1px solid var(--line);width:48px;padding:0;display:grid;place-items:center}
+.ic.on{background:#e02f2f;color:#fff}
+.go{background:var(--acc);color:#fff}
+</style>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-t="chat" aria-selected="true">Conversa</button>
+  <button class="tab" role="tab" data-t="learn" aria-selected="false">Lezioni</button>
+  <button class="tab" role="tab" data-t="stats" aria-selected="false">Progressi</button>
+  <button class="tab" role="tab" data-t="set" aria-selected="false">Opzioni</button>
+</div>
+
+<div class="panel" id="p-chat">
+  <div class="opts">
+    <label>Livello<select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select></label>
+    <label>Argomento<select id="topic"><option>Conversazione libera</option><option>Presentarsi</option><option>Al ristorante</option><option>Al lavoro in officina</option><option>In viaggio</option><option>Colloquio di lavoro</option><option>Al telefono</option></select></label>
+    <label>Spiegazioni in<select id="native"><option value="it">Italiano</option><option value="fr">Français</option><option value="en">English</option></select></label>
+    <label class="chk"><input type="checkbox" id="auto" checked style="width:20px;height:20px"> Il tutor legge ad alta voce le risposte</label>
+  </div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <form class="send" id="form">
+    <button type="button" class="ic" id="mic" aria-label="Detta a voce"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></button>
+    <input type="text" id="inp" placeholder="Scrivi o detta un messaggio…" autocomplete="off">
+    <button class="go" id="sendbtn">Invia</button>
+  </form>
+  <div class="mini" style="margin-top:10px"><button type="button" id="reset">Nuova conversazione</button></div>
+</div>
+
+<style>
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.unit{background:var(--bg);border:1px solid var(--line);text-align:left;padding:14px;min-height:92px;display:grid;align-content:space-between;border-radius:16px}
+.unit b{font-family:Nunito;font-size:18px}.unit span{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.ai{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.ai input{flex:1 1 200px}
+.card{background:var(--acc);color:#fff;border-radius:22px;min-height:200px;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;margin:12px 0}
+.card h3{font-size:clamp(28px,6vw,40px)}.card p{margin:8px 0 0;opacity:.9}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 auto;background:var(--bg);border:1px solid var(--line)}
+.row .go{background:var(--acc);border:0}
+.q h3{font-size:28px;margin:12px 0}
+.optq{display:grid;gap:8px}.optq button{background:var(--bg);border:1px solid var(--line);text-align:left}
+.optq .ok{background:#2bb673;color:#fff}.optq .ko{background:#e02f2f;color:#fff}
+.lvh{font-size:16px;margin:16px 0 8px;color:var(--mute)}
+.back{background:none;padding:0;color:var(--mute)}
+</style>
+<div class="panel hide" id="p-learn"></div>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.st{background:var(--bg);border-radius:16px;padding:14px}
+.st b{display:block;font-family:Nunito;font-size:clamp(30px,6vw,40px);line-height:1;color:var(--acc)}
+.st span{font-size:14px;color:var(--mute)}
+.wl{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}.wl span{background:var(--accs);border-radius:99px;padding:3px 10px;font-size:14px}
+</style>
+<div class="panel hide" id="p-stats"></div>
+<style>.set{display:grid;gap:14px}.set label{display:grid;gap:4px;font-weight:700;font-size:14px}.set p{margin:0}.tab{padding:0 4px;font-size:15px}</style>
+<div class="panel hide set" id="p-set">
+  <h2 style="font-size:22px">Opzioni</h2>
+  <label>Chiave API Anthropic<input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" style="min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px"></label>
+  <label>Modello<select id="model"><option value="claude-haiku-5-5">Claude Haiku 5.5 (veloce, economico)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (più preciso)</option></select></label>
+  <div class="row"><button class="go" id="savekey">Salva chiave</button><button id="delkey">Cancella chiave</button></div>
+  <p class="note" id="keynote"></p>
+  <p class="note">La chiave resta salvata solo su questo dispositivo e viene inviata solo ad Anthropic. Non scriverla mai nei file su GitHub. La crei su console.anthropic.com → API Keys; lì ti conviene impostare un limite di spesa mensile.</p>
+  <h3 style="font-size:18px">Installare l'app</h3>
+  <p class="note">Android e PC (Chrome o Edge): tocca «Installa app» in alto, oppure menu del browser → Installa app. iPhone: apri il sito in Safari → Condividi → Aggiungi a schermata Home.</p>
+</div>
+</section>
+</main>
+
+<script>
+{
+const T={
+ en:{name:'Emma',lang:'Inglese',label:'EN',code:'en',acc:'#ff6b4a',voice:'airy',hair:'#3a2418',desc:'La tua tutor di inglese',hello:"Hi! I'm Emma. What would you like to talk about today?"},
+ it:{name:'Giulia',lang:'Italiano',label:'IT',code:'it',acc:'#20a464',voice:'rounded',hair:'#1c1410',desc:'La tua tutor di italiano',hello:'Ciao! Sono Giulia. Di cosa vuoi parlare oggi?'},
+ fr:{name:'Léa',lang:'Francese',label:'FR',code:'fr',acc:'#4a6dff',voice:'glassy',hair:'#9a5a2a',desc:'La tua tutor di francese',hello:"Salut ! Moi, c'est Léa. De quoi veux-tu parler aujourd'hui ?"}};
+const W={
+ en:{A2:{'Saluti':'Hello|Ciao;Good morning|Buongiorno;How are you?|Come stai?;Nice to meet you|Piacere di conoscerti;See you later|A dopo;Thank you|Grazie',
+     'Cibo':'bread|pane;water|acqua;cheese|formaggio;apple|mela;the bill|il conto;breakfast|colazione',
+     'Lavoro':'workshop|officina;tool|attrezzo;wire|filo;screw|vite;shift|turno;deadline|scadenza',
+     'Viaggi':'train station|stazione;ticket|biglietto;luggage|bagagli;on the left|a sinistra;on the right|a destra;airport|aeroporto'},
+ B1:{'Guasti e sicurezza':'to fix a fault|riparare un guasto;to meet a deadline|rispettare una scadenza;spare parts|pezzi di ricambio;to wire up|cablare;safety gloves|guanti di sicurezza;to report a problem|segnalare un problema',
+     'Vita quotidiana':'to look forward to|non vedere l\'ora di;to get used to|abituarsi a;to run out of|rimanere senza;appointment|appuntamento;to book|prenotare;to be worth it|valerne la pena'},
+ B2:{'Carriera':'to take on responsibility|assumersi responsabilità;to troubleshoot|individuare e risolvere un guasto;workload|carico di lavoro;to fall behind schedule|essere in ritardo sul programma;to come up with a solution|trovare una soluzione;reliable|affidabile',
+     'Opinioni':'in my view|secondo me;on the other hand|d\'altra parte;to point out|far notare;nevertheless|tuttavia;to be in favour of|essere a favore di;it depends on|dipende da'}},
+ fr:{A2:{'Saluti':'Bonjour|Buongiorno;Salut|Ciao;Comment ça va ?|Come va?;Enchanté|Piacere;À bientôt|A presto;Merci|Grazie',
+     'Cibo':'le pain|il pane;l\'eau|l\'acqua;le fromage|il formaggio;la pomme|la mela;l\'addition|il conto;le petit-déjeuner|la colazione',
+     'Lavoro':'l\'atelier|l\'officina;l\'outil|l\'attrezzo;le fil|il filo;la vis|la vite;l\'équipe de nuit|il turno di notte;la date limite|la scadenza',
+     'Viaggi':'la gare|la stazione;le billet|il biglietto;les bagages|i bagagli;à gauche|a sinistra;à droite|a destra;l\'aéroport|l\'aeroporto'},
+ B1:{'Guasti e sicurezza':'réparer une panne|riparare un guasto;respecter un délai|rispettare una scadenza;les pièces de rechange|i pezzi di ricambio;câbler|cablare;les gants de sécurité|i guanti di sicurezza;signaler un problème|segnalare un problema',
+     'Vita quotidiana':'avoir hâte de|non vedere l\'ora di;s\'habituer à|abituarsi a;manquer de|essere a corto di;prendre rendez-vous|prendere un appuntamento;réserver|prenotare;ça vaut la peine|ne vale la pena'},
+ B2:{'Carriera':'prendre des responsabilités|assumersi responsabilità;dépanner|riparare un guasto;la charge de travail|il carico di lavoro;être en retard sur le planning|essere in ritardo sul programma;trouver une solution|trovare una soluzione;fiable|affidabile',
+     'Opinioni':'à mon avis|secondo me;en revanche|invece;souligner|sottolineare;néanmoins|tuttavia;être favorable à|essere a favore di;cela dépend de|dipende da'}},
+ it:{A2:{'Saluti':'Ciao|Hi · Salut;Buongiorno|Good morning · Bonjour;Come stai?|How are you? · Comment ça va ?;Piacere|Nice to meet you · Enchanté;A dopo|See you later · À plus tard;Grazie|Thank you · Merci',
+     'Cibo':'il pane|bread · le pain;l\'acqua|water · l\'eau;il formaggio|cheese · le fromage;la mela|apple · la pomme;il conto|the bill · l\'addition;la colazione|breakfast · le petit-déjeuner',
+     'Lavoro':'l\'officina|workshop · l\'atelier;l\'attrezzo|tool · l\'outil;il filo|wire · le fil;la vite|screw · la vis;il turno|shift · le poste;la scadenza|deadline · la date limite',
+     'Viaggi':'la stazione|station · la gare;il biglietto|ticket · le billet;i bagagli|luggage · les bagages;a sinistra|on the left · à gauche;a destra|on the right · à droite;l\'aeroporto|airport · l\'aéroport'},
+ B1:{'Guasti e sicurezza':'riparare un guasto|to fix a fault · réparer une panne;rispettare una scadenza|to meet a deadline · respecter un délai;i pezzi di ricambio|spare parts · les pièces de rechange;cablare|to wire up · câbler;i guanti di sicurezza|safety gloves · les gants de sécurité;segnalare un problema|to report a problem · signaler un problème',
+     'Vita quotidiana':'non vedere l\'ora di|to look forward to · avoir hâte de;abituarsi a|to get used to · s\'habituer à;prenotare|to book · réserver;l\'appuntamento|appointment · le rendez-vous;valerne la pena|to be worth it · valoir la peine;essere a corto di|to run out of · manquer de'},
+ B2:{'Carriera':'assumersi responsabilità|to take on responsibility · prendre des responsabilités;il carico di lavoro|workload · la charge de travail;essere in ritardo sul programma|to fall behind schedule · être en retard sur le planning;trovare una soluzione|to come up with a solution · trouver une solution;affidabile|reliable · fiable;individuare un guasto|to troubleshoot · localiser une panne',
+     'Opinioni':'secondo me|in my view · à mon avis;d\'altra parte|on the other hand · d\'un autre côté;far notare|to point out · faire remarquer;tuttavia|nevertheless · néanmoins;essere a favore di|to be in favour of · être favorable à;dipende da|it depends on · cela dépend de'}}};
+const NATIVE={it:'italiano',fr:'francese',en:'inglese'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='parla.v1';
+let S={lang:'en',level:'A2',topic:'Conversazione libera',native:'it',auto:true,xp:0,msgs:0,quiz:0,streak:{last:'',n:0},chats:{en:[],it:[],fr:[]},learned:{en:[],it:[],fr:[]},custom:{en:[],it:[],fr:[]}};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let sample=null,tts=null,dict=null,busy=false,listening=false,buf='',voiceTurn=false,tab='chat',L=null;
+
+function activity(xp){S.xp+=xp;const t=today();if(S.streak.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.n=S.streak.last===ys?S.streak.n+1:1;S.streak.last=t}save()}
+
+const LV={A2:'Base · A1–A2',B1:'Intermedio · B1',B2:'Intermedio avanzato · B2',AI:'Le tue lezioni AI'};
+function units(){const u=[];for(const[lv,g]of Object.entries(W[S.lang]))for(const[k,v]of Object.entries(g))u.push({title:k,lv,words:v.split(';').map(x=>x.split('|'))});return u.concat((S.custom[S.lang]||[]).map(c=>Object.assign({lv:'AI'},c)))}
+
+function setLang(l){S.lang=l;save();const t=T[l];document.documentElement.style.setProperty('--acc',t.acc);
+ document.documentElement.style.setProperty('--accs',`light-dark(color-mix(in srgb,${t.acc} 12%,#fff),color-mix(in srgb,${t.acc} 22%,#102236))`);
+ $('hairB').setAttribute('fill',t.hair);$('hairF').setAttribute('fill',t.hair);
+ $('tname').textContent=t.name;$('tdesc').textContent=t.desc;
+ $('langs').innerHTML=Object.entries(T).map(([k,v])=>`<button class="lang" data-l="${k}" aria-pressed="${k===l}"><b>${v.label}</b>${v.lang} · ${v.name}</button>`).join('');
+ if(tts)tts.stop();L=null;renderChat();renderLearn();renderStats()}
+
+function renderChat(){const c=S.chats[S.lang],t=T[S.lang];
+ if(!c.length)c.push({r:'t',text:t.hello,tr:''});
+ $('log').innerHTML=c.map((m,i)=>m.r==='me'
+  ?`<div class="msg me">${esc(m.text)}</div>`+(m.fix?`<div class="fix"><b>Meglio dire: ${esc(m.fix)}</b>${esc(m.tip||'')}</div>`:'')
+  :`<div class="msg tut">${esc(m.text)}${m.show&&m.tr?`<div class="tr">${esc(m.tr)}</div>`:''}<div class="mini">${tts?`<button data-say="${i}">Ascolta</button>`:''}${m.tr?`<button data-tr="${i}">${m.show?'Nascondi':'Traduci'}</button>`:''}</div></div>`).join('')
+  +(busy?`<div class="typing">${esc(t.name)} sta scrivendo…</div>`:'');
+ $('log').scrollTop=$('log').scrollHeight}
+
+const LC={en:'en-US',it:'it-IT',fr:'fr-FR'};const synth=window.speechSynthesis;
+function setTalk(on){$('face').classList.toggle('talking',on);$('status').textContent=on?T[S.lang].name+' sta parlando':listening?'Ti ascolto…':'In ascolto'}
+function say(text){if(!tts||!text)return;synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LC[S.lang];
+ const vs=synth.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(S.lang));u.voice=vs.find(v=>/female|donna|femme|google|samantha|alice|amelie|karen/i.test(v.name))||vs[0]||null;
+ u.onstart=()=>setTalk(true);u.onend=u.onerror=()=>setTalk(false);synth.speak(u)}
+
+async function ask(prompt){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:900,messages:[{role:'user',content:prompt}]})});
+ if(!r.ok){const e=new Error('api');e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403)?'bad_key':'err';throw e}
+ const d=await r.json();const t=(d.content||[]).map(c=>c.text||'').join('');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
+
+async function send(text){text=text.trim();if(!text||busy)return;
+ if(!sample){$('micnote').textContent='Per parlare con il tutor inserisci la tua chiave API in Opzioni.';return}
+ const c=S.chats[S.lang],t=T[S.lang];c.push({r:'me',text});$('inp').value='';busy=true;renderChat();
+ const hist=c.slice(-14).map(m=>(m.r==='me'?'Studente: ':t.name+': ')+m.text).join('\n');
+ const prompt=`Sei ${t.name}, tutor di ${t.lang.toLowerCase()} simpatica, paziente e incoraggiante, come nell'app Praktika. Lo studente ha livello ${S.level} (QCER) e la sua lingua madre è ${NATIVE[S.native]}. Argomento: ${S.topic}.
+Conversazione finora:
+${hist}
+
+Rispondi all'ultimo messaggio dello studente. Regole: "reply" SOLO in ${t.lang.toLowerCase()}, 1-3 frasi brevi adatte al livello ${S.level}, naturali da dire a voce, e chiudi con una domanda per far continuare la conversazione. Se il messaggio dello studente contiene errori di grammatica, lessico o è scritto in un'altra lingua, metti in "correction" la versione corretta in ${t.lang.toLowerCase()} e in "tip" una spiegazione di una frase in ${NATIVE[S.native]}; altrimenti stringhe vuote. "translation": traduzione di "reply" in ${NATIVE[S.native]} (vuota se è la stessa lingua).
+Restituisci SOLO JSON: {"reply":"","correction":"","tip":"","translation":""}`;
+ try{const j=await ask(prompt);const me=c[c.length-1];
+  if(j.correction&&j.correction.trim()&&j.correction.trim().toLowerCase()!==text.toLowerCase()){me.fix=j.correction;me.tip=j.tip||''}
+  c.push({r:'t',text:String(j.reply||'…'),tr:j.translation||''});S.msgs++;activity(5);busy=false;renderChat();renderStats();
+  if(S.auto)say(String(j.reply||''))
+ }catch(e){busy=false;c.push({r:'t',text:e&&e.code==='rate_limited'?'Troppe richieste: aspetta un momento e riprova.':e&&e.code==='bad_key'?'Chiave API non valida: controllala in Opzioni.':'Non sono riuscita a rispondere. Controlla la connessione e riprova.',tr:''});renderChat()}
+ save()}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function setListen(on){listening=on;$('bigmic').classList.toggle('on',on);$('mic').classList.toggle('on',on);
+ $('miclabel').textContent=on?'Ho finito di parlare':'Parla con il tutor';$('status').textContent=on?'Ti ascolto…':'In ascolto'}
+function micClick(){if(!dict)return;
+ if(listening&&rec){rec.stop();return}
+ if(tts)tts.stop();buf='';voiceTurn=true;rec=new SR();rec.lang=LC[S.lang];rec.interimResults=true;rec.continuous=true;
+ rec.onstart=()=>setListen(true);
+ rec.onresult=e=>{let fin='',mid='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else mid+=t}buf=fin.trim();$('inp').value=(fin+mid).trim()};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){dict=null;voiceTurn=false;showMic()}};
+ rec.onend=()=>{setListen(false);if(voiceTurn){voiceTurn=false;if($('inp').value.trim())send($('inp').value)}};
+ try{rec.start()}catch(e){voiceTurn=false}}
+
+function showMic(){const ok=!!dict;$('mic').classList.toggle('hide',!ok);$('bigmic').classList.toggle('hide',!ok);
+ $('micnote').textContent=ok?'Tocca, parla, poi tocca di nuovo: il messaggio parte da solo.':'Il microfono funziona in Chrome; intanto puoi scrivere.'}
+
+function renderLearn(){const p=$('p-learn'),us=units(),ln=S.learned[S.lang];
+ if(!L){p.innerHTML=`<h2 style="font-size:22px;margin-bottom:4px">Lezioni di ${esc(T[S.lang].lang.toLowerCase())}</h2>${Object.keys(LV).filter(lv=>us.some(u=>u.lv===lv)).map(lv=>`<h3 class="lvh">${LV[lv]}</h3><div class="units">${us.map((u,i)=>{if(u.lv!==lv)return'';const k=u.words.filter(w=>ln.includes(w[0])).length;return`<button class="unit" data-u="${i}"><b>${esc(u.title)}</b><span>${k}/${u.words.length} parole imparate</span><div class="bar"><i style="width:${k/u.words.length*100}%"></i></div></button>`}).join('')}</div>`).join('')}
+  <div class="ai"><input type="text" id="aitopic" placeholder="Nuova lezione AI, es. elettricità, medico, banca…"><button class="go" id="aigo">Crea lezione</button></div><div class="note" id="ainote" style="margin-top:6px"></div>`;return}
+ const u=us[L.u],w=u.words;
+ if(L.mode==='cards'){const x=w[L.i];p.innerHTML=`<button class="back" data-back>← Tutte le lezioni</button><h2 style="font-size:22px;margin-top:6px">${esc(u.title)} · ${L.i+1}/${w.length}</h2>
+  <div class="card" data-flip><div><h3>${esc(x[0])}</h3>${L.f?`<p>${esc(x[1])}</p>`:'<p>Tocca per vedere la traduzione</p>'}</div></div>
+  <div class="row"><button data-prev>Precedente</button>${tts?'<button data-speak>Ascolta</button>':''}<button data-know>${ln.includes(x[0])?'Imparata ✓':'La so'}</button><button data-next>Successiva</button></div>
+  <div class="row" style="margin-top:8px"><button class="go" data-quiz>Fai il quiz</button></div>`;return}
+ if(L.mode==='quiz'){if(L.q>=L.qs.length){p.innerHTML=`<button class="back" data-back>← Tutte le lezioni</button><div class="q"><h3>Risultato: ${L.ok}/${L.qs.length}</h3><p>+${L.ok*10} punti esperienza</p></div><div class="row"><button class="go" data-quiz>Rifai il quiz</button><button data-cards>Ripassa le flashcard</button></div>`;return}
+  const q=L.qs[L.q];p.innerHTML=`<button class="back" data-back>← Tutte le lezioni</button><div class="q"><span class="note">Domanda ${L.q+1}/${L.qs.length} · Cosa significa</span><h3>${esc(q.w)}</h3></div>
+  <div class="optq">${q.o.map((o,i)=>`<button data-a="${i}" class="${L.ans!=null?(o===q.r?'ok':(i===L.ans?'ko':'')):''}">${esc(o)}</button>`).join('')}</div>
+  ${L.ans!=null?'<div class="row" style="margin-top:10px"><button class="go" data-nq>Continua</button></div>':''}`}}
+
+function startQuiz(){const w=units()[L.u].words;const sh=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ L.qs=sh(w).map(x=>({w:x[0],r:x[1],o:sh([x[1],...sh(w.filter(y=>y!==x).map(y=>y[1])).slice(0,3)])}));L.mode='quiz';L.q=0;L.ok=0;L.ans=null;renderLearn()}
+
+async function aiLesson(){const topic=$('aitopic').value.trim();if(!topic)return;
+ if(!sample){$('ainote').textContent='Per le lezioni AI inserisci la tua chiave API in Opzioni.';return}
+ $('ainote').textContent='Sto preparando la lezione…';$('aigo').disabled=true;
+ try{const j=await ask(`Crea una mini-lezione di vocabolario di ${T[S.lang].lang.toLowerCase()} sul tema "${topic}" per livello ${S.level}. 8 parole o espressioni utili in ${T[S.lang].lang.toLowerCase()} con la traduzione in ${NATIVE[S.native]} (se è la stessa lingua, traduci in inglese). Restituisci SOLO JSON: {"title":"titolo breve in italiano","words":[["parola","traduzione"]]}`);
+  const words=(j.words||[]).filter(x=>Array.isArray(x)&&x[0]&&x[1]).map(x=>[String(x[0]),String(x[1])]).slice(0,10);
+  if(words.length<4)throw 0;S.custom[S.lang].push({title:String(j.title||topic).slice(0,40),words});save();renderLearn()
+ }catch(e){$('ainote').textContent='Non sono riuscita a creare la lezione, riprova.';$('aigo').disabled=false}}
+
+function renderStats(){const ln=S.learned[S.lang];
+ $('p-stats').innerHTML=`<h2 style="font-size:22px;margin-bottom:12px">I tuoi progressi</h2><div class="stats">
+ <div class="st"><b>${S.xp}</b><span>punti esperienza</span></div><div class="st"><b>${S.streak.last===today()||S.streak.n?S.streak.n:0}</b><span>giorni di fila</span></div>
+ <div class="st"><b>${S.msgs}</b><span>messaggi con i tutor</span></div><div class="st"><b>${S.quiz}</b><span>quiz completati</span></div></div>
+ <h3 style="margin-top:18px;font-size:18px">Parole di ${esc(T[S.lang].lang.toLowerCase())} imparate: ${ln.length}</h3>
+ <div class="wl">${ln.length?ln.map(w=>`<span>${esc(w)}</span>`).join(''):'<span>Nessuna ancora: apri una lezione e tocca «La so».</span>'}</div>
+ <p class="note" style="margin-top:16px">I progressi restano salvati su questo dispositivo.</p>`}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-flip]');if(!b)return;
+ if(b.dataset.l){setLang(b.dataset.l);return}
+ if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));['chat','learn','stats','set'].forEach(k=>$('p-'+k).classList.toggle('hide',k!==tab));return}
+ if(b.id==='mic'||b.id==='bigmic'){micClick();return}
+ if(b.id==='reset'){if(tts)tts.stop();S.chats[S.lang]=[];save();renderChat();return}
+ if(b.id==='aigo'){aiLesson();return}
+ const c=S.chats[S.lang];
+ if(b.dataset.say!=null){say(c[+b.dataset.say].text);return}
+ if(b.dataset.tr!=null){const m=c[+b.dataset.tr];m.show=!m.show;renderChat();return}
+ if(b.dataset.u!=null){L={u:+b.dataset.u,mode:'cards',i:0,f:false};renderLearn();return}
+ if(!L)return;const w=units()[L.u].words;
+ if('back' in b.dataset){L=null;renderLearn()}
+ else if('flip' in b.dataset){L.f=!L.f;renderLearn()}
+ else if('prev' in b.dataset){L.i=(L.i-1+w.length)%w.length;L.f=false;renderLearn()}
+ else if('next' in b.dataset){L.i=(L.i+1)%w.length;L.f=false;renderLearn()}
+ else if('speak' in b.dataset){say(w[L.i][0])}
+ else if('know' in b.dataset){const ln=S.learned[S.lang],k=w[L.i][0];if(!ln.includes(k)){ln.push(k);activity(2)}renderLearn();renderStats()}
+ else if('quiz' in b.dataset)startQuiz();
+ else if('cards' in b.dataset){L={u:L.u,mode:'cards',i:0,f:false};renderLearn()}
+ else if(b.dataset.a!=null&&L.ans==null){L.ans=+b.dataset.a;const q=L.qs[L.q];if(q.o[L.ans]===q.r){L.ok++;if(!S.learned[S.lang].includes(q.w))S.learned[S.lang].push(q.w)}renderLearn()}
+ else if('nq' in b.dataset){L.q++;L.ans=null;if(L.q>=L.qs.length){S.quiz++;activity(L.ok*10);renderStats()}renderLearn()}
+});
+$('form').addEventListener('submit',e=>{e.preventDefault();send($('inp').value)});
+$('level').value=S.level;$('topic').value=S.topic;$('native').value=S.native;$('auto').checked=S.auto;
+['level','topic','native'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.value;save()}));
+$('auto').addEventListener('change',e=>{S.auto=e.target.checked;save()});
+
+let APIKEY='',MODEL='claude-haiku-5-5';
+try{APIKEY=localStorage.getItem('parla.key')||'';MODEL=localStorage.getItem('parla.model')||MODEL}catch(e){}
+sample=APIKEY?true:null;tts=synth?{stop(){synth.cancel();setTalk(false)}}:null;dict=SR?true:null;
+if(synth)synth.getVoices();
+$('model').value=MODEL;$('apikey').value=APIKEY;
+$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave salvata: lezioni e quiz funzionano, il tutor AI no.';
+$('savekey').onclick=()=>{APIKEY=$('apikey').value.trim();MODEL=$('model').value;try{localStorage.setItem('parla.key',APIKEY);localStorage.setItem('parla.model',MODEL)}catch(e){}sample=APIKEY?true:null;$('keynote').textContent=APIKEY?'Chiave salvata: il tutor AI è attivo.':'Nessuna chiave inserita.'};
+$('delkey').onclick=()=>{APIKEY='';$('apikey').value='';try{localStorage.removeItem('parla.key')}catch(e){}sample=null;$('keynote').textContent='Chiave cancellata da questo dispositivo.'};
+$('model').onchange=e=>{MODEL=e.target.value;try{localStorage.setItem('parla.model',MODEL)}catch(x){}};
+setLang(S.lang);showMic();
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').classList.remove('hide')});
+$('inst').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').classList.add('hide')};
+window.addEventListener('appinstalled',()=>$('inst').classList.add('hide'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
