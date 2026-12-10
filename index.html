@@ -608,8 +608,13 @@ function encodeWav(f,inRate,outRate){const ratio=inRate/outRate,n=Math.floor(f.l
  return wavWrap(new Uint8Array(pcm.buffer),outRate)}
 const SILENT=URL.createObjectURL(new Blob([wavWrap(new Uint8Array(480),24000)],{type:'audio/wav'}));
 async function gem(model,parts,gen){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gk()},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gen})});
- if(!r.ok){const e=new Error('api');e.status=r.status;e.code=r.status===429?'rate_limited':(r.status===401||r.status===403)?'bad_key':'err';throw e}return r.json()}
-async function geminiJSON(parts){const d=await gem(PVD==='gemini'?MODEL:'gemini-3.7-flash',parts,{responseMimeType:'application/json',maxOutputTokens:2500});
+ if(!r.ok){let msg='';try{msg=(await r.json()).error?.message||''}catch(x){}const e=new Error('api');e.status=r.status;e.msg=msg;e.code=r.status===429?'rate_limited':(r.status===401||r.status===403||/api key/i.test(msg))?'bad_key':'err';throw e}return r.json()}
+const GFB=['gemini-3.8-flash','gemini-3.7-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function gemTry(first,parts,gen){const list=[...new Set([first,...GFB].filter(Boolean))];let err;
+ for(const m of list){for(let a=0;a<2;a++){try{return await gem(m,parts,gen)}catch(e){err=e;if(e.code==='bad_key')throw e;if(e.status>=500&&a===0){await sleep(1200);continue}break}}}
+ throw err||new Error('api')}
+async function geminiJSON(parts){const d=await gemTry(PVD==='gemini'?MODEL:'gemini-3.7-flash',parts,{responseMimeType:'application/json',maxOutputTokens:2500});
  const t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
 const ttsCache=new Map();
 const tutVoice=()=>tc().voice||(tc().m?'Charon':'Kore');
@@ -660,13 +665,13 @@ const PROV={
 let PVD='gemini',APIKEY='',MODEL='';
 async function ask(prompt,maxTok,media){const mt=maxTok||1000;let r;if(S.nat&&S.nat!=='it'&&NATL[S.nat])prompt+=`\n\nIMPORTANTE: lo studente è madrelingua ${NATL[S.nat][1]}. Tutto ciò che sopra è indicato 'in italiano' o 'traduzione italiana' (spiegazioni, traduzioni, commenti, consigli) scrivilo invece in ${NATL[S.nat][1]}.`;
  if(PVD==='llama')r=await fetch('https://api.llama.com/compat/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+APIKEY},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:media?[{type:'image_url',image_url:{url:'data:'+media.mime+';base64,'+media.data}},{type:'text',text:prompt}]:prompt}]})});
- else if(PVD==='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':APIKEY},body:JSON.stringify({contents:[{role:'user',parts:media?[{inlineData:{mimeType:media.mime,data:media.data}},{text:prompt}]:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:mt*2}})});
+ else if(PVD==='gemini'){const d=await gemTry(MODEL,media?[{inlineData:{mimeType:media.mime,data:media.data}},{text:prompt}]:[{text:prompt}],{responseMimeType:'application/json',maxOutputTokens:mt*2});const t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
  else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:mt,messages:[{role:'user',content:media?[{type:'image',source:{type:'base64',media_type:media.mime,data:media.data}},{type:'text',text:prompt}]:prompt}]})});
- if(!r.ok){const e=new Error('api');e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403||(PVD==='gemini'&&r.status===400&&!media))?'bad_key':'err';throw e}
+ if(!r.ok){const e=new Error('api');e.status=r.status;e.code=r.status===429||r.status===529?'rate_limited':(r.status===401||r.status===403)?'bad_key':'err';throw e}
  const d=await r.json();
  const t=PVD==='gemini'?(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''):PVD==='llama'?String(d.choices?.[0]?.message?.content??(d.completion_message?.content?.text||'')):(d.content||[]).map(c=>c.text||'').join('');
  const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
-function aiErr(e){return e&&e.code==='rate_limited'?'Troppe richieste: aspetta un momento e riprova.':e&&e.code==='bad_key'?'Chiave API non valida: controllala in Opzioni.':'Il tutor non ha risposto. Controlla internet e riprova.'}
+function aiErr(e){const st=e&&e.status;return e&&e.code==='rate_limited'?'Troppe richieste o limite gratuito raggiunto: aspetta un minuto e riprova.':e&&e.code==='bad_key'?'Chiave API non valida: controllala in Profilo → Tutor AI.':st>=500?'Il servizio AI è occupato in questo momento: riprova tra un minuto.':st===404?'Modello AI non disponibile: in Profilo → Tutor AI scegli un altro modello.':!navigator.onLine?'Sei senza internet: collegati e riprova.':'Il tutor non ha risposto'+(st?' (errore '+st+')':'')+'. Riprova tra poco.'}
 
 /* ---------- voce ---------- */
 function setTalk(on){$('face').classList.toggle('talking',on);$('status').textContent=on?tc().name+' sta parlando':listening?'Ti ascolto…':callOn?'Mani libere attivo':'In ascolto'}
@@ -756,7 +761,8 @@ function pronHTML(){const p=PR;if(!p)return'';const r=p.res,micOk=aiPronOn()||(S
  ${p.host==='sheet'?'<button class="ln" data-close>Chiudi</button>':''}`}
 function renderPron(){if(!PR)return;const h=$(PR.host);if(h)h.innerHTML=pronHTML()}
 function openRepeat(t,it){if(callOn)stopCall();PR={t,it,host:'sheet',res:null,rec:false};openSheet(pronHTML())}
-function pronRec(){if(!PR)return;if(PR.ctl){PR.ctl.stop();return}if(PR.rec||PR.busy)return;if(aiPronOn())pronRecAI();else pronRecSR()}
+function pronRec(){if(!PR)return;if(PR.ctl){PR.ctl.stop();return}if(PR.rec||PR.busy)return;if(aiPronOn()&&!PR.useSR&&pronAIfail<2)pronRecAI();else pronRecSR()}
+let pronAIfail=0;
 async function pronRecAI(){const p=PR;stopSpeech();let ctl;try{ctl=await startRecorder()}catch(e){toast('Consenti il microfono per la pronuncia.');if(SR&&!micDenied)pronRecSR();return}
  if(PR!==p){ctl.cancel();return}p.ctl=ctl;p.rec=true;renderPron();const wav=await ctl.done;p.ctl=null;p.rec=false;if(PR!==p)return;
  if(!wav||!wav.speech){toast('Non ti ho sentito, riprova.');renderPron();return}
@@ -765,8 +771,8 @@ async function pronRecAI(){const p=PR;stopSpeech();let ctl;try{ctl=await startRe
   const words=(Array.isArray(j.words)?j.words:[]).map(x=>({w:String(x.w||''),ok:x.ok!==false,tip:String(x.tip||'')})).filter(x=>x.w);
   const r=words.length?{disp:words.map(x=>x.w),marks:words.map(x=>x.ok),wt:words.filter(x=>!x.ok&&x.tip)}:pronScore(p.t,String(j.heard||''));
   r.score=Math.max(1,Math.min(100,parseInt(j.score)||r.score||1));r.heard=String(j.heard||'');r.tips=(Array.isArray(j.tips)?j.tips:[]).map(String).filter(Boolean).slice(0,2);r.ai=true;
-  p.res=r;said();S.bestPron=Math.max(S.bestPron||0,r.score);activity(Math.round(r.score/25))
- }catch(e){toast(e&&e.code?aiErr(e):'Non sono riuscito a valutare l’audio, riprova.')}
+  p.res=r;pronAIfail=0;said();S.bestPron=Math.max(S.bestPron||0,r.score);activity(Math.round(r.score/25))
+ }catch(e){if(e&&e.code==='bad_key'){toast(aiErr(e))}else{pronAIfail++;if(SR&&!micDenied){p.useSR=true;toast('Valutazione AI non riuscita: tocca di nuovo “Ripeti con me”, ti ascolta il telefono.')}else toast(e&&e.code?aiErr(e):'Non sono riuscito a valutare l’audio, riprova.')}}
  p.busy=false;if(PR===p)renderPron()}
 function pronRecSR(){if(!PR||PR.rec)return;const p=PR;stopSpeech();p.rec=true;renderPron();
  const ok=listen({cont:false,alts:5,onEnd:(f,alts)=>{if(PR!==p)return;p.rec=false;const cands=alts.length?alts:[f];let best=null;
