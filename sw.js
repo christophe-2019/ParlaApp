@@ -1,7 +1,7 @@
 // Parla by OBTEC - service worker.
 // Prima prova internet (così vedi sempre l'ultima versione), se non c'è usa la copia salvata (funziona offline).
-const CACHE = 'parla-v16';
-const FILES = ['./', './index.html', './data.js', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './tutors/emma.jpg', './tutors/jack.jpg', './tutors/sophie.jpg', './tutors/lucas.jpg', './tutors/aisha.jpg', './tutors/mateo.jpg', './tutors/finn.jpg'];
+const CACHE = 'parla-v17';
+const FILES = ['./', './index.html', './data.js', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './tutors/emma.jpg', './tutors/jack.jpg', './tutors/sophie.jpg', './tutors/lucas.jpg', './tutors/christophe.jpg', './tutors/nadege.jpg', './tutors/finn.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));

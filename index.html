@@ -827,7 +827,7 @@ function renderHome(){const h=$('v-home');
  h.innerHTML=`<div class="hello"><h2>Ciao${S.name?' '+esc(S.name):''}</h2><p>Oggi facciamo ${g} minuti?</p></div>
  ${late&&m<g?`<div class="banner"><span>Hai 5 minuti? Facciamo 2 frasi insieme.</span><button data-lesson>Iniziamo</button></div>`:''}
  <button class="hero" data-tutpick>${(()=>{const p=tp(),src=p.src||(p.hero&&IMG[p.hero])||tPhoto(p);return src?`<img src="${src}" alt="${esc(tc().name)}">`:`<div class="hsvg">${avatarSVG(Object.assign({},p,{m:tc().m}))}</div>`})()}<div class="htx"><b>${esc(tc().name)}</b><span>Il tuo tutor di ${esc(LN())}${isEN()?' · '+(ACC[tc().accent]||ACC.us)[0].toLowerCase():''}</span></div><span class="hchg">Cambia</span></button>
- ${['en','fr'].includes(S.lang)&&!tPhoto(tp())?`<button class="ln" data-genopen>Crea le foto 3D dei tutor</button>`:''}
+ ${['en','fr'].includes(S.lang)&&!tPhoto(tp())?`<button class="ln" data-genopen>Crea le foto di Jemima e Ruth</button>`:''}
  <button class="parlaora" data-parlaora><span class="pmic"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></span><span class="ptx"><b>Parla ora</b><small>Chiacchiera a voce con ${esc(tc().name)}</small></span></button>
  <div class="today"><div class="tstreak"><b>🔥 ${sn}</b><span>${sn===1?'giorno di fila':'giorni di fila'}</span></div><div class="tmin ${m>=g?'ok':''}"><div class="tminr"><b>${Math.min(m,g)} di ${g} minuti</b><span>${m>=g?'Fatto!':'oggi'}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div></div>
  <div class="lessoncard ${done?'done':''}"><span class="lk">Obiettivo di oggi</span><p class="lt">Impara <mark>5 frasi</mark> ${GOALTXT[S.plan.goal]}</p>
@@ -867,17 +867,17 @@ const missingPhotos=()=>PHOTOS.filter(x=>!IMG[x.k]);
 let GEN=null;
 async function blobToB64(b){return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)})}
 async function shrink(blob){const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(blob)});const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}
-async function genOne(ph){const parts=[];if(ph.ref){const rb=await IDB.get(ph.ref);if(rb)parts.push({inlineData:{mimeType:rb.type||'image/jpeg',data:await blobToB64(rb)}})}parts.push({text:ph.prompt});
+async function genOne(ph){const parts=[];if(ph.ref){const rb=/\//.test(ph.ref)?await fetch(ph.ref).then(r=>r.ok?r.blob():null).catch(()=>null):await IDB.get(ph.ref);if(rb)parts.push({inlineData:{mimeType:rb.type||'image/jpeg',data:await blobToB64(rb)}})}parts.push({text:ph.prompt});
  const tries=[['gemini-3.1-flash-image',{responseModalities:['IMAGE'],imageConfig:{aspectRatio:'4:5'}}],['gemini-3.1-flash-image',{responseModalities:['TEXT','IMAGE']}],['gemini-3.1-flash-image-preview',{responseModalities:['TEXT','IMAGE']}],['gemini-2.5-flash-image',{responseModalities:['TEXT','IMAGE']}]];let d,err;
  for(const[m,g]of tries){try{d=await gem(m,parts,g);if(d)break}catch(e){err=e;if(e.code==='bad_key'||e.code==='rate_limited')throw e}}if(!d)throw err||new Error('img');
  const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>(x.inlineData||x.inline_data));const id=part&&(part.inlineData||part.inline_data);if(!id)throw new Error('noimg');
  const raw=new Blob([fromB64(id.data)],{type:id.mimeType||id.mime_type||'image/png'});const sm=await shrink(raw).catch(()=>raw);await IDB.set(ph.k,sm||raw);if(IMG[ph.k])URL.revokeObjectURL(IMG[ph.k]);IMG[ph.k]=URL.createObjectURL(sm||raw)}
-function genSheet(){openSheet(`<h3>Foto 3D dei tutor</h3><p class="note">Le crea Gemini con la tua chiave, una volta sola: poi restano salvate su questo telefono. Ci vogliono circa 1-2 minuti.</p>
+function genSheet(){openSheet(`<h3>Foto 3D di Jemima e Ruth</h3><p class="note">Le crea Gemini con la tua chiave, una volta sola, nello stesso stile degli altri tutor: poi restano salvate su questo telefono. Ci vuole circa un minuto.</p>
  <div class="tlist">${PHOTOS.map(ph=>{const st=GEN&&GEN.st[ph.k];return`<div class="genr">${IMG[ph.k]?`<img src="${IMG[ph.k]}" alt="">`:'<span class="gph"></span>'}<b>${esc(ph.name)}</b><span class="note">${st==='run'?'Creo…':st==='err'?'Non riuscita':IMG[ph.k]?'Pronta ✓':'Da creare'}</span></div>`}).join('')}</div>
  ${GEN&&GEN.err?`<p class="note">${esc(GEN.err)}</p>`:''}
  <button class="go" data-genall ${GEN&&GEN.run?'disabled':''}>${GEN&&GEN.run?'Sto creando le foto…':missingPhotos().length?'Crea le foto':'Ricrea tutte le foto'}</button><button class="ln" data-close>Chiudi</button>`)}
 async function genAll(force){if(!gk()){toast('Serve una chiave Google Gemini: Profilo → Tutor AI.');return}if(GEN&&GEN.run)return;GEN={run:true,st:{},err:''};
- const list=force?PHOTOS:missingPhotos();if(force||!IMG.emmaA)list.sort((a,b)=>(a.k==='emmaA'?-1:b.k==='emmaA'?1:0));
+ const list=force?PHOTOS:missingPhotos();
  for(const ph of list){GEN.st[ph.k]='run';if(!$('sheetbg').classList.contains('hide'))genSheet();try{await genOne(ph);GEN.st[ph.k]='ok';refreshView()}catch(e){GEN.st[ph.k]='err';GEN.err=e&&e.code?aiErr(e):'Gemini non ha creato l’immagine. Riprova tra poco.'}}
  GEN.run=false;if(!$('sheetbg').classList.contains('hide'))genSheet();if(!missingPhotos().length)toast('Foto dei tutor pronte!')}
 let AVN=0;
@@ -1311,9 +1311,9 @@ function initForm(){$('o-lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<o
  $('o-name').value=S.name;$('o-lang').value=S.lang;$('o-level').value=S.level;$('o-goal').value=S.plan.goal;$('o-rate').value=String(S.rate||1);$('o-auto').checked=!!S.auto;$('o-mins').value=String(S.plan.mins||10);$('o-remind').value=S.remind||'19:00';$('o-nat').checked=S.natural!==false;$('o-aipron').checked=S.aipron!==false;$('o-live').checked=S.live!==false;natNote()}
 function natNote(){const n=$('natnote');if(n)n.textContent=gk()?'Voce e pronuncia usano la tua chiave Gemini (anche se per la chat scegli un altro servizio).':'Per attivarle salva una chiave Google Gemini qui sopra: poi puoi tornare a un altro servizio per la chat, la chiave Gemini resta salvata.'}
 function tutCard(p,sel,lang){const acc=p.accent?ACC[p.accent][0]:LANGS[lang||S.lang].lang;return `<button class="tcard big ${sel?'sel':''}" data-pickt="${p.id}" data-pl="${lang||S.lang}"><span class="tav">${tavHTML(p)}</span><span class="tinfo"><b>${esc(p.name)}</b><span class="tlang">Tutor di ${esc(LANGS[lang||S.lang].lang.toLowerCase())}</span><span class="tacc"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>${esc(acc)}</span><span class="ttags">${p.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</span></span>${sel?'<span class="tsel">✓</span>':''}</button>`}
-function openTutors(){const others=['en','fr'].filter(l=>l!==S.lang);const hasPh=true;
+function openTutors(){const others=['en','fr'].filter(l=>l!==S.lang);const hasPh=!TL[S.lang].some(p=>p.photo&&!tPhoto(p));
  openSheet(`<h3>Scegli il tuo tutor</h3><p class="note">Ognuno ha una voce, un accento e un carattere diversi.</p>
- ${!hasPh&&['en','fr'].includes(S.lang)?`<button class="go" data-genopen>Crea le foto 3D dei tutor</button>`:''}
+ ${!hasPh&&['en','fr'].includes(S.lang)?`<button class="go" data-genopen>Crea le foto di Jemima e Ruth</button>`:''}
  <div class="tlist">${TL[S.lang].map(p=>tutCard(p,p.id===tc().id)).join('')}</div>
  ${others.length?`<h3 style="font-size:18px;margin-top:6px">Altre lingue</h3><div class="tlist">${others.map(l=>TL[l].map(p=>tutCard(p,false,l)).join('')).join('')}</div>`:''}
  <button class="ln" data-tutsheet>Personalizza</button><button class="ln" data-close>Chiudi</button>`)}

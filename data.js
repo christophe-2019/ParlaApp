@@ -157,10 +157,11 @@ ONB: [
 window.PARLA_DATA.TL = {
  en: [
   {id:'emma', name:'Emma', m:false, accent:'us', voice:'Kore', src:'tutors/emma.jpg', photo:'emmaA', skin:'#F6CBA9', hair:'#6B3A22', hs:'long', shirt:'#FFFFFF', eye:'#4E8F5A', tags:['Dolce','Paziente','Incoraggia sempre'], style:'dolce, paziente, incoraggia sempre lo studente'},
-  {id:'jack', name:'Jack', m:true, accent:'gb', voice:'Puck', src:'tutors/jack.jpg', photo:'jack', skin:'#F0C4A0', hair:'#5a3a22', hs:'short', shirt:'#8EC5F0', eye:'#5A3A22', tags:['Calmo','Chiaro','Esempi di lavoro'], style:'calmo e chiaro, spiega con esempi presi dal mondo del lavoro'}
+  {id:'jack', name:'Jack', m:true, accent:'gb', voice:'Puck', src:'tutors/jack.jpg', photo:'jack', skin:'#F0C4A0', hair:'#5a3a22', hs:'short', shirt:'#8EC5F0', eye:'#5A3A22', tags:['Calmo','Chiaro','Esempi di lavoro'], style:'calmo e chiaro, spiega con esempi presi dal mondo del lavoro'},
+  {id:'jemima', name:'Jemima', m:false, accent:'gb', voice:'Zephyr', photo:'jemima', skin:'#6B4226', hair:'#1b1b1b', hs:'curly', shirt:'#F5C542', eye:'#4A2E1C', tags:['Allegra','Chiara','Frasi utili'], style:'allegra e chiara, insegna frasi utili per la vita di tutti i giorni'},
+  {id:'ruth', name:'Ruth', m:false, accent:'us', voice:'Leda', photo:'ruth', skin:'#5A3620', hair:'#1b1b1b', hs:'bun', shirt:'#F7F2EA', eye:'#4A2E1C', tags:['Dolce','Paziente','Incoraggia'], style:'dolce e paziente, incoraggia sempre e non ha fretta'}
  ],
  it: [
-  {id:'aisha', name:'Aisha', m:false, voice:'Kore', src:'tutors/aisha.jpg', skin:'#8D5A3B', hair:'#1b1b1b', hs:'long', shirt:'#C0392B', tags:['Solare','Paziente'], style:'solare e paziente, incoraggia sempre'},
   {id:'giulia', eye:'#6B4A2E', name:'Giulia', m:false, voice:'Kore', skin:'#F6CBA9', hair:'#1c1410', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'marco', name:'Marco', m:true, voice:'Charon', skin:'#E9B48E', hair:'#3b2a1e', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
   {id:'chiara', name:'Chiara', m:false, voice:'Aoede', skin:'#F3D2BC', hair:'#7A3E1D', hs:'curly', shirt:'#9BC4A6', tags:['Calma','Chiara'], style:'calma e chiara'},
@@ -168,10 +169,11 @@ window.PARLA_DATA.TL = {
  ],
  fr: [
   {id:'sophie', name:'Sophie', m:false, voice:'Aoede', src:'tutors/sophie.jpg', photo:'sophie', skin:'#F7D3BD', hair:'#E6C36A', hs:'long', shirt:'#F7A8C4', eye:'#3C8FB0', tags:['Allegra','Elegante','Parla lentamente'], style:'allegra ed elegante, parla lentamente e con frasi semplici per i principianti'},
-  {id:'lucas', name:'Lucas', m:true, voice:'Orus', src:'tutors/lucas.jpg', photo:'lucas', skin:'#E9B48E', hair:'#1b1b1b', hs:'short', shirt:'#5DBB63', eye:'#4E8F5A', tags:['Divertente','Energico','Vita vera'], style:'divertente ed energico, usa esempi di vita vera'}
+  {id:'lucas', name:'Lucas', m:true, voice:'Orus', src:'tutors/lucas.jpg', photo:'lucas', skin:'#E9B48E', hair:'#1b1b1b', hs:'short', shirt:'#5DBB63', eye:'#4E8F5A', tags:['Divertente','Energico','Vita vera'], style:'divertente ed energico, usa esempi di vita vera'},
+  {id:'christophe', name:'Christophe', m:true, voice:'Charon', src:'tutors/christophe.jpg', skin:'#5A3620', hair:'#1b1b1b', hs:'curly', shirt:'#E8833A', eye:'#4A2E1C', tags:['Calmo','Pratico','Esempi di lavoro'], style:'calmo e pratico, spiega con esempi presi dal lavoro e dalla vita vera'},
+  {id:'nadege', name:'Nadège', m:false, voice:'Kore', src:'tutors/nadege.jpg', skin:'#6B4226', hair:'#1b1b1b', hs:'long', shirt:'#C0392B', eye:'#4A2E1C', tags:['Solare','Paziente','Parla chiaro'], style:'solare e paziente, parla in modo chiaro e lento'}
  ],
  es: [
-  {id:'mateo', name:'Mateo', m:true, voice:'Puck', src:'tutors/mateo.jpg', skin:'#7A4A2E', hair:'#1b1b1b', hs:'curly', shirt:'#E8833A', tags:['Simpatico','Calmo'], style:'simpatico e calmo, usa esempi di vita quotidiana'},
   {id:'sofia', name:'Sofía', m:false, voice:'Kore', skin:'#E9B48E', hair:'#22160f', hs:'long', shirt:'#FFFFFF', tags:['Allegra','Paziente'], style:'allegra e paziente'},
   {id:'diego', name:'Diego', m:true, voice:'Charon', skin:'#D7A27A', hair:'#1d1d1d', hs:'short', shirt:'#24305A', tags:['Formale','Lavoro'], style:'formale, esperto di lavoro'},
   {id:'lucia', eye:'#4E8F5A', name:'Lucía', m:false, voice:'Aoede', skin:'#F5C7A1', hair:'#6B3A1E', hs:'bob', shirt:'#E57373', tags:['Solare','Sicura'], style:'solare e sicura'},
@@ -201,11 +203,9 @@ window.PARLA_DATA.FAST = [
 
 // Foto 3D dei tutor, create con Gemini (Nano Banana 2) e salvate sul telefono
 window.PARLA_DATA.PHOTOS = (function(){
- const STYLE='Stylized 3D animated feature-film character, realistic 3D rendering with soft subsurface skin, soft studio lighting with a gentle rim light, waist-up half-body portrait, centered, looking at the camera, friendly expression, vertical 4:5 framing with some space above the head, smooth clean gradient background, plain clothes with no text, no logo, no watermark, high detail.';
+ const STYLE='Stylized 3D animated feature-film character, realistic 3D rendering with soft subsurface skin, soft studio lighting with a gentle rim light, waist-up half-body portrait, centered, looking at the camera, friendly smile, vertical 4:5 framing with some space above the head, smooth clean gradient background, plain clothes with no text, no logo, no badge, no watermark, high detail.';
+ const SAME='Match exactly the art style, 3D rendering, skin shading, lighting and framing of the reference image, but this is a different character. ';
  return [
-  {k:'emmaA', name:'Emma (saluta)', ref:null, prompt:STYLE+' Character: Emma, a young woman with long wavy chestnut-brown hair, green eyes, a sweet warm smile, wearing a plain white t-shirt without any print. Pose: waving hello with one hand raised. Background: purple fading to soft pink. Personality: sweet, patient, always encouraging.'},
-  {k:'emmaB', name:'Emma (benvenuto)', ref:'emmaA', prompt:'Same character as the reference image: identical face, hair, eyes, clothes, art style, lighting and background. New pose: both arms open wide in a welcoming gesture, an even bigger smile. '+STYLE},
-  {k:'jack', name:'Jack', ref:'emmaA', prompt:'Match exactly the art style, rendering, lighting and framing of the reference image, but this is a different character. '+STYLE+' Character: Jack, a young man with short brown hair, brown eyes, a friendly smile, wearing a plain light-blue t-shirt without any print. Pose: waving hello with one hand. Background: blue gradient. Personality: calm and clear.'},
-  {k:'sophie', name:'Sophie', ref:'emmaA', prompt:'Match exactly the art style, rendering, lighting and framing of the reference image, but this is a different character. '+STYLE+' Character: Sophie, a young woman with long straight blonde hair, blue eyes, a sweet smile, wearing a plain pink t-shirt without any print. Pose: waving hello with one hand. Background: light purple gradient. Personality: cheerful and elegant.'},
-  {k:'lucas', name:'Lucas', ref:'emmaA', prompt:'Match exactly the art style, rendering, lighting and framing of the reference image, but this is a different character. '+STYLE+' Character: Lucas, a young man with short black hair, green eyes, a friendly smile, wearing a plain green t-shirt without any print. Pose: waving hello with one hand. Background: light orange gradient. Personality: fun and energetic.'}
+  {k:'jemima', name:'Jemima', ref:'tutors/nadege.jpg', prompt:SAME+STYLE+' Character: Jemima, a young Black woman with dark brown skin, short natural curly afro hair, warm brown eyes, a cheerful bright smile, small gold stud earrings, wearing a plain mustard-yellow t-shirt without any print. Pose: waving hello with one hand raised. Background: teal fading to soft mint. Personality: cheerful and clear.'},
+  {k:'ruth', name:'Ruth', ref:'tutors/nadege.jpg', prompt:SAME+STYLE+' Character: Ruth, a Black woman in her thirties with deep dark brown skin, natural hair styled in a neat high bun with a coral headband, warm brown eyes, a gentle kind smile, wearing a plain cream-white t-shirt without any print. Pose: waving hello with one hand raised. Background: coral fading to soft peach. Personality: sweet, patient, encouraging.'}
  ];})();
