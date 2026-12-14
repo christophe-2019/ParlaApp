@@ -1676,7 +1676,7 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  const wsp=e.target.closest('.w');if(wsp){openWord(wsp.dataset.word,+wsp.dataset.mi);return}
  if(e.target.closest('[data-fcflip]')){XV.flip=!XV.flip;renderX();return}
  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
- if(D.go){go(D.go);return}
+ if(D.go){if(D.go==='parole'&&b.closest('.nav,.mcard')&&PV.view!=='home'){stopSpeech();PV={view:'home'}}go(D.go);return}
  if('ostart' in D){OB.i=0;renderOnb();return}
  if(D.oacc){if(D.oacc==='login')fbLogin();else $('impfile').click();return}
  if('oback' in D){OB.i--;renderOnb();return}
@@ -1937,7 +1937,7 @@ function toolsHTML(){const keys=['plan','car','pod','dlg','hw','course','diary',
  const dp=dailyPhrase();return`${dp?`<button class="dphr" data-x="plan"><span class="note">Frase del giorno · il tuo piano</span><b>${esc(dp[0])}</b><span>${esc(dp[1])}</span></button>`:''}<h3 class="toolh">Strumenti</h3><div class="tools">${keys.map(k=>{const t=k==='admin'?['📈','Pannello OBTEC','Utenti dell’app']:XT[k];return`<button class="tool" data-x="${k}"><span class="ti">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></button>`}).join('')}</div>`}
 const xback=()=>`<button class="back" data-xback>← Indietro</button>`;
 const phRows=(L,add)=>`<div class="phl">${L.map(p=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1]||'')}</span></div><button data-lsay="${qa(p[0])}">Ascolta</button>${add?`<button data-xadd="${qa(p[0])}|${qa(p[1]||'')}">+ Ripasso</button>`:''}</div>`).join('')}</div>`;
-function quizHTML(Q,key){if(!Q||!Q.length)return'';const st=XV[key]||(XV[key]={i:0,ok:0,a:null});if(st.i>=Q.length)return`<div class="card done"><b>Quiz finito: ${st.ok}/${Q.length}</b>${XV.qdone||''}</div>`;
+function xQuizHTML(Q,key){if(!Q||!Q.length)return'';const st=XV[key]||(XV[key]={i:0,ok:0,a:null});if(st.i>=Q.length)return`<div class="card done"><b>Quiz finito: ${st.ok}/${Q.length}</b>${XV.qdone||''}</div>`;
  const q=Q[st.i],ans=st.a!=null;return`<div class="card"><span class="note">Domanda ${st.i+1} di ${Q.length}</span><b style="font-size:19px">${esc(q.q)}</b><div class="gopts one">${(q.o||[]).map((o,i)=>`<button class="gopt ${ans?(i===q.a?'ok':i===st.a?'ko':''):''}" data-xq="${key}|${i}">${esc(o)}</button>`).join('')}</div>${ans?`<button class="go" data-xqn="${key}">${st.i+1<Q.length?'Avanti':'Risultato'}</button>`:''}</div>`}
 function normQ(a){return(Array.isArray(a)?a:[]).map(q=>({q:String(q.q||''),o:(q.o||q.options||[]).map(String).slice(0,4),a:+(q.a??q.answer??0)})).filter(q=>q.q&&q.o.length>=2)}
 const normP=a=>(Array.isArray(a)?a:[]).map(x=>Array.isArray(x)?[String(x[0]||''),String(x[1]||'')]:[String(x.t||x.text||''),String(x.it||x.tr||'')]).filter(x=>x[0]);
@@ -1958,7 +1958,7 @@ async function loadUnit(i){if(!APIKEY){needKey();return}const lv=XV.lv,k=S.lang+
 function unitHTML(){const k=S.lang+'|'+XV.lv+'|'+XV.i,u=(S.ucache||{})[k];
  if(XV.busy)return`<h2>${esc(X.COURSE[XV.lv][XV.i])}</h2><p class="note">Preparo l’unità…</p>`;if(!u)return`<p class="note">${esc(XV.err||'')}</p><button class="go" data-unit="${XV.i}">Riprova</button>`;
  XV.qdone=`<button class="go" data-xbackc>Torna al corso</button>`;
- return`<span class="note">${XV.lv} · Unità ${XV.i+1}</span><h2>${esc(X.COURSE[XV.lv][XV.i])}</h2><p>${esc(u.intro)}</p><h3>Frasi</h3>${phRows(u.phrases,1)}${u.grammar?`<h3>Grammatica</h3><div class="expl">${esc(u.grammar)}</div>`:''}<h3>Quiz</h3>${quizHTML(u.quiz,'uq')}`}
+ return`<span class="note">${XV.lv} · Unità ${XV.i+1}</span><h2>${esc(X.COURSE[XV.lv][XV.i])}</h2><p>${esc(u.intro)}</p><h3>Frasi</h3>${phRows(u.phrases,1)}${u.grammar?`<h3>Grammatica</h3><div class="expl">${esc(u.grammar)}</div>`:''}<h3>Quiz</h3>${xQuizHTML(u.quiz,'uq')}`}
 function certificate(){const lv=XV.lv,c=document.createElement('canvas');c.width=1600;c.height=1130;const g=c.getContext('2d');
  const gr=g.createLinearGradient(0,0,1600,1130);gr.addColorStop(0,'#F6F1FF');gr.addColorStop(1,'#FFFFFF');g.fillStyle=gr;g.fillRect(0,0,1600,1130);
  g.strokeStyle='#6B3DF5';g.lineWidth=14;g.strokeRect(40,40,1520,1050);g.lineWidth=3;g.strokeRect(70,70,1460,990);
@@ -1983,7 +1983,7 @@ function videoHTML(){const id=ytId(XV.url||''),r=XV.res;return`<h2>Video e canzo
  <div class="card"><input type="url" id="v-url" placeholder="https://youtube.com/watch?v=…" value="${esc(XV.url||'')}">${id?`<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`:''}
  <details ${XV.txt?'open':''}><summary class="note">Oppure incolla il testo o la trascrizione</summary><textarea id="v-txt" rows="4" placeholder="Testo del video">${esc(XV.txt||'')}</textarea></details>
  <button class="go" data-vgo ${XV.busy?'disabled':''}>${XV.busy?'Preparo la lezione…':'Prepara la lezione'}</button>${XV.err?`<p class="note">${esc(XV.err)}</p>`:''}</div>
- ${r?`<h3>Di cosa parla</h3><p>${esc(r.summary)}</p><h3>Parole</h3>${phRows(r.words,1)}${r.phrases.length?`<h3>Espressioni utili</h3>${phRows(r.phrases,1)}`:''}<h3>Hai capito?</h3>${quizHTML(r.quiz,'vq')}`:''}`}
+ ${r?`<h3>Di cosa parla</h3><p>${esc(r.summary)}</p><h3>Parole</h3>${phRows(r.words,1)}${r.phrases.length?`<h3>Espressioni utili</h3>${phRows(r.phrases,1)}`:''}<h3>Hai capito?</h3>${xQuizHTML(r.quiz,'vq')}`:''}`}
 async function videoGo(){XV.url=($('v-url')||{}).value||'';XV.txt=($('v-txt')||{}).value||'';const id=ytId(XV.url);if(!id&&!XV.txt.trim()){toast('Incolla un link YouTube o un testo.');return}
  const P=`Lo studente è italiano, livello ${S.level}, impara ${LN()}. Prepara una lezione da questo contenuto. Regole: non copiare intere frasi di canzoni; per le canzoni usa solo parole singole o espressioni di massimo 4 parole. Restituisci SOLO JSON: {"summary":"riassunto in italiano in 3 frasi","words":[["parola in ${LN()}","traduzione"]],"phrases":[["espressione breve in ${LN()}","traduzione"]],"quiz":[{"q":"domanda in italiano sul contenuto","o":["4 opzioni"],"a":indice}]} con 8 parole, fino a 5 espressioni e 4 domande.`;
  XV.busy=true;XV.err='';XV.res=null;XV.vq=null;renderX();
