@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Parla – inglese per italiani</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d3b66">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B0B14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parla">
 <style>
@@ -672,6 +674,84 @@ mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit;pad
 .onb{background:#142640}.onb button{border-radius:20px}.onb .go{background:var(--acc);border-radius:999px}
 .toast{background:var(--ink);color:var(--card);border-radius:999px}
 select,input[type=text],input[type=password],input[type=time]{border-radius:14px;background:var(--card)}
+/* ================= REDESIGN PREMIUM ================= */
+:root{--bg:light-dark(#F6F4FC,#0B0B14);--bg2:light-dark(#EEEAF9,#12121F);--card:light-dark(#FFFFFF,#171725);--card2:light-dark(#F7F5FE,#1C1C2E);--ink:light-dark(#16123A,#FFFFFF);--mute:light-dark(#6B6787,#A1A1B3);--line:light-dark(#E7E2F6,rgba(168,85,247,.16));
+ --acc:#7C3AED;--acc2:#A855F7;--or:#F97316;--accs:light-dark(#F1EAFF,#24173F);--ok:#22C55E;--oks:light-dark(#E6F8EC,#102A1B);--hi:#FACC15;--his:light-dark(#FFF7D6,#2A2412);
+ --grad:linear-gradient(120deg,#7C3AED 0%,#A855F7 52%,#FB923C 100%);--gold:linear-gradient(135deg,#FACC15,#F59E0B);
+ --sh:light-dark(0 10px 30px rgba(40,20,90,.07),0 12px 32px rgba(0,0,0,.35));
+ --fh:"Sora","Outfit","Poppins",system-ui,sans-serif;--fb:"Inter","Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{background:var(--bg)}
+body{font-family:var(--fb);color:var(--ink)}
+h1,h2,h3,.ptx b,.lt,.hi,.goldc b,.htx b{font-family:var(--fh)}
+.card,.ph,.tile,.tool,.tl,.pdet,.snd,.abc,.kcard,.brow{border:1px solid var(--line);box-shadow:var(--sh)}
+.card{border-radius:26px}.tile,.tl{border-radius:24px}
+.go{background:var(--grad);color:#fff;box-shadow:0 10px 24px rgba(124,58,237,.3)}
+.ln{background:var(--card2);border:1px solid var(--line)}
+.bar{background:light-dark(#ECE8F7,#262640)}.bar i{background:var(--grad)}
+.score{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top{background:light-dark(rgba(246,244,252,.85),rgba(11,11,20,.82))}
+.top h1{font-family:var(--fh);font-weight:800}.top .mark{background:var(--grad)!important;color:#fff}
+#streakpill{background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(250,204,21,.18));border:1px solid rgba(249,115,22,.35);color:light-dark(#9A3412,#FED7AA);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
+.nav{background:light-dark(rgba(255,255,255,.88),rgba(23,23,37,.9))!important;border:1px solid var(--line)!important;box-shadow:0 14px 40px rgba(0,0,0,.35)!important;border-radius:999px!important;left:14px!important;right:14px!important}
+.hello h2.hi{font-size:clamp(34px,10vw,42px);font-weight:800;letter-spacing:-.035em;margin:6px 0 2px;line-height:1.05}
+.hello h2.hi span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hello p{font-size:16px;color:var(--mute);margin:0}
+.hero{border-radius:28px;box-shadow:0 20px 50px rgba(124,58,237,.25);border:1px solid rgba(168,85,247,.25)}
+.hchg{background:rgba(255,255,255,.92);color:#7C3AED;font-weight:700}
+.parlaora{background:var(--grad)!important;border-radius:28px!important;min-height:108px;box-shadow:0 18px 40px rgba(124,58,237,.38)!important}
+.parlaora .pmic{color:#7C3AED}.parlaora.pulse .pmic{animation:pmic 2.2s ease-out infinite}
+@keyframes pmic{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 18px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.goalc{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px 20px;display:grid;gap:10px;box-shadow:var(--sh)}
+.goalr{display:grid;gap:2px}.goalr span{font-size:14px;color:var(--mute);font-weight:600}.goalr b{font-family:var(--fh);font-size:22px;letter-spacing:-.02em}
+.goalc.ok .goalr b{color:var(--ok)}.goalc p{margin:0;font-size:14.5px;color:var(--mute)}
+.gbar,.mbar{display:block;height:10px;border-radius:99px;background:light-dark(#ECE8F7,#262640);overflow:hidden}
+.gbar i,.mbar i{display:block;height:100%;width:var(--w);border-radius:99px;background:var(--grad);transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both;position:relative;overflow:hidden}
+.gbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:shine 2.6s 1s ease-in-out infinite}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes shine{to{transform:translateX(100%)}}
+.sect{font-family:var(--fh);font-size:24px;font-weight:800;letter-spacing:-.025em;margin:30px 2px 12px}
+.sects{margin:-8px 2px 14px;color:var(--mute);font-size:15px}
+.goldc{background:var(--gold);color:#3B2A05;border-radius:28px;padding:22px 20px;display:grid;gap:8px;box-shadow:0 18px 40px rgba(245,158,11,.28)}
+.goldc b{font-size:clamp(23px,6.4vw,28px);font-weight:800;line-height:1.12;letter-spacing:-.025em}
+.goldc p{margin:0 0 8px;font-size:15px;color:#5B430D}
+.goldc button{min-height:56px;border-radius:999px;background:#fff;color:#16123A;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(90,60,0,.18)}
+.goldc.done{background:linear-gradient(135deg,#86EFAC,#22C55E);color:#05351A}.goldc.done p{color:#0B4A25}
+.revh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px;padding:0 2px;background:none;text-align:left;color:var(--ink);min-height:0;border:0}
+.revh b{font-family:var(--fh);font-size:22px;font-weight:800;display:block}.revh small{color:var(--mute);font-size:15px}
+.revh .badge,.tri .badge{background:var(--grad)!important;color:#fff!important;min-width:34px;height:34px;border-radius:999px;display:grid;place-items:center;font-weight:800;padding:0 10px}
+.okb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--oks);color:var(--ok);font-weight:800}
+.mlist{display:grid;gap:10px}
+.mcard{width:100%;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 16px;text-align:left;color:var(--ink);box-shadow:var(--sh);transition:transform .15s,border-color .15s}
+.mic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px}
+.mt{display:grid;gap:3px}.mt b{font-size:17px}.mt small{font-size:13.5px;color:var(--mute)}.mt .mbar{height:6px;margin-top:6px}
+.mic.blue{background:linear-gradient(135deg,#3B82F6,#60A5FA)}.mbar.blue i{background:linear-gradient(90deg,#3B82F6,#60A5FA)}
+.mic.green{background:linear-gradient(135deg,#16A34A,#4ADE80)}.mbar.green i{background:linear-gradient(90deg,#16A34A,#4ADE80)}
+.mic.orange{background:linear-gradient(135deg,#F97316,#FDBA74)}.mbar.orange i{background:linear-gradient(90deg,#F97316,#FDBA74)}
+.mic.pink{background:linear-gradient(135deg,#DB2777,#F472B6)}.mbar.pink i{background:linear-gradient(90deg,#DB2777,#F472B6)}
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,62%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
+.neon{scroll-snap-align:start;min-height:160px;border-radius:26px;padding:18px;display:grid;align-content:start;gap:6px;text-align:left;color:var(--ink);background:linear-gradient(160deg,light-dark(#F3ECFF,#1E1636),var(--card));border:1px solid rgba(168,85,247,.32);box-shadow:0 12px 30px rgba(124,58,237,.16)}
+.nic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:rgba(124,58,237,.18);box-shadow:0 0 22px rgba(168,85,247,.45),inset 0 0 0 1px rgba(168,85,247,.5);margin-bottom:6px}
+.neon b{font-size:17px}.neon small{font-size:13.5px;color:var(--mute);line-height:1.35}
+.pcard{width:100%;margin-top:12px;display:grid;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px 20px;color:var(--ink);box-shadow:var(--sh)}
+.pcard>b,.pch b{font-family:var(--fh);font-size:19px}.pcard small{color:var(--mute);font-size:14px}
+.pch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pbadge{background:var(--accs);color:light-dark(#6D28D9,#D8B4FE);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid rgba(168,85,247,.35)}
+.wst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.wst div{background:var(--card2);border-radius:18px;padding:12px;display:grid;gap:2px}.wst b{font-family:var(--fh);font-size:26px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dpc{margin-top:12px;background:linear-gradient(150deg,light-dark(#F4EEFF,#211838),light-dark(#FFF4EA,#241A1A));border:1px solid rgba(168,85,247,.28);border-radius:26px;padding:20px;display:grid;gap:6px}
+.dpc>b{font-family:var(--fh);font-size:clamp(22px,6.2vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1.15}.dpc>span:not(.note){color:var(--mute);font-size:16px}
+.dpc .row{margin-top:8px}
+.toolh{margin:18px 4px 10px!important;font-size:15px!important;color:var(--mute);font-weight:700}
+.tl{min-height:104px;background:var(--card)}.tl .ti{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px}
+.tgrid.g0 .ti{background:linear-gradient(135deg,rgba(249,115,22,.28),rgba(251,146,60,.12))}
+.tgrid.g1 .ti{background:linear-gradient(135deg,rgba(59,130,246,.28),rgba(96,165,250,.12))}
+.tgrid.g2 .ti{background:linear-gradient(135deg,rgba(219,39,119,.28),rgba(244,114,182,.12))}
+.tgrid.g3 .ti{background:linear-gradient(135deg,rgba(124,58,237,.32),rgba(168,85,247,.14))}
+.tgrid.g4 .ti{background:linear-gradient(135deg,rgba(34,197,94,.28),rgba(74,222,128,.12))}
+@media (hover:hover){.mcard:hover,.tl:hover,.neon:hover,.pcard:hover{transform:translateY(-2px);border-color:rgba(168,85,247,.55)}}
+.mcard:active,.neon:active,.pcard:active,.goldc button:active,.parlaora:active,.tl:active{transform:scale(.98)}
+.banner{background:var(--accs);border:1px solid rgba(168,85,247,.3);border-radius:22px}
+@media (prefers-reduced-motion:reduce){.parlaora.pulse .pmic,.gbar i,.mbar i,.gbar i::after{animation:none}}
+.phead{background:var(--grad)!important;box-shadow:0 16px 36px rgba(124,58,237,.3)}
 </style>
 <input type="file" id="photofile" accept="image/*" class="hide">
 <div class="sheetbg hide" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -791,7 +871,7 @@ function said(){const t=today();S.said[t]=(S.said[t]||0)+1}
 function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 const streakN=()=>S.streak.last===today()||S.streak.last===addDays(-1)?S.streak.n:0;
 const minsToday=()=>Math.floor((S.days[today()]||0)/60);
-function renderTop(){$('streakpill').textContent='🔥 '+streakN()}
+function renderTop(){const n=streakN();$('streakpill').textContent='🔥 '+n+(n===1?' giorno di fila':' giorni di fila')}
 
 /* ---------- AI ---------- */
 const PROV={
@@ -968,20 +1048,33 @@ function renderHome0(){const h=$('v-home');
  if(H.view==='lesson'){renderLesson();return}
  const m=minsToday(),g=+S.plan.mins||10,pc=Math.min(100,m/g*100),done=!!S.lesson[today()],due=dueList().length,[hh,mm]=(S.remind||'19:00').split(':').map(Number),now=new Date(),late=now.getHours()*60+now.getMinutes()>=hh*60+mm;
  const st=S.plan.start||today(),day=Math.max(1,Math.min(30,Math.floor((new Date(today()+'T12:00')-new Date(st+'T12:00'))/864e5)+1)),wd=now.getDay(),wk=weekStats(),sn=streakN();
- h.innerHTML=`<div class="hello"><h2>Ciao${S.name?' '+esc(S.name):''}</h2><p>Oggi facciamo ${g} minuti?</p></div>
+ h.innerHTML=`<div class="hello"><h2 class="hi">Ciao${S.name?' <span>'+esc(S.name.toUpperCase())+'</span>':''}</h2><p>Oggi facciamo ${g} minuti?</p></div>
  ${late&&m<g?`<div class="banner"><span>Hai 5 minuti? Facciamo 2 frasi insieme.</span><button data-lesson>Iniziamo</button></div>`:''}
  <button class="hero" data-tutpick>${(()=>{const p=tp(),src=p.src||(p.hero&&IMG[p.hero])||tPhoto(p);return src?`<img src="${src}" alt="${esc(tc().name)}">`:`<div class="hsvg">${avatarSVG(Object.assign({},p,{m:tc().m}))}</div>`})()}<div class="htx"><b>${esc(tc().name)}</b><span>Il tuo tutor di ${esc(LN())}${isEN()?' · '+(ACC[tc().accent]||ACC.us)[0].toLowerCase():''}</span></div><span class="hchg">Cambia</span></button>
  ${['en','fr'].includes(S.lang)&&!tPhoto(tp())?`<button class="ln" data-genopen>Crea le foto di Jemima e Ruth</button>`:''}
- <button class="parlaora" data-parlaora><span class="pmic"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></span><span class="ptx"><b>Parla ora</b><small>Chiacchiera a voce con ${esc(tc().name)}</small></span></button>
- <div class="today"><div class="tstreak"><b>🔥 ${sn}</b><span>${sn===1?'giorno di fila':'giorni di fila'}</span></div><div class="tmin ${m>=g?'ok':''}"><div class="tminr"><b>${Math.min(m,g)} di ${g} minuti</b><span>${m>=g?'Fatto!':'oggi'}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div></div>
- <div class="lessoncard ${done?'done':''}"><span class="lk">Obiettivo di oggi</span><p class="lt">Impara <mark>5 frasi</mark> ${GOALTXT[S.plan.goal]}</p>
-  <button class="${done?'ln':'dk'}" data-lesson>${done?'Fatto ✓  Rifai la lezione':'Inizia la lezione, 5 minuti'}</button></div>
- <div class="trio">
-  <button class="tri" data-review ${due?'':'disabled'}><span class="ti">🔁</span><b>Ripasso</b><small>${due?due+' da fare':'Tutto fatto'}</small>${due?`<span class="badge">${due}</span>`:''}</button>
-  <button class="tri" data-x="plan"><span class="ti">🗓️</span><b>Il mio piano</b><small>Giorno ${day} di 30</small><span class="bar thin"><i style="width:${day/30*100}%"></i></span></button>
-  <button class="tri" data-go="prog"><span class="ti">📊</span><b>Settimana</b><small>${wk.ph} frasi · ${wk.min} min</small></button>
+ <button class="parlaora pulse" data-parlaora><span class="pmic"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></span><span class="ptx"><b>Parla ora</b><small>Chiacchiera a voce con ${esc(tc().name)}</small></span></button>
+ <div class="goalc ${m>=g?'ok':''}"><div class="goalr"><span>Obiettivo di oggi</span><b>${Math.min(m,g)} di ${g} minuti${m>=g?' – Fatto!':''}</b></div><div class="gbar"><i style="--w:${pc}%"></i></div><p>${m>=g?'Completato! Hai raggiunto il tuo obiettivo quotidiano 🎉':`Ancora ${g-m} ${g-m===1?'minuto':'minuti'}: parla, ripassa o fai la lezione.`}</p></div>
+
+ <h3 class="sect">Obiettivo del giorno</h3>
+ <div class="goldc ${done?'done':''}"><b>Impara 5 frasi ${GOALTXT[S.plan.goal]}</b><p>${esc(GOALSUB[S.plan.goal]||GOALSUB.vita)}</p><button data-lesson>${done?'✓ Fatto · Rifai la lezione':'▶ Inizia la lezione, 5 minuti'}</button></div>
+ ${(()=>{const pool=Object.values(catsAll()).flat(),lrn=Object.values(S.srs[S.lang]).filter(e=>e.b>=1).length,G=GRAM[S.lang]||[],gd=Object.keys(S.gcache||{}).filter(k=>k.startsWith(S.lang+'|')).length,pod=!!(S.pod||{})[podKey()],bp=S.bestPron||0;
+  const R=(c,ic,t,sub,pc,attr)=>`<button class="mcard" ${attr}><span class="mic ${c}">${ic}</span><span class="mt"><b>${t}</b><small>${sub}</small><span class="mbar ${c}"><i style="--w:${Math.max(4,Math.min(100,pc))}%"></i></span></span>${chev}</button>`;
+  return`<button class="revh" data-review ${due?'':'disabled'}><span><b>Ripasso</b><small>${due?`${due} ${due===1?'frase ti aspetta':'frasi ti aspettano'}`:'Niente da ripassare: tutto fatto!'}</small></span>${due?`<span class="badge">${due}</span>`:'<span class="okb">✓</span>'}</button>
+  <div class="mlist">${R('blue','📘','Vocabolario',`${lrn} ${lrn===1?'parola':'parole'} · ${lrn>=pool.length?'Completato':'In corso'}`,lrn/Math.max(1,pool.length)*100,`data-go="parole"`)}
+  ${R('green','🎓','Grammatica',`${G.length} regole · ${Math.min(gd,G.length)} completate`,Math.min(gd,G.length)/Math.max(1,G.length)*100,'data-gram')}
+  ${R('orange','🎧','Ascolto',`Podcast e storie · ${pod?'Fatto oggi':'Nuovi'}`,pod?100:15,'data-x="pod"')}
+  ${R('pink','🎙️','Pronuncia',`Allenamento · ${bp?'Migliore: '+bp+'/100':'Pratica ora'}`,bp||10,'data-abc')}</div>`})()}
+
+ <h3 class="sect">Lezioni</h3><p class="sects">Continua il tuo percorso · Giorno ${day}</p>
+ <div class="hscroll">
+  <button class="neon" data-story><span class="nic">🎧</span><b>Storie da ascoltare</b><small>Allena l'orecchio, con 3 domande</small></button>
+  <button class="neon" data-photo><span class="nic">📸</span><b>Fotografa e capisci</b><small>Manuali, etichette, mail in ${esc(LN())}</small></button>
+  ${isEN()?`<button class="neon" data-errori><span class="nic">⚠️</span><b>Errori da evitare</b><small>I 10 errori tipici degli italiani</small></button>`:`<button class="neon" data-abc><span class="nic">🔤</span><b>Alfabeto e suoni</b><small>Lettere e pronuncia</small></button>`}
  </div>
- ${homeTools()} </div>`}
+ <button class="pcard" data-x="plan"><div class="pch"><b>Il tuo piano</b><span class="pbadge">Giorno ${day} di 30</span></div><small>${esc(LANGS[S.lang].lang)} ${GOALTXT[S.plan.goal]}, livello ${esc(LVL[S.level])}</small><div class="gbar"><i style="--w:${day/30*100}%"></i></div><small>${Math.round(day/30*100)}% (${day}/30 completato)</small></button>
+ <button class="pcard" data-go="prog"><b>La tua settimana</b><div class="wst"><div><b>${wk.ph}</b><small>frasi imparate</small></div><div><b>${wk.said}</b><small>frasi dette</small></div><div><b>${wk.min}</b><small>minuti</small></div></div></button>
+ ${(()=>{const dp=dailyPhrase();return dp?`<div class="dpc"><span class="note">Frase del giorno · il tuo piano</span><b>${esc(dp[0])}</b><span>${esc(dp[1])}</span><div class="row"><button class="ln" data-lsay="${qa(dp[0])}">▶ Ascolta la pronuncia</button><button class="ln" data-xadd="${qa(dp[0])}|${qa(dp[1])}" ${S.srs[S.lang][dp[0]]?'disabled':''}>${S.srs[S.lang][dp[0]]?'✓ Salvata':'Salva'}</button></div></div>`:''})()}
+ ${homeTools()}`}
 function startLesson(){const pool=lessonPool(),known=S.srs[S.lang];let items=shuffle(pool.filter(x=>!known[x[0]])).slice(0,5);if(items.length<5)items=items.concat(shuffle(pool.filter(x=>!items.includes(x))).slice(0,5-items.length));
  H={view:'lesson',items,step:'learn',i:0};go('home')}
 function renderLesson(){const h=$('v-home'),L=H;
@@ -1816,6 +1909,7 @@ let XV={v:'menu',from:'home'};
 const XT={plan:['🗓️','Il mio piano','Si adatta ogni settimana'],car:['🚗','Ripeti in auto','Mani libere, a voce'],hw:['✍️','Scrittura a mano','Fotografa il foglio, ti correggo'],pod:['🎧','Podcast del giorno','5 minuti da ascoltare'],dlg:['👥','Dialoghi tra tutor','Ascolta e fai una parte'],gl:['📄','Glossario dai documenti','PDF, foto o testo di lavoro'],cam:['📷','Cos’è questo?','Inquadra un oggetto: 5 lingue'],plc:['🖥️','PLC in English','Siemens e Omron'],course:['🎓','Corso a livelli','Da A1 a B2, con certificato'],diary:['🎙️','Diario vocale','1 minuto al giorno, ti correggo'],tr:['🔁','Traduttore','Parli italiano, traduco a voce'],dict:['✍️','Dettato','Ascolta e scrivi'],video:['🎬','Video e canzoni','Da un link YouTube'],verbs:['📘','Verbi irregolari','Tabella, audio e quiz'],fc:['🖼️','Flashcard con immagini','Le tue frasi con un disegno'],dic:['🧰','Dizionario di officina','5 lingue, con audio'],tpl:['📧','Modelli di email','Rapporti, ricambi, ordini'],sims:['🏭','Simulazioni di lavoro','Colloquio, fornitore, guasto…'],board:['🏆','Classifica','La settimana tua e degli altri'],kids:['🧸','Giochi per bambini','Colori, numeri, animali']};
 function openX(v,extra){XV=Object.assign({v,from:view==='x'?XV.from:view},extra||{});go('x')}
 
+const GOALSUB={estero:'Frasi essenziali per viaggiare, ordinare cibo e conversare come un local',viaggi:'Frasi essenziali per viaggiare, ordinare cibo e chiedere informazioni',lavoro:'Frasi essenziali per officina, clienti, fornitori e colleghi',studio:'Frasi essenziali per lezioni, università e vita da studente',crescita:'Frasi utili per parlare con sicurezza ogni giorno',vita:'Frasi essenziali per la vita di tutti i giorni'};
 function homeTools(){const T=(k,e,n,attr)=>`<button class="tl" ${attr||`data-x="${k}"`}><span class="ti">${e}</span><b>${n}</b></button>`,dp=dailyPhrase();
  const G=[
   ['Ascolta e parla',[T('pod','🎧','Podcast del giorno'),T('dlg','👥','Dialoghi tra tutor'),T('car','🚗','Ripeti in auto'),T('','📖','Storie da ascoltare','data-story'),T('diary','🎙️','Diario vocale'),T('','🔤','Alfabeto e suoni','data-abc')]],
@@ -1823,8 +1917,8 @@ function homeTools(){const T=(k,e,n,attr)=>`<button class="tl" ${attr||`data-x="
   ['Scrivi e leggi',[T('','✉️','Scrivi con me','data-write'),T('hw','📝','Scrittura a mano'),T('dict','✍️','Dettato'),T('','📸','Fotografa e capisci','data-photo'),T('gl','📄','Glossario dai documenti')]],
   ['Lavoro',[T('sims','🏭','Simulazioni di lavoro'),T('plc','🖥️','PLC in English'),T('dic','🧰','Dizionario officina'),T('tpl','📧','Modelli di email'),T('tr','🔁','Traduttore'),T('cam','📷','Cos’è questo?')]],
   ['Altro',[T('board','🏆','Classifica'),...(S.kids?[T('kids','🧸','Giochi bambini')]:[]),...(isAdmin()?[T('admin','📈','Pannello OBTEC')]:[]),T('help','❓','Guida e FAQ')]]];
- return`${dp?`<button class="dphr" data-x="plan"><span class="note">Frase del giorno</span><b>${esc(dp[0])}</b><span>${esc(dp[1])}</span></button>`:''}
- ${G.map(([t,a])=>`<h3 class="toolh">${t}</h3><div class="tgrid">${a.join('')}</div>`).join('')}`}
+ return`<h3 class="sect">Strumenti</h3>
+ ${G.map(([t,a],gi)=>`<h4 class="toolh">${t}</h4><div class="tgrid g${gi}">${a.join('')}</div>`).join('')}`}
 function toolsHTML(){const keys=['plan','car','pod','dlg','hw','course','diary','tr','plc','cam','gl','sims','dic','dict','video','verbs','fc','tpl','board'];if(S.kids)keys.unshift('kids');if(isAdmin())keys.push('admin');
  const dp=dailyPhrase();return`${dp?`<button class="dphr" data-x="plan"><span class="note">Frase del giorno · il tuo piano</span><b>${esc(dp[0])}</b><span>${esc(dp[1])}</span></button>`:''}<h3 class="toolh">Strumenti</h3><div class="tools">${keys.map(k=>{const t=k==='admin'?['📈','Pannello OBTEC','Utenti dell’app']:XT[k];return`<button class="tool" data-x="${k}"><span class="ti">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></button>`}).join('')}</div>`}
 const xback=()=>`<button class="back" data-xback>← Indietro</button>`;
