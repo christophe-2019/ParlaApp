@@ -94,6 +94,28 @@ select,input[type=text],input[type=password],input[type=time]{min-height:48px;bo
 #onb.pk .wt{font-size:clamp(30px,8.4vw,40px);font-weight:800;letter-spacing:-.02em;margin:22px 0 8px}
 #onb.pk .cta2{margin-top:auto;padding-top:18px}
 #onb.pk .wby{margin:12px 0 max(14px,env(safe-area-inset-bottom));font-size:13px;opacity:.5;font-weight:700}
+
+/* ---- Alfabeto e suoni ---- */
+.tile.abct{grid-column:1/-1;background:linear-gradient(135deg,var(--acc),#9B6BFF);color:#fff;border:0}
+.tile.abct span{color:rgba(255,255,255,.85)}
+.abtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border-radius:999px;padding:4px;margin:4px 0 12px;border:1px solid var(--line)}
+.abtabs button{min-height:44px;border-radius:999px;background:none;color:var(--ink);font-weight:700;font-size:15px}
+.abtabs button.on{background:var(--acc);color:#fff}
+.abcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:10px 0 16px}
+.abc{min-height:96px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;justify-items:center;align-content:center;gap:2px;padding:8px 4px;color:var(--ink)}
+.abc b{font-size:30px;line-height:1.05}.abc i{font-style:normal;font-size:13px;color:var(--acc);font-weight:600}.abc span{font-size:12px;color:var(--mute);text-align:center;line-height:1.15}
+.abc:active{transform:scale(.96)}
+.spl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}.spl span{display:grid;justify-items:center;background:var(--bg);border-radius:12px;padding:6px 8px;min-width:40px}.spl b{font-size:20px}.spl small{font-size:11px;color:var(--mute)}
+.snd{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+.snd .sym{font-size:26px;font-weight:700;color:var(--acc);text-align:center;background:var(--bg);border-radius:16px;padding:10px 2px;font-family:"Noto Sans","Segoe UI","Roboto","Arial Unicode MS",sans-serif;word-break:break-all}
+.sbody{display:grid;gap:4px;min-width:0}.sbody b{font-size:17px}
+.sex{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sex button{min-height:40px;border-radius:999px;background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;border:1px solid var(--line)}
+.sex u,.pw u{text-decoration:none;color:var(--acc);font-weight:800;border-bottom:2px solid var(--acc)}
+.ln.sm{min-height:40px;padding:0 12px;font-size:14px}
+.ipab{background:var(--bg);border-radius:18px;padding:12px 14px;display:grid;gap:4px}
+.ipa{margin:0;font-size:24px;font-weight:600;color:var(--acc);font-family:"Noto Sans","Segoe UI","Roboto","Arial Unicode MS",sans-serif;word-break:break-word}
+.ipait{margin:0;font-size:16px}.ipab ul{margin:4px 0 0;padding-left:20px;font-size:14px}
+@media (max-width:380px){.snd{grid-template-columns:64px 1fr}.snd>.ln{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -550,6 +572,7 @@ select,input[type=text],input[type=password],input[type=time]{border-radius:14px
 <div class="onb hide" id="onb"><div class="in" id="onbin"></div></div>
 
 <script src="data.js"></script>
+<script src="phon.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 {
@@ -755,7 +778,8 @@ function pronHTML(){const p=PR;if(!p)return'';const r=p.res,micOk=aiPronOn()||(S
    ${r.wt&&r.wt.length?`<ul style="margin:0;padding-left:20px">${r.wt.map(x=>`<li><b>${esc(x.w)}</b>: ${esc(x.tip)}</li>`).join('')}</ul>`:''}${r.tips&&r.tips.length?`<div class="expl">${r.tips.map(esc).join('\n')}</div>`:''}`
   :`<p class="pw">${esc(p.t)}</p>`}
  ${p.it?`<p class="note" style="font-size:16px">${esc(p.it)}</p>`:''}
- <div class="row"><button class="ln" data-pplay="1">Ascolta come si dice</button><button class="ln" data-pplay="0.7">Lenta</button></div>
+ ${p.ipa==='load'?'<p class="note">Cerco la fonetica…</p>':p.ipa?ipaHTML(p.ipa):''}
+ <div class="row"><button class="ln" data-pplay="1">Ascolta come si dice</button><button class="ln" data-pplay="0.7">Lenta</button>${p.ipa?'':'<button class="ln" data-pipa>/ə/ Fonetica</button>'}</div>
  <button class="${p.rec||p.busy?'ln':'go'}" data-prec ${micOk&&!p.busy?'':'disabled'} style="min-height:60px;font-size:19px">${p.busy?'Ascolto la tua pronuncia…':p.rec?(p.ctl?'Parla ora · tocca quando hai finito':'Ti ascolto… parla ora'):r?'Riprova':'Ripeti con me'}</button>
  ${micOk?'':'<p class="note">Il microfono funziona in Chrome.</p>'}
  ${p.host==='sheet'?'<button class="ln" data-close>Chiudi</button>':''}`}
@@ -1066,9 +1090,43 @@ async function loadScenPh(s){if(!sample){SV.err='Per questa lingua le frasi degl
   const ph=(j.ph||[]).filter(x=>Array.isArray(x)&&x[0]).map(x=>[String(x[0]),String(x[1]||'')]).slice(0,5);if(ph.length<3)throw 0;S.sph[S.lang][s.id]=ph;save()}catch(e){SV.err=aiErr(e)}SV.loading=false;if(view==='scen')renderScen()}
 
 /* ---------- PAROLE ---------- */
+/* ---------- alfabeto e suoni fonetici ---------- */
+const PH=window.PARLA_PHON||{ABC:{},SND:{}};
+const hlw=w=>esc(w).replace(/\[(.*?)\]/g,'<u>$1</u>'),plainw=w=>String(w).replace(/[\[\]]/g,'');
+function phonKey(t){return S.lang+'|'+(isEN()?(tc().accent||'us'):'')+'|'+t.trim().toLowerCase()}
+async function phon(text){S.ipa=S.ipa||{};const k=phonKey(text);if(S.ipa[k])return S.ipa[k];
+ const j=await ask(`Trascrizione fonetica IPA di questo testo in ${LN()}${isEN()?(tc().accent==='gb'?' (pronuncia britannica)':' (pronuncia americana)'):''}: "${text}". Restituisci SOLO JSON: {"ipa":"trascrizione IPA completa tra due slash, con l'accento ˈ","it":"come si legge, scritto con lettere italiane: sillabe separate da trattino e sillaba accentata in MAIUSCOLO","tr":"traduzione in italiano","tips":["al massimo 2 consigli brevi in italiano sui suoni più difficili per un italiano, citando il simbolo IPA"]}`,600);
+ const r={ipa:String(j.ipa||'').trim(),it:String(j.it||'').trim(),tr:String(j.tr||'').trim(),tips:(Array.isArray(j.tips)?j.tips:[]).map(String).filter(Boolean).slice(0,2)};
+ if(!r.ipa)throw new Error('noipa');if(!/^[\/\[]/.test(r.ipa))r.ipa='/'+r.ipa+'/';
+ const keys=Object.keys(S.ipa);if(keys.length>300)delete S.ipa[keys[0]];S.ipa[k]=r;save();return r}
+function ipaHTML(r){return`<div class="ipab"><p class="ipa">${esc(r.ipa)}</p>${r.it?`<p class="ipait">Si legge circa: <b>${esc(r.it)}</b></p>`:''}${r.tips&&r.tips.length?`<ul>${r.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
+function abcHTML(){const tab=PV.tab||'abc',A=PH.ABC[S.lang]||[],SN=PH.SND[S.lang]||[];
+ const tabs=`<div class="abtabs">${[['abc','Alfabeto'],['snd','Suoni'],['trx','Trascrivi']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-abtab="${k}">${l}</button>`).join('')}</div>`;
+ let body='';
+ if(tab==='abc')body=`<p class="note">Tocca una lettera per sentirla. Sotto: il simbolo fonetico (IPA) e come si legge con le lettere italiane.</p>
+  <div class="abcg">${A.map((x,i)=>`<button class="abc" data-abl="${i}"><b>${esc(x[0])}</b><i>${esc(x[1])}</i><span>${esc(x[2])}</span></button>`).join('')}</div>
+  <div class="card"><b>Fai lo spelling</b><span class="note">Scrivi un nome, una sigla o una parola: il tutor la dice lettera per lettera. Utile al telefono e nelle email.</span>
+  <input type="text" id="spell-in" value="${esc(PV.spell||S.name||'')}" placeholder="Es. Christophe" autocomplete="off"><button class="go" data-spell>Ascolta lo spelling</button>${PV.spelled?`<p class="spl">${PV.spelled}</p>`:''}</div>`;
+ if(tab==='snd'){let g='';body=`<p class="note">I suoni di ${esc(LN())} più difficili per un italiano. Tocca un esempio per sentirlo: le lettere sottolineate fanno quel suono.</p>`;
+  SN.forEach((x,i)=>{if(x.g!==g){g=x.g;body+=`<h3>${esc(g)}</h3>`}
+   body+=`<div class="snd"><div class="sym">${x.s==='∅'?'∅':'/'+esc(x.s)+'/'}</div><div class="sbody"><b>${esc(x.n)}</b><span class="note">${esc(x.d)}</span><div class="sex">${x.e.map((w,j)=>`<button data-snw="${i}|${j}">${hlw(w)}</button>`).join('')}</div></div><button class="ln sm" data-snr="${i}">Ripeti</button></div>`})}
+ if(tab==='trx'){const r=PV.res;body=`<p class="note">Scrivi una parola o una frase in ${esc(LN())}: ti do la trascrizione fonetica e come si legge.${isEN()?` Accento: ${tc().accent==='gb'?'britannico':'americano'} (lo cambi dal tutor).`:''}</p>
+  <div class="card"><input type="text" id="trx-in" value="${esc(PV.q||'')}" placeholder="${isEN()?'Es. thought, comfortable, schedule':'Scrivi qui'}" autocomplete="off" enterkeyhint="go"><button class="go" data-trx ${PV.busy?'disabled':''}>${PV.busy?'Cerco…':'Trascrivi'}</button>
+  ${PV.err?`<p class="note">${esc(PV.err)}</p>`:''}
+  ${r?`<p class="pw">${esc(PV.done)}</p>${r.tr?`<p class="note">${esc(r.tr)}</p>`:''}${ipaHTML(r)}<div class="row"><button class="ln" data-trsay="1">Ascolta</button><button class="ln" data-trsay="0.7">Lenta</button></div><button class="go" data-trrep>Ripeti con me</button>`:''}</div>
+  ${(()=>{const pre=S.lang+'|',L=Object.keys(S.ipa||{}).filter(k=>k.startsWith(pre)).slice(-8).reverse();return L.length?`<h3>Cercate di recente</h3><div class="phl">${L.map(k=>{const t=k.split('|').slice(2).join('|'),v=S.ipa[k];return`<div class="ph"><div><b>${esc(t)}</b><span>${esc(v.ipa)}${v.it?' · '+esc(v.it):''}</span></div><button data-trold="${esc(t)}">Apri</button></div>`}).join('')}</div>`:''})()}`}
+ return`<button class="back" data-pback>← Le tue parole</button><h2>Alfabeto e suoni</h2>${tabs}${body}`}
+async function doTrx(q){q=String(q||'').trim().slice(0,120);if(!q)return;if(!APIKEY){needKey();return}PV.q=q;PV.busy=true;PV.err='';PV.res=null;renderParole();
+ try{PV.res=await phon(q);PV.done=q;activity(1)}catch(e){PV.err=e&&e.code?aiErr(e):'Non sono riuscito a trascriverla, riprova.'}
+ PV.busy=false;if(view==='parole'&&PV.view==='abc')renderParole()}
+function doSpell(){const t=($('spell-in')||{}).value||'';PV.spell=t;const A=PH.ABC[S.lang]||[],items=[],shown=[];
+ for(const ch of t.toUpperCase()){if(ch===' '){shown.push('·');continue}const base=ch.normalize('NFD').replace(/[̀-ͯ]/g,'');const x=A.find(a=>a[0]===ch)||A.find(a=>a[0]===base);
+  if(x){items.push([x[3]||x[0],S.lang]);shown.push(`<span><b>${esc(x[0])}</b><small>${esc(x[2])}</small></span>`)}}
+ PV.spelled=shown.join('');renderParole();if(items.length)sayQ(items)}
 function renderParole(){const v=$('v-parole'),cats=catsAll(),due=dueList().length;
  if(PV.view==='home'){v.innerHTML=`<h2>Le tue parole</h2>
   <div class="card"><b>${due} ${due===1?'frase':'frasi'} da ripassare oggi</b><span class="note">Frasi intere, non parole singole: te le ripropongo prima che le dimentichi.</span><button class="go" data-review ${due?'':'disabled'}>Ripassa ora</button></div>
+  <button class="tile abct" data-abc style="width:100%;margin-top:12px"><b>🔤 Alfabeto e suoni</b><span>Le lettere, i suoni fonetici (IPA) e come si legge ogni parola</span></button>
   <h3>Mini-giochi</h3><div class="grid">
    <button class="tile" data-game="listen"><b>Ascolta e scegli</b><span>Senti la frase e scegli cosa vuol dire</span></button>
    <button class="tile" data-game="pick"><b>Scegli la frase giusta</b><span>Dall'italiano a ${esc(LN())}</span></button>
@@ -1077,6 +1135,7 @@ function renderParole(){const v=$('v-parole'),cats=catsAll(),due=dueList().lengt
   <button class="dk" data-addph>+ Aggiungi una frase che ti serve</button>
   <h3>Altro</h3><div class="grid"><button class="tile" data-write><b>Scrivi con me</b><span>Email e messaggi</span></button><button class="tile" data-story><b>Storie da ascoltare</b><span>Con 3 domande</span></button><button class="tile" data-photo><b>Fotografa e capisci</b><span>Manuali, etichette, mail</span></button>${isEN()?'<button class="tile" data-errori><b>Errori da evitare</b><span>I 10 errori degli italiani</span></button>':''}<button class="tile" data-gram><b>Grammatica</b><span>Spiegazioni semplici con l’AI</span></button><button class="tile" data-aiph><b>Frasi su misura</b><span>L’AI crea 8 frasi sul tuo argomento</span></button></div>`;return}
  const back='<button class="back" data-pback>← Le tue parole</button>';
+ if(PV.view==='abc'){v.innerHTML=abcHTML();return}
  if(PV.view==='cat'){const a=cats[PV.cat]||[];v.innerHTML=`${back}<h2>${esc(PV.cat)}</h2><button class="go" data-catquiz ${a.length?'':'disabled'}>Fai il quiz di questa categoria</button>
   <div class="phl">${a.map((p,k)=>{const b=(S.srs[S.lang][p[0]]||{}).b>=1;return`<div class="ph ${b?'u':''}"><div><b>${b?'✓ ':''}${esc(p[0])}</b><span>${esc(p[1])}</span></div>${synth?`<button data-cs="${k}">Ascolta</button>`:''}<button data-cr="${k}">Ripeti</button></div>`}).join('')}</div>`;return}
  if(PV.view==='quiz'){const Q=PV.Q;if(Q.q>=Q.qs.length){v.innerHTML=`${back}<div class="card done" style="justify-items:center;text-align:center"><p class="score">${Q.ok}/${Q.qs.length}</p><b>${Q.ok>=Q.qs.length*.8?'Bravissimo!':'Bene, continua così!'}</b><button class="dk" data-pback style="width:100%">Fatto</button></div>`;return}
@@ -1418,6 +1477,17 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.fs!=null){const p=PV.res&&PV.res.phrases[+D.fs];if(p)say(p[0]);return}
  if(D.fr!=null){const p=PV.res&&PV.res.phrases[+D.fr];if(p)openRepeat(p[0],p[1]);return}
  if('fsave' in D){if(PV.res){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle foto'));PV.res.saved=true;toast('Frasi salvate in «Dalle foto».');renderParole()}return}
+ if('abc' in D){PV={view:'abc',tab:'abc'};go('parole');return}
+ if(D.abtab){PV.tab=D.abtab;renderParole();return}
+ if(D.abl!=null){const x=(PH.ABC[S.lang]||[])[+D.abl];if(x)say(x[3]||x[0],S.lang,0.9);return}
+ if('spell' in D){doSpell();return}
+ if(D.snw){const [i,j]=D.snw.split('|').map(Number),x=(PH.SND[S.lang]||[])[i];if(x)say(plainw(x.e[j]),S.lang,0.85);return}
+ if(D.snr!=null){const x=(PH.SND[S.lang]||[])[+D.snr];if(x)openRepeat(x.e.map(plainw).join(', '),'Suono /'+x.s+'/: '+x.n);return}
+ if('trx' in D){doTrx(($('trx-in')||{}).value);return}
+ if(D.trold){PV.tab='trx';doTrx(D.trold);return}
+ if(D.trsay){if(PV.done)say(PV.done,S.lang,+D.trsay);return}
+ if('trrep' in D){if(PV.done)openRepeat(PV.done,PV.res&&PV.res.tr||'');return}
+ if('pipa' in D){const p=PR;if(!p)return;if(!APIKEY){needKey();return}p.ipa='load';renderPron();phon(p.t).then(r=>{p.ipa=r;if(PR===p)renderPron()}).catch(e=>{p.ipa=null;toast(e&&e.code?aiErr(e):'Fonetica non disponibile ora, riprova.');if(PR===p)renderPron()});return}
  if('write' in D){PV={view:'write',kind:'mail'};go('parole');return}
  if('story' in D){PV={view:'story'};go('parole');return}
  if(D.stopic){loadStory(D.stopic);return}
@@ -1450,7 +1520,7 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(b.id==='expbtn'){download('parla-backup-'+today()+'.json',JSON.stringify(S),'application/json');$('bknote').textContent='Backup scaricato: tienilo per esempio su Google Drive.';return}
  if(b.id==='impbtn'){$('impfile').click();return}
 });
-document.addEventListener('keydown',e=>{lastAct=Date.now();if(e.key==='Enter'&&e.target.id==='ob-name'){e.preventDefault();obNext();return}if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('w')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{lastAct=Date.now();if(e.key==='Enter'&&(e.target.id==='trx-in'||e.target.id==='spell-in')){e.preventDefault();e.target.id==='trx-in'?doTrx(e.target.value):doSpell();return}if(e.key==='Enter'&&e.target.id==='ob-name'){e.preventDefault();obNext();return}if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('w')){e.preventDefault();e.target.click()}});
 $('photofile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';processPhoto(f)});
 $('form').addEventListener('submit',e=>{e.preventDefault();send($('inp').value)});
 $('impfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||typeof v!=='object'||!v.chats)throw 0;S=loadState(v);S.onb=true;save();$('onb').classList.add('hide');$('bknote').textContent='Backup caricato.';setLang(S.lang)}catch(x){$('bknote').textContent='File non valido: scegli un backup di Parla (.json).'}e.target.value=''});
