@@ -175,6 +175,20 @@ select,input[type=text],input[type=password],input[type=time]{min-height:48px;bo
 .kopt{min-height:130px;border-radius:26px;background:var(--card);border:3px solid var(--line);font-size:64px}
 .kopt.ok{border-color:var(--ok);background:var(--oks)}.kopt.ko{border-color:var(--ko)}
 label.chk{display:flex;gap:10px;align-items:center;font-weight:600}label.chk input{width:22px;height:22px}
+
+.podt{display:grid;gap:6px;margin:12px 0;max-height:52vh;overflow:auto;padding-right:4px}
+.podt p{margin:0;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;font-size:16px;line-height:1.4}
+.podt .pln{font-weight:600}.podt .pit{color:var(--mute)}.podt .cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink)}
+.dlgl{display:grid;gap:10px;margin:12px 0}
+.dln{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;max-width:92%}
+.dln.r{justify-self:end;grid-template-columns:1fr 44px}.dln.r .dav{order:2}
+.dav{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bg)}.dav img,.dav svg{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.dln>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;display:grid;gap:2px}
+.dln small{color:var(--mute)}.dln b{font-size:17px}.dln>div>span{color:var(--mute);font-size:14px}
+.dln.cur>div{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}.dln.mine>div{background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.go.sm{min-height:40px;font-size:15px;padding:0 14px}
+.camimg{width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin:10px 0}
+.yt-link{display:grid;place-items:center;text-decoration:none;margin-top:10px}
 </style>
 </head>
 <body>
@@ -707,7 +721,7 @@ async function geminiJSON(parts){const d=await gemTry(PVD==='gemini'?MODEL:'gemi
  const t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
 const ttsCache=new Map();
 const tutVoice=()=>tc().voice||(tc().m?'Charon':'Kore');
-function ttsBlob(text){const v=tutVoice(),key=v+'|'+text;if(ttsCache.has(key))return ttsCache.get(key);
+function ttsBlob(text,vo){const v=vo||tutVoice(),key=v+'|'+text;if(ttsCache.has(key))return ttsCache.get(key);
  const p=(async()=>{const tries=[['gemini-3.8-flash-lite-tts',{voice:v}],['gemini-3.8-flash-lite-tts',{prebuiltVoiceConfig:{voiceName:v}}],['gemini-3.1-flash-tts-preview',{prebuiltVoiceConfig:{voiceName:v}}]];let d,err;
   for(const[m,vc]of tries){try{d=await gem(m,[{text}],{responseModalities:['AUDIO'],speechConfig:{voiceConfig:vc}});break}catch(e){err=e;if(e.code==='bad_key'||e.code==='rate_limited')throw e}}
   if(!d)throw err||new Error('tts');
@@ -767,13 +781,13 @@ function setTalk(on){$('face').classList.toggle('talking',on);$('status').textCo
 function pickVoice(cd,male){if(!synth)return null;const all=synth.getVoices(),c=cd.toLowerCase();let vs=all.filter(v=>v.lang.replace('_','-').toLowerCase()===c);if(!vs.length)vs=all.filter(v=>v.lang.toLowerCase().startsWith(c.slice(0,2)));
  const mre=/(^|\W)(male|uomo|homme|hombre|mann|diego|jorge|thomas|daniel|luca|paul|markus|yannick|alex|fred|rishi|arthur|oliver|george|guy|ryan)/i,fre=/female|donna|femme|mujer|frau|samantha|alice|amelie|karen|anna|monica|paulina|helena|elsa|victoria|zira|kate|serena|martha|libby|sonia|google/i;
  return male?(vs.find(v=>mre.test(v.name.replace(/female/ig,'')))||vs[0]||null):(vs.find(v=>fre.test(v.name))||vs[0]||null)}
-function sayBrowser(text,l,rate){return new Promise(res=>{if(!synth||!text)return res();synth.cancel();const lang=l||S.lang,cd=code(lang);const u=new SpeechSynthesisUtterance(text);u.lang=cd;u.voice=pickVoice(cd,lang===S.lang?tc().m:false);u.pitch=lang===S.lang&&tc().m?.85:1.05;u.rate=(rate||1)*(+S.rate||1);
+function sayBrowser(text,l,rate,male){return new Promise(res=>{if(!synth||!text)return res();synth.cancel();const lang=l||S.lang,cd=code(lang);const u=new SpeechSynthesisUtterance(text);u.lang=cd;const mm=male??(lang===S.lang?tc().m:false);u.voice=pickVoice(cd,mm);u.pitch=lang===S.lang&&mm?.85:1.05;u.rate=(rate||1)*(+S.rate||1);
  let done=false;const fin=()=>{if(done)return;done=true;setTalk(false);res()};u.onstart=()=>setTalk(true);u.onend=fin;u.onerror=fin;synth.speak(u);setTimeout(()=>{if(!synth.speaking&&!synth.pending)fin()},text.length*200+5000)})}
 function stopSpeech(){sayTok++;if(synth)synth.cancel();try{AU.pause()}catch(e){}if(curFin)curFin();setTalk(false)}
 let natFail=0;
-async function say(text,l,rate){text=String(text||'').trim();if(!text)return;const tk=sayTok;
- if(natOn()&&natFail<3){try{const u=await ttsBlob(text);natFail=0;if(tk!==sayTok)return;await playUrl(u,(rate||1)*(+S.rate||1));return}catch(e){if(tk!==sayTok)return;natFail++;if(natFail===3)toast('Voce naturale non disponibile ora: uso la voce del telefono.')}}
- await sayBrowser(text,l,rate)}
+async function say(text,l,rate,vo,male){text=String(text||'').trim();if(!text)return;const tk=sayTok;
+ if(natOn()&&natFail<3){try{const u=await ttsBlob(text,vo);natFail=0;if(tk!==sayTok)return;await playUrl(u,(rate||1)*(+S.rate||1));return}catch(e){if(tk!==sayTok)return;natFail++;if(natFail===3)toast('Voce naturale non disponibile ora: uso la voce del telefono.')}}
+ await sayBrowser(text,l,rate,male)}
 async function sayQ(list){stopSpeech();const tk=sayTok,items=list.map(x=>[String(x[0]||'').trim(),x[1]]).filter(x=>x[0]);if(natOn())items.forEach(x=>ttsBlob(x[0]).catch(()=>{}));
  for(const[t,l]of items){if(tk!==sayTok)break;await say(t,l)}}
 function setListen(on){listening=on;const ch=on&&!callOn&&!PR;$('micbtn').classList.toggle('on',ch);$('status').textContent=on?'Ti ascolto…':callOn?'Mani libere attivo':'In ascolto'}
@@ -1606,7 +1620,27 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.fr!=null){const p=PV.res&&PV.res.phrases[+D.fr];if(p)openRepeat(p[0],p[1]);return}
  if('fsave' in D){if(PV.res){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle foto'));PV.res.saved=true;toast('Frasi salvate in «Dalle foto».');renderParole()}return}
  if(D.x){openX(D.x);return}
- if('xback' in D){if(XV.v==='unit'){XV={v:'course',from:XV.from,lv:XV.lv};renderX();return}if(XV.v==='verbs'&&XV.vz){XV.vz=null;renderX();return}if(XV.v==='kids'&&(XV.kg||XV.kc)){XV.kg=null;XV.kc=null;renderX();return}if(XV.v==='tpl'&&XV.t!=null){XV.t=null;XV.ts=XV.tb=null;renderX();return}if(XV.recog)XV.recog.stop();go(XV.from||'home');return}
+ if('podmk' in D||'podnew' in D){if('podnew' in D){stopSpeech();XV.play=false;S.pod={}}podMake();return}
+ if('podplay' in D){podPlay();return}
+ if('podrst' in D){stopSpeech();XV.play=false;XV.pi=0;podPlay(0);return}
+ if(D.podgo!=null){stopSpeech();XV.play=false;podPlay(+D.podgo);return}
+ if(D.dlg!=null){dlgMake(+D.dlg);return}
+ if('dlplay' in D){if(XV.play){stopSpeech();XV.play=false;renderX();return}XV.role=null;dlgRun(0);return}
+ if(D.dlrole!=null){XV.role=+D.dlrole;dlgRun(0);return}
+ if('dlmic' in D){dlgMic();return}
+ if('dlskip' in D){dlgRun(XV.di+1);return}
+ if('dlnew' in D){stopSpeech();XV.d=null;XV.play=false;renderX();return}
+ if('glpick' in D){pickFile('application/pdf,image/*,.txt,text/plain',glDo);return}
+ if('glsave' in D){const r=XV.gl;S.custom[S.lang]=S.custom[S.lang]||[];const ph=r.terms.map(t=>[t[0],t[1]]);S.custom[S.lang].push({title:r.title,words:ph});ph.forEach(p=>srsAdd(p[0],p[1]));r.saved=true;save();toast('Salvato: lo trovi in Parole e nelle flashcard.');renderX();return}
+ if('camgo' in D){pickFile('image/*',camDo,'environment');return}
+ if(D.plt){XV.pt=D.plt;renderX();return}
+ if('plq' in D){plcQuiz();return}
+ if('plqx' in D){XV.pq=null;renderX();return}
+ if(D.plqa!=null){const z=XV.pq;if(z.a==null){z.a=+D.plqa;const q=z.q[z.i];if(z.a===q.c){z.ok++;activity(1)}say(q.o[q.c].replace(/\s*\(.*?\)/g,''),'en');renderX()}return}
+ if('plqn' in D){XV.pq.i++;XV.pq.a=null;renderX();return}
+ if(D.plsim){const cur=S.lang;if(cur!=='en'){setLang('en');initForm()}startMode('sim',D.plsim);return}
+
+ if('xback' in D){if(XV.play){stopSpeech();XV.play=false}if(XV.v==='unit'){XV={v:'course',from:XV.from,lv:XV.lv};renderX();return}if(XV.v==='verbs'&&XV.vz){XV.vz=null;renderX();return}if(XV.v==='kids'&&(XV.kg||XV.kc)){XV.kg=null;XV.kc=null;renderX();return}if(XV.v==='tpl'&&XV.t!=null){XV.t=null;XV.ts=XV.tb=null;renderX();return}if(XV.recog)XV.recog.stop();go(XV.from||'home');return}
  if('xbackc' in D){XV={v:'course',from:XV.from,lv:XV.lv};renderX();return}
  if(D.xadd){const[t,it]=D.xadd.split('|');srsAdd(t,it);save();b.disabled=true;b.textContent='✓ Aggiunta';return}
  if(D.xq){const[k,i]=D.xq.split('|'),st=XV[k];if(st&&st.a==null){st.a=+i;const Q=k==='uq'?S.ucache[S.lang+'|'+XV.lv+'|'+XV.i].quiz:XV.res.quiz;if(+i===Q[st.i].a){st.ok++;activity(1)}renderX()}return}
@@ -1739,9 +1773,9 @@ initForm();loadProv(lsk('parla.prov')||'gemini');if(synth){synth.getVoices();syn
 /* ================= STRUMENTI EXTRA ================= */
 const X=window.PARLA_X||{},LI={it:0,en:1,fr:2,es:3,de:4};
 let XV={v:'menu',from:'home'};
-const XT={course:['🎓','Corso a livelli','Da A1 a B2, con certificato'],diary:['🎙️','Diario vocale','1 minuto al giorno, ti correggo'],tr:['🔁','Traduttore','Parli italiano, traduco a voce'],dict:['✍️','Dettato','Ascolta e scrivi'],video:['🎬','Video e canzoni','Da un link YouTube'],verbs:['📘','Verbi irregolari','Tabella, audio e quiz'],fc:['🖼️','Flashcard con immagini','Le tue frasi con un disegno'],dic:['🧰','Dizionario di officina','5 lingue, con audio'],tpl:['📧','Modelli di email','Rapporti, ricambi, ordini'],sims:['🏭','Simulazioni di lavoro','Colloquio, fornitore, guasto…'],board:['🏆','Classifica','La settimana tua e degli altri'],kids:['🧸','Giochi per bambini','Colori, numeri, animali']};
+const XT={pod:['🎧','Podcast del giorno','5 minuti da ascoltare'],dlg:['👥','Dialoghi tra tutor','Ascolta e fai una parte'],gl:['📄','Glossario dai documenti','PDF, foto o testo di lavoro'],cam:['📷','Cos’è questo?','Inquadra un oggetto: 5 lingue'],plc:['🖥️','PLC in English','Siemens e Omron'],course:['🎓','Corso a livelli','Da A1 a B2, con certificato'],diary:['🎙️','Diario vocale','1 minuto al giorno, ti correggo'],tr:['🔁','Traduttore','Parli italiano, traduco a voce'],dict:['✍️','Dettato','Ascolta e scrivi'],video:['🎬','Video e canzoni','Da un link YouTube'],verbs:['📘','Verbi irregolari','Tabella, audio e quiz'],fc:['🖼️','Flashcard con immagini','Le tue frasi con un disegno'],dic:['🧰','Dizionario di officina','5 lingue, con audio'],tpl:['📧','Modelli di email','Rapporti, ricambi, ordini'],sims:['🏭','Simulazioni di lavoro','Colloquio, fornitore, guasto…'],board:['🏆','Classifica','La settimana tua e degli altri'],kids:['🧸','Giochi per bambini','Colori, numeri, animali']};
 function openX(v,extra){XV=Object.assign({v,from:view==='x'?XV.from:view},extra||{});go('x')}
-function toolsHTML(){const keys=['course','diary','tr','sims','dic','dict','video','verbs','fc','tpl','board'];if(S.kids)keys.unshift('kids');if(isAdmin())keys.push('admin');
+function toolsHTML(){const keys=['pod','dlg','course','diary','tr','plc','cam','gl','sims','dic','dict','video','verbs','fc','tpl','board'];if(S.kids)keys.unshift('kids');if(isAdmin())keys.push('admin');
  return`<h3 class="toolh">Strumenti</h3><div class="tools">${keys.map(k=>{const t=k==='admin'?['📈','Pannello OBTEC','Utenti dell’app']:XT[k];return`<button class="tool" data-x="${k}"><span class="ti">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></button>`}).join('')}</div>`}
 const xback=()=>`<button class="back" data-xback>← Indietro</button>`;
 const phRows=(L,add)=>`<div class="phl">${L.map(p=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1]||'')}</span></div><button data-lsay="${qa(p[0])}">Ascolta</button>${add?`<button data-xadd="${qa(p[0])}|${qa(p[1]||'')}">+ Ripasso</button>`:''}</div>`).join('')}</div>`;
@@ -1750,7 +1784,7 @@ function quizHTML(Q,key){if(!Q||!Q.length)return'';const st=XV[key]||(XV[key]={i
 function normQ(a){return(Array.isArray(a)?a:[]).map(q=>({q:String(q.q||''),o:(q.o||q.options||[]).map(String).slice(0,4),a:+(q.a??q.answer??0)})).filter(q=>q.q&&q.o.length>=2)}
 const normP=a=>(Array.isArray(a)?a:[]).map(x=>Array.isArray(x)?[String(x[0]||''),String(x[1]||'')]:[String(x.t||x.text||''),String(x.it||x.tr||'')]).filter(x=>x[0]);
 function renderX(){const v=$('v-x');let h='';
- try{h=({menu:()=>toolsHTML(),course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
+ try{h=({menu:()=>toolsHTML(),pod:podHTML,dlg:dlgHTML,gl:glHTML,cam:camHTML,plc:plcHTML,course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
  v.innerHTML=xback()+h}
 /* ---- 1. corso ---- */
 const CLV=['A1','A2','B1','B2'];
@@ -1885,6 +1919,73 @@ async function adminLoad(){XV.busy=true;renderX();try{const f=FB.f,sn=await f.ge
 function adminHTML(){if(!isAdmin())return'<p class="note">Solo per l’amministratore.</p>';if(!XV.users&&!XV.busy&&!XV.err)setTimeout(adminLoad,0);const U=XV.users||[],wk=Date.now()-7*864e5,act=U.filter(u=>u.upd>wk).length;
  return`<h2>Pannello OBTEC</h2>${XV.busy?'<p class="note">Carico…</p>':XV.err?`<p class="note">${esc(XV.err)}</p>`:`<div class="stats"><div class="stat"><b>${U.length}</b><span>utenti</span></div><div class="stat"><b>${act}</b><span>attivi in 7 giorni</span></div><div class="stat"><b>${U.reduce((a,u)=>a+u.xp,0)}</b><span>punti totali</span></div></div>
  <div class="board">${U.map(u=>`<div class="brow"><span>${flagTxt(u.lang)||''}</span><b>${esc(u.name)}</b><span class="note">${esc(u.level||'')} · 🔥${u.streak} · ${u.xp} pt</span><span class="note">${u.upd?new Date(u.upd).toLocaleDateString('it-IT'):''}</span></div>`).join('')}</div><button class="ln" data-adrel>Aggiorna</button>`}`}
+/* ---- podcast del giorno ---- */
+function podKey(){return S.lang+'|'+S.level+'|'+today()}
+function podHTML(){S.pod=S.pod||{};const p=S.pod[podKey()];
+ if(!p)return`<h2>Podcast del giorno</h2><p class="note">Ogni giorno un audio di circa 5 minuti per il tuo livello (${esc(S.level)}): una storia o una situazione in ${esc(LN())}, spiegazioni in italiano e le frasi da ripetere. Ascoltalo in auto o al lavoro.</p><button class="go" data-podmk ${XV.busy?'disabled':''}>${XV.busy?'Preparo il podcast…':'🎧 Crea il podcast di oggi'}</button>${XV.err?`<p class="note">${esc(XV.err)}</p>`:''}`;
+ const cur=XV.pi??-1;return`<h2>🎧 ${esc(p.title)}</h2><span class="note">Podcast del ${today().split('-').reverse().join('/')} · ${esc(S.level)} · ${p.parts.length} parti</span>
+ <div class="row"><button class="go" data-podplay>${XV.play?'⏸ Pausa':cur>0?'▶ Continua':'▶ Ascolta'}</button><button class="ln" data-podrst>⏮ Da capo</button></div><p class="note">Tieni lo schermo acceso: con lo schermo spento alcuni telefoni fermano l’audio.</p>
+ <div class="podt">${p.parts.map((x,i)=>`<p class="${x.l==='it'?'pit':'pln'} ${i===cur?'cur':''}" data-podgo="${i}">${esc(x.t)}</p>`).join('')}</div>
+ ${p.words.length?`<h3>Le frasi di oggi</h3>${phRows(p.words,1)}`:''}<button class="ln" data-podnew>Crea un altro podcast</button>`}
+async function podMake(){if(!APIKEY){needKey();return}XV.busy=true;XV.err='';renderX();const topic=shuffle(['una giornata in officina','un problema con una macchina','un viaggio di lavoro','al ristorante con i colleghi','una telefonata con un cliente','la famiglia e il fine settimana','la sicurezza sul lavoro','fare la spesa','dal medico','un nuovo collega straniero'])[0];
+ try{const j=await ask(`Crea il testo di un podcast di circa 5 minuti per uno studente italiano di livello ${S.level} che impara ${LN()}${S.kids?' (è un bambino)':''}. Argomento: ${topic}. Struttura: breve introduzione in italiano; una storia o un dialogo in ${LN()} diviso in pezzi brevi; dopo ogni pezzo una spiegazione in italiano delle parole difficili; alla fine 5 frasi utili: ognuna prima in italiano e poi in ${LN()} ripetuta due volte. Restituisci SOLO JSON: {"title":"titolo in italiano","parts":[{"l":"it oppure ${S.lang}","t":"testo di questa parte, massimo 3 frasi"}],"words":[["frase in ${LN()}","traduzione"]]} con 25-40 parti.`,4000);
+  const parts=(Array.isArray(j.parts)?j.parts:[]).map(x=>({l:String(x.l||'it')==='it'?'it':S.lang,t:String(x.t||'').trim()})).filter(x=>x.t);if(parts.length<5)throw 0;
+  S.pod={};S.pod[podKey()]={title:String(j.title||topic),parts,words:normP(j.words).slice(0,6)};XV.pi=-1;save()
+ }catch(e){XV.err=e&&e.code?aiErr(e):'Non sono riuscito a creare il podcast, riprova.'}XV.busy=false;if(view==='x'&&XV.v==='pod')renderX()}
+async function podPlay(from){const p=(S.pod||{})[podKey()];if(!p)return;if(XV.play){stopSpeech();XV.play=false;renderX();return}stopSpeech();XV.play=true;const tk=sayTok;let i=from??Math.max(0,XV.pi??0);
+ for(;i<p.parts.length;i++){XV.pi=i;if(view==='x'&&XV.v==='pod'){renderX();const c=document.querySelector('.podt .cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}await say(p.parts[i].t,p.parts[i].l,p.parts[i].l==='it'?1:0.92);if(tk!==sayTok)return;await new Promise(r=>setTimeout(r,350));if(tk!==sayTok)return}
+ XV.play=false;XV.pi=-1;activity(5);if(view==='x'&&XV.v==='pod')renderX();toast('Podcast finito! +5 punti')}
+/* ---- dialoghi tra due tutor ---- */
+const DLG_T=['Il primo giorno in officina','Un guasto alla linea di produzione','Ordinare il pranzo alla mensa','Organizzare una trasferta','Un cliente chiede un preventivo','Spiegare una procedura di sicurezza','Parlare del fine settimana','Cercare un attrezzo che manca'];
+const dlgP=()=>(TL[S.lang]||TL.en).slice(0,2);
+function dlgHTML(){const D=XV.d,P=dlgP();
+ if(!D)return`<h2>Dialoghi tra due tutor</h2><p class="note">${esc(P[0].name)} e ${esc(P[1].name)} parlano tra loro: tu ascolti, poi prendi il posto di uno dei due.</p><div class="phl">${DLG_T.map((t,i)=>`<div class="ph"><div><b>${esc(t)}</b></div><button data-dlg="${i}">Crea</button></div>`).join('')}</div>${XV.busy?'<p class="note">Scrivo il dialogo…</p>':''}${XV.err?`<p class="note">${esc(XV.err)}</p>`:''}`;
+ const me=XV.role,cur=XV.di??-1,L=D.lines;
+ return`<h2>${esc(D.title)}</h2><div class="row"><button class="${me==null&&XV.play?'ln':'go'}" data-dlplay>${XV.play?'⏸ Ferma':'▶ Ascolta tutto'}</button></div><div class="row">${P.map((p,i)=>`<button class="ln" data-dlrole="${i}">Faccio io ${esc(p.name)}</button>`).join('')}</div>
+ <div class="dlgl">${L.map((x,i)=>{const p=P[x.s];return`<div class="dln ${x.s?'r':''} ${i===cur?'cur':''} ${me===x.s?'mine':''}"><span class="dav">${tavHTML(p)}</span><div><small>${esc(p.name)}${me===x.s?' · tu':''}</small><b>${esc(x.t)}</b><span>${esc(x.it)}</span>${me===x.s&&i===cur?`<div class="row"><button class="go sm" data-dlmic>${XV.rec?'Ti ascolto…':'🎙️ Dilla tu'}</button><button class="ln sm" data-dlskip>Salta</button></div>${XV.sc!=null?`<span class="note">Pronuncia: ${XV.sc}/100</span>`:''}`:''}</div></div>`}).join('')}</div>
+ <button class="ln" data-dlnew>Altro dialogo</button>`}
+async function dlgMake(i){if(!APIKEY){needKey();return}const P=dlgP();XV.busy=true;XV.err='';renderX();
+ try{const j=await ask(`Scrivi un dialogo naturale in ${LN()} di livello ${S.level} tra ${P[0].name} e ${P[1].name}, colleghi di lavoro. Situazione: ${DLG_T[i]}. 10-14 battute brevi (massimo 15 parole ciascuna), alternate. Restituisci SOLO JSON: {"title":"titolo in italiano","lines":[{"s":0 oppure 1,"t":"battuta in ${LN()}","it":"traduzione italiana"}]} dove s=0 è ${P[0].name} e s=1 è ${P[1].name}.`,2500);
+  const lines=(Array.isArray(j.lines)?j.lines:[]).map((x,k)=>({s:+x.s===1?1:+x.s===0?0:k%2,t:String(x.t||''),it:String(x.it||'')})).filter(x=>x.t);if(lines.length<4)throw 0;XV.d={title:String(j.title||DLG_T[i]),lines};XV.di=-1;XV.role=null
+ }catch(e){XV.err=e&&e.code?aiErr(e):'Non sono riuscito a scrivere il dialogo, riprova.'}XV.busy=false;if(view==='x'&&XV.v==='dlg')renderX()}
+async function dlgRun(from){const D=XV.d;if(!D)return;stopSpeech();const P=dlgP(),tk=sayTok;XV.play=true;
+ for(let i=from||0;i<D.lines.length;i++){XV.di=i;XV.sc=null;renderX();const x=D.lines[i];if(XV.role===x.s){XV.play=false;renderX();return}const p=P[x.s];await say(x.t,S.lang,0.95,p.voice,!!p.m);if(tk!==sayTok)return;await new Promise(r=>setTimeout(r,300));if(tk!==sayTok)return}
+ XV.play=false;XV.di=-1;activity(XV.role!=null?4:2);renderX()}
+function dlgMic(){const x=XV.d.lines[XV.di];if(!x)return;XV.rec=true;renderX();const ok=listen({cont:false,alts:4,onEnd:(f,alts)=>{XV.rec=false;let best=0;for(const h of (alts.length?alts:[f]))best=Math.max(best,pronScore(x.t,h).score);XV.sc=f||alts.length?best:null;said();renderX();if(XV.sc!=null)setTimeout(()=>{if(XV.v==='dlg')dlgRun(XV.di+1)},1300)}});if(!ok){XV.rec=false;toast('Microfono non disponibile: tocca Salta.');renderX()}}
+/* ---- glossario dai documenti ---- */
+function glHTML(){const r=XV.gl;return`<h2>Glossario dai tuoi documenti</h2><p class="note">Carica un manuale, una scheda tecnica o un documento di lavoro (PDF, foto o testo, anche in italiano): creo il glossario tecnico in ${esc(LN())} e lo salvo tra le tue parole, con flashcard e ripasso.</p>
+ <button class="go" data-glpick ${XV.busy?'disabled':''}>${XV.busy?'Leggo il documento…':'📄 Scegli il documento'}</button><p class="note">PDF fino a 15 MB: serve la chiave Google Gemini. Foto e testo funzionano con tutti i servizi AI.</p>${XV.err?`<p class="note">${esc(XV.err)}</p>`:''}
+ ${r?`<h3>${esc(r.title)}</h3><button class="go" data-glsave ${r.saved?'disabled':''}>${r.saved?'✓ Salvato in Parole → '+esc(r.title):'Salva tutto tra le mie parole'}</button><div class="phl">${r.terms.map(t=>`<div class="ph"><div><b>${esc(t[0])}</b><span>${esc(t[1])}${t[2]?' · '+esc(t[2]):''}</span></div><button data-lsay="${qa(t[0])}">Ascolta</button></div>`).join('')}</div>`:''}`}
+function pickFile(accept,cb,capture){const i=document.createElement('input');i.type='file';i.accept=accept;if(capture)i.capture=capture;i.onchange=()=>{const f=i.files[0];if(f)cb(f)};i.click()}
+async function glDo(f){if(!APIKEY&&!gk()){needKey();return}XV.busy=true;XV.err='';XV.gl=null;renderX();
+ const P=`Questo è un documento di lavoro (può essere in qualsiasi lingua). Estrai i termini tecnici e le espressioni più utili e scrivili in ${LN()} per uno studente italiano (tecnico, livello ${S.level}). Restituisci SOLO JSON: {"title":"titolo breve del documento in italiano","terms":[["termine o espressione in ${LN()}","traduzione italiana","spiegazione brevissima in italiano"]]} con 15-30 termini, i più importanti prima.`;
+ try{let j;const isPdf=/pdf/.test(f.type)||/\.pdf$/i.test(f.name),isImg=/^image\//.test(f.type);
+  if(isPdf){if(!gk())throw Object.assign(new Error('x'),{msg:'Per i PDF serve la chiave Google Gemini (Profilo → Tutor AI).'});if(f.size>15e6)throw Object.assign(new Error('x'),{msg:'Il PDF è troppo grande: massimo 15 MB.'});
+   const d=await gemTry(PVD==='gemini'?MODEL:'gemini-3.7-flash',[{inlineData:{mimeType:'application/pdf',data:await blobToB64(f)}},{text:P}],{responseMimeType:'application/json',maxOutputTokens:4000});const t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');j=JSON.parse((t.match(/\{[\s\S]*\}/)||[t])[0])}
+  else if(isImg){const sm=await shrinkTo(f,1600);j=await ask(P,3000,{mime:'image/jpeg',data:await blobToB64(sm)})}
+  else{const t=(await f.text()).slice(0,20000);j=await ask(P+'\n\nDOCUMENTO:\n'+t,3000)}
+  const terms=(Array.isArray(j.terms)?j.terms:[]).map(x=>Array.isArray(x)?x.map(String):[String(x.t||''),String(x.it||''),String(x.d||'')]).filter(x=>x[0]).slice(0,40);if(!terms.length)throw 0;XV.gl={title:String(j.title||f.name).slice(0,40),terms};activity(2)
+ }catch(e){XV.err=e&&e.msg?e.msg:e&&e.code?aiErr(e):'Non sono riuscito a leggere il documento.'}XV.busy=false;if(view==='x'&&XV.v==='gl')renderX()}
+async function shrinkTo(file,max){const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)});const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
+/* ---- fotocamera: cos'è questo? ---- */
+function camHTML(){const r=XV.cam;return`<h2>Cos’è questo?</h2><p class="note">Inquadra un oggetto (un attrezzo, un pezzo, un componente, una cosa di casa): ti dico come si chiama in 5 lingue.</p>
+ <button class="go" data-camgo ${XV.busy?'disabled':''}>${XV.busy?'Guardo la foto…':'📷 Scatta una foto'}</button>${XV.err?`<p class="note">${esc(XV.err)}</p>`:''}
+ ${XV.img?`<img src="${XV.img}" alt="" class="camimg">`:''}${r?r.map(o=>`<div class="card"><b style="font-size:22px">${esc(o[S.lang]||o.en)}</b><span class="note">${esc(o.note||'')}</span><div class="dl">${['it','en','fr','es','de'].map(l=>`<button data-dsay="${l}|${qa(o[l]||'')}">${flagTxt(l)} ${esc(o[l]||'')}</button>`).join('')}</div>${S.lang!=='it'?`<button class="ln sm" data-xadd="${qa(o[S.lang]||'')}|${qa(o.it||'')}">+ Ripasso</button>`:''}</div>`).join(''):''}`}
+async function camDo(f){if(!APIKEY){needKey();return}XV.busy=true;XV.err='';XV.cam=null;try{const sm=await shrinkTo(f,1200);XV.img=URL.createObjectURL(sm);renderX();
+  const j=await ask(`Guarda la foto e riconosci l'oggetto principale (al massimo 3 oggetti se ce ne sono di più, il più importante prima). Se è un attrezzo o un componente tecnico usa il nome tecnico corretto. Per ogni oggetto restituisci il nome con l'articolo in 5 lingue. Restituisci SOLO JSON: {"items":[{"it":"","en":"","fr":"","es":"","de":"","note":"una frase in italiano: a cosa serve"}]}. Se non riconosci niente, items vuoto.`,1200,{mime:'image/jpeg',data:await blobToB64(sm)});
+  const it=(Array.isArray(j.items)?j.items:[]).slice(0,3).map(o=>({it:String(o.it||''),en:String(o.en||''),fr:String(o.fr||''),es:String(o.es||''),de:String(o.de||''),note:String(o.note||'')})).filter(o=>o.it||o.en);
+  if(!it.length)XV.err='Non riconosco l’oggetto: prova con una foto più vicina e con più luce.';else{XV.cam=it;activity(1);say(it[0][S.lang]||it[0].en,S.lang)}
+ }catch(e){XV.err=e&&e.code?aiErr(e):'Non sono riuscito a guardare la foto, riprova.'}XV.busy=false;if(view==='x'&&XV.v==='cam')renderX()}
+/* ---- PLC in English ---- */
+function plcHTML(){const P=X.PLC,t=XV.pt||'voc';if(XV.pq)return plcQuizHTML();
+ return`<h2>🖥️ PLC in English</h2><p class="note">L’inglese per programmare e fare assistenza su PLC Siemens e Omron${isEN()?'':' (sempre in inglese)'}.</p>
+ <div class="abtabs">${[['voc','Vocabolario'],['cmd','Software'],['phr','Assistenza']].map(([k,l])=>`<button class="${t===k?'on':''}" data-plt="${k}">${l}</button>`).join('')}</div>
+ <div class="phl">${P[t].map(p=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div><button data-dsay="en|${qa(p[0].replace(/\s*\(.*?\)/g,''))}">Ascolta</button><button data-xadd="${qa(p[0])}|${qa(p[1])}">+</button></div>`).join('')}</div>
+ <div class="grid"><button class="tile" data-plq><b>Quiz PLC</b><span>10 domande</span></button>${X.SIMS.filter(s=>/^plc/.test(s.id)).map(s=>`<button class="tile" data-plsim="${s.id}"><b>${s.e} ${esc(s.t)}</b><span>${esc(s.d)}</span></button>`).join('')}</div>
+ <a class="ln yt-link" href="https://www.youtube.com/@ioprogrammo1" target="_blank" rel="noopener">▶ Le lezioni PLC sul canale «io programmo»</a>`}
+function plcQuizHTML(){const z=XV.pq;if(z.i>=z.q.length)return`<div class="card done" style="justify-items:center;text-align:center"><b>Quiz PLC</b><span class="score">${z.ok}/${z.q.length}</span><button class="go" data-plq>Ancora</button><button class="ln" data-plqx>Torna</button></div>`;
+ const q=z.q[z.i],a=z.a!=null;return`<h2>Quiz PLC</h2><div class="card"><span class="note">${z.i+1} di ${z.q.length} · ✓ ${z.ok}</span><span class="note">Come si dice in inglese?</span><b style="font-size:21px">${esc(q.it)}</b><div class="gopts one">${q.o.map((o,i)=>`<button class="gopt ${a?(i===q.c?'ok':i===z.a?'ko':''):''}" data-plqa="${i}">${esc(o)}</button>`).join('')}</div>${a?'<button class="go" data-plqn>Avanti</button>':''}</div>`}
+function plcQuiz(){const all=[...X.PLC.voc,...X.PLC.cmd,...X.PLC.phr];XV.pq={i:0,ok:0,a:null,q:shuffle(all).slice(0,10).map(x=>{const pool=all.filter(y=>y!==x&&(x[0].length>30)===(y[0].length>30)),o=shuffle([x[0],...shuffle(pool).slice(0,3).map(y=>y[0])]);return{it:x[1],o,c:o.indexOf(x[0])}})};renderX()}
 /* ---- 11. promemoria con notifiche ---- */
 async function swMeta(){try{const r=await navigator.serviceWorker.ready;const m={remind:S.remind||'19:00',on:!!S.notif,last:S.act&&S.act[today()]?today():'',name:S.name||'',tutor:tc().name};(r.active||navigator.serviceWorker.controller)?.postMessage({type:'meta',m})}catch(e){}}
 async function notifOn(){if(!('Notification' in window)){toast('Questo browser non supporta le notifiche.');return}const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifiche non permesse: attivale dalle impostazioni del browser.');return}
