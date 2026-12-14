@@ -116,6 +116,32 @@ select,input[type=text],input[type=password],input[type=time]{min-height:48px;bo
 .ipa{margin:0;font-size:24px;font-weight:600;color:var(--acc);font-family:"Noto Sans","Segoe UI","Roboto","Arial Unicode MS",sans-serif;word-break:break-word}
 .ipait{margin:0;font-size:16px}.ipab ul{margin:4px 0 0;padding-left:20px;font-size:14px}
 @media (max-width:380px){.snd{grid-template-columns:64px 1fr}.snd>.ln{grid-column:1/-1}}
+
+.abtabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px}
+.abtabs::-webkit-scrollbar{display:none}
+.abtabs button{flex:1 0 auto;padding:0 16px}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.gopt{min-height:64px;border-radius:18px;background:var(--bg);border:2px solid var(--line);color:var(--ink);font-size:19px;font-weight:600;display:grid;justify-items:center;align-content:center;gap:2px}
+.gopt i{font-style:normal;font-size:13px;color:var(--mute)}
+.gopt.sy{font-size:26px;font-family:"Noto Sans","Segoe UI","Roboto",sans-serif;color:var(--acc)}
+.gopt.ok,.syls button.ok{border-color:var(--ok);background:var(--oks)}.gopt.ko,.syls button.ko{border-color:var(--ko);background:rgba(229,72,77,.12)}
+.gtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gplay{justify-self:center}.pw.big{font-size:34px;text-align:center;margin:4px 0}.ipa.big{font-size:34px;text-align:center}
+.syls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.syls button{min-height:60px;min-width:64px;border-radius:16px;background:var(--bg);border:2px solid var(--line);font-size:22px;font-weight:700;color:var(--ink);padding:0 14px}
+.pdet{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:10px;padding:0 14px}
+.pdet summary{list-style:none;cursor:pointer;padding:14px 0;display:grid;gap:2px}.pdet summary::-webkit-details-marker{display:none}
+.pdet summary b{font-size:18px}.pdet summary span{font-size:14px;color:var(--mute)}.pdet[open]{padding-bottom:12px}
+.ph u{text-decoration:none;color:var(--acc)}.arw{color:var(--acc);font-weight:800;margin-left:6px}
+.spl2{font-size:17px;margin:6px 0 0;color:var(--acc);font-weight:600}
+.ipatab{background:#fff;color:#111;border-radius:20px;padding:16px;margin-bottom:12px}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.ptitle b{font-size:18px}.ptitle span{font-size:12px;color:#777}
+.ipg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-bottom:12px}
+.ipg div{border:1px solid #ddd;border-radius:12px;padding:8px 6px;display:grid;gap:1px;text-align:center}
+.ipg b{font-size:20px;color:#5B3FD9;font-family:"Noto Sans","Segoe UI","Roboto",sans-serif}.ipg span{font-size:12px;font-weight:600}.ipg i{font-style:normal;font-size:12px;color:#555}
+.ipg u{text-decoration:none;color:#5B3FD9;font-weight:800}
+.ipg.abcp{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+@media print{body.printipa *{visibility:hidden}body.printipa .ipatab,body.printipa .ipatab *{visibility:visible}body.printipa .ipatab{position:absolute;left:0;top:0;width:100%;border-radius:0;padding:0}body.printipa{background:#fff}}
 </style>
 </head>
 <body>
@@ -615,7 +641,7 @@ const isEN=()=>S.lang==='en';
 const tc=()=>S.tcfg[S.lang];
 const tp=()=>TL[S.lang].find(x=>x.id===tc().id)||TL[S.lang].find(x=>x.m===tc().m)||TL[S.lang][0];
 const ACC={us:['Americano','US'],gb:['Britannico','UK'],au:['Australiano','AU']};
-const code=l=>l==='en'?({gb:'en-GB',au:'en-AU'}[S.tcfg.en.accent]||'en-US'):(LANGS[l]?LANGS[l].sr:'it-IT');
+const code=l=>l&&l.includes('-')?l:l==='en'?({gb:'en-GB',au:'en-AU'}[S.tcfg.en.accent]||'en-US'):(LANGS[l]?LANGS[l].sr:'it-IT');
 /* ---------- Gemini: voce naturale, audio, immagini ---------- */
 const gk=()=>lsk('parla.key.gemini');
 const natOn=()=>S.natural!==false&&!!gk();
@@ -1041,9 +1067,10 @@ Restituisci SOLO JSON: {"score":voto intero da 1 a 10,"comment":"2 frasi semplic
  ${h.errors.length?`<b>Errori da ricordare</b><ul>${h.errors.map(e=>`<li><s>${esc(e.wrong)}</s> → <b>${esc(e.right)}</b><br><span class="note">${esc(e.why)}</span></li>`).join('')}</ul>`:''}
  ${h.words.length?`<b>Frasi nuove</b><ul>${h.words.map(w=>`<li>${esc(w[0])} · ${esc(w[1])}</li>`).join('')}</ul><button class="go" data-savewords="0">Salvale nel ripasso</button>`:''}
  <div class="row"><button class="dk" data-newchat>Nuova conversazione</button><button class="ln" data-close>Chiudi</button></div>`)}
-async function openWord(w,mi){const ctx=(S.chats[S.lang][mi]||{}).text||'';
- openSheet(`<h3>${esc(w)}</h3><div id="wres" class="loading">${sample?'Traduco…':''}</div><div class="row">${synth?'<button class="ln" data-sayw>Ascolta</button>':''}<button class="ln" data-close>Chiudi</button></div>`);
+async function openWord(w,mi){const ctx=mi<0?(PV.st&&PV.st.text||''):(S.chats[S.lang][mi]||{}).text||'';
+ openSheet(`<h3>${esc(w)}</h3><div id="wipa"></div><div id="wres" class="loading">${sample?'Traduco…':''}</div><div class="row">${synth?'<button class="ln" data-sayw>Ascolta</button>':''}<button class="ln" data-close>Chiudi</button></div>`);
  const sh=$('sheet');sh.dataset.word=w;sh.dataset.phrase='';
+ if(sample)phon(w).then(r=>{const x=$('wipa');if(x&&sh.dataset.word===w)x.innerHTML=ipaHTML(r)}).catch(()=>{});
  if(!sample){$('wres').outerHTML=`<label style="display:grid;gap:4px;font-weight:700">Traduzione<input type="text" id="wtr" placeholder="Scrivi la traduzione"></label><button class="go" data-savew>Salva nelle mie parole</button>`;return}
  try{const j=await ask(`Traduci in italiano la parola "${w}" (${LN()}) come è usata in questa frase: "${ctx}". Restituisci SOLO JSON: {"translation":"","phrase":"una frase breve e utile in ${LN()} che contiene la parola","phrase_it":"traduzione italiana della frase"}`,300);
   if(sh.dataset.word!==w||!$('wres'))return;sh.dataset.phrase=String(j.phrase||'');
@@ -1100,8 +1127,63 @@ async function phon(text){S.ipa=S.ipa||{};const k=phonKey(text);if(S.ipa[k])retu
  if(!r.ipa)throw new Error('noipa');if(!/^[\/\[]/.test(r.ipa))r.ipa='/'+r.ipa+'/';
  const keys=Object.keys(S.ipa);if(keys.length>300)delete S.ipa[keys[0]];S.ipa[k]=r;save();return r}
 function ipaHTML(r){return`<div class="ipab"><p class="ipa">${esc(r.ipa)}</p>${r.it?`<p class="ipait">Si legge circa: <b>${esc(r.it)}</b></p>`:''}${r.tips&&r.tips.length?`<ul>${r.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
+const PX=k=>(PH[k]||{})[S.lang]||[];
+const qa=t=>esc(t).replace(/"/g,'&quot;');
+const rowBtns=t=>`<button data-lsay="${qa(t)}">Ascolta</button><button data-lrep="${qa(t)}">Ripeti</button>`;
+function weakAdd(sym){if(!sym||sym==='∅')return;S.weak=S.weak||{};const w=S.weak[S.lang]=S.weak[S.lang]||{};w[sym]=(w[sym]||0)+1;save()}
+function weakOk(sym){const w=(S.weak||{})[S.lang];if(w&&w[sym]){w[sym]=Math.max(0,w[sym]-1);if(!w[sym])delete w[sym]}}
+function gameNew(t,only){const g={t,i:0,ok:0,a:null,q:[]};
+ if(t==='mp'){let L=PX('MP');if(only)L=L.filter(x=>x[2]===only||x[3]===only);g.q=shuffle(L).slice(0,10).map(x=>({o:shuffle([[x[0],x[2]],[x[1],x[3]]]),play:Math.random()<.5?0:1}));g.q.forEach(q=>q.c=q.play)}
+ if(t==='sym'){const SN=PX('SND').filter(x=>x.s!=='∅'&&x.e&&x.e.length),all=[...new Set(SN.map(x=>x.s))];g.q=shuffle(SN).slice(0,10).map(x=>{const opts=shuffle([x.s,...shuffle(all.filter(s=>s!==x.s)).slice(0,3)]);return{w:x.e[Math.floor(Math.random()*x.e.length)],o:opts,c:opts.indexOf(x.s),s:x.s}})}
+ if(t==='read'){const L=PX('IPAW');g.q=shuffle(L).slice(0,10).map(x=>{const opts=shuffle([x[0],...shuffle(L.filter(y=>y[0]!==x[0])).slice(0,3).map(y=>y[0])]);return{ipa:x[1],w:x[0],o:opts,c:opts.indexOf(x[0])}})}
+ if(t==='str'){g.q=shuffle(PX('STRESS')).slice(0,10).map(x=>({syl:x[0],c:x[1],ipa:x[2],it:x[3]}))}
+ PV.g=g;PV.tab='ese';renderParole();gamePlay()}
+function gameWord(q,g){return g.t==='mp'?q.o[q.play][0]:g.t==='sym'?plainw(q.w):g.t==='read'?q.w:q.syl.join('')}
+function gamePlay(){const g=PV.g;if(!g||g.i>=g.q.length)return;const q=g.q[g.i];if(g.t==='mp'||g.t==='sym')say(gameWord(q,g),S.lang,0.9)}
+function gameHTML(){const g=PV.g,n=g.q.length,T={mp:'Coppie minime',sym:'Indovina il suono',read:'Leggi l’IPA',str:'Accento della parola'}[g.t];
+ if(!n)return`<div class="card"><b>${T}</b><p class="note">Per ${esc(LN())} non ci sono ancora esercizi di questo tipo.</p><button class="ln" data-gend>Torna</button></div>`;
+ if(g.i>=n)return`<div class="card done" style="justify-items:center;text-align:center"><b style="font-size:22px">${T}</b><span class="score">${g.ok}/${n}</span><p class="note">${g.ok>=n*.8?'Ottimo orecchio!':g.ok>=n*.5?'Bene, continua così.':'Riprova: migliora ogni volta.'} I suoni sbagliati finiscono in «Suoni da allenare».</p><button class="go" data-ge="${g.t}">Ricomincia</button><button class="ln" data-gend>Torna agli esercizi</button></div>`;
+ const q=g.q[g.i],ans=g.a!=null,cls=i=>ans?(i===q.c?'ok':i===g.a?'ko':''):'';
+ let mid='';
+ if(g.t==='mp')mid=`<p class="note">Ascolta e scegli la parola che senti.</p><button class="ln gplay" data-gplay>▶ Ascolta di nuovo</button><div class="gopts two">${q.o.map((o,i)=>`<button class="gopt ${cls(i)}" data-gans="${i}"><b>${esc(o[0])}</b><i>/${esc(o[1])}/</i></button>`).join('')}</div>`;
+ if(g.t==='sym')mid=`<p class="note">Quale suono fanno le lettere sottolineate?</p><p class="pw big">${hlw(q.w)}</p><button class="ln gplay" data-gplay>▶ Ascolta</button><div class="gopts">${q.o.map((o,i)=>`<button class="gopt sy ${cls(i)}" data-gans="${i}">/${esc(o)}/</button>`).join('')}</div>`;
+ if(g.t==='read')mid=`<p class="note">Quale parola è questa?</p><p class="ipa big">${esc(q.ipa)}</p><div class="gopts">${q.o.map((o,i)=>`<button class="gopt ${cls(i)}" data-gans="${i}">${esc(o)}</button>`).join('')}</div>`;
+ if(g.t==='str')mid=`<p class="note">Tocca la sillaba forte · <i>${esc(q.it)}</i></p><div class="syls">${q.syl.map((s,i)=>`<button class="${cls(i)}" data-gans="${i}">${esc(ans&&i===q.c?s.toUpperCase():s)}</button>`).join('')}</div>${ans?`<p class="ipa">${esc(q.ipa)}</p>`:''}`;
+ return`<div class="card"><div class="gtop"><b>${T}</b><span class="note">${g.i+1} di ${n} · ✓ ${g.ok}</span></div><div class="bar"><i style="width:${g.i/n*100}%"></i></div>${mid}
+  ${ans?`<button class="go" data-gnext>${g.i+1<n?'Avanti':'Risultato'}</button>`:''}<button class="back" data-gend>Esci dall’esercizio</button></div>`}
+function gameAns(i){const g=PV.g;if(!g||g.a!=null)return;const q=g.q[g.i];g.a=i;const ok=i===q.c;if(ok)g.ok++;
+ if(g.t==='mp'){const s=q.o[q.c][1];ok?weakOk(s):weakAdd(s)}if(g.t==='sym')ok?weakOk(q.s):weakAdd(q.s);
+ if(g.t==='read'||g.t==='str')say(gameWord(q,g),S.lang,0.9);if(ok)activity(1);renderParole()}
+function eseHTML(){if(PV.g)return gameHTML();
+ const w=Object.entries((S.weak||{})[S.lang]||{}).sort((a,b)=>b[1]-a[1]).slice(0,6),has=k=>PX(k).length;
+ return`${w.length?`<div class="card"><b>Suoni da allenare</b><span class="note">I suoni che sbagli più spesso negli esercizi. Tocca per allenarli.</span><div class="sex">${w.map(([s,n])=>`<button data-weak="${qa(s)}">/${esc(s)}/ <small>×${n}</small></button>`).join('')}</div></div>`:''}
+  <div class="grid">
+  ${has('MP')?'<button class="tile" data-ge="mp"><b>Coppie minime</b><span>Ship o sheep? Allena l’orecchio</span></button>':''}
+  ${has('SND')?'<button class="tile" data-ge="sym"><b>Indovina il suono</b><span>Senti la parola e scegli il simbolo</span></button>':''}
+  ${has('IPAW')?'<button class="tile" data-ge="read"><b>Leggi l’IPA</b><span>Dal simbolo alla parola</span></button>':''}
+  ${has('STRESS')?'<button class="tile" data-ge="str"><b>Accento della parola</b><span>Trova la sillaba forte</span></button>':''}
+  <button class="tile" data-iptab><b>Tabella IPA</b><span>Tutti i simboli · stampa o PDF</span></button></div>`}
+function tabHTML(){const SN=PX('SND');return`<div class="ipatab"><div class="ptitle"><b>Tabella dei suoni di ${esc(LN())}</b><span>Parla by OBTEC</span></div>
+ <div class="ipg">${SN.map(x=>`<div><b>${x.s==='∅'?'∅':'/'+esc(x.s)+'/'}</b><span>${esc(x.n)}</span><i>${x.e.slice(0,2).map(hlw).join(', ')}</i></div>`).join('')}</div>
+ <div class="ipg abcp">${PX('ABC').map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span><i>${esc(x[2])}</i></div>`).join('')}</div></div>
+ <button class="go noprint" data-print>Stampa o salva in PDF</button><button class="ln noprint" data-gend>Torna agli esercizi</button>`}
+function parHTML(){if(!isEN())return`<div class="card"><b>Accento delle parole</b><p>${esc(PH.STRESS.rule[S.lang]||'')}</p></div><p class="note">Parole legate, forme deboli, intonazione e americano/britannico sono per l’inglese.</p>`;
+ const sec=(t,d,h)=>`<details class="pdet" ${PV.open===t?'open':''}><summary data-popen="${t}"><b>${t}</b><span>${d}</span></summary>${h}</details>`;
+ return sec('Accento della parola','La sillaba forte, in MAIUSCOLO',`<p class="note">${esc(PH.STRESS.rule.en)}</p><div class="phl">${PX('STRESS').map(x=>`<div class="ph"><div><b>${x[0].map((s,i)=>i===x[1]?'<u>'+esc(s.toUpperCase())+'</u>':esc(s)).join('·')}</b><span>${esc(x[2])} · ${esc(x[3])}</span></div>${rowBtns(x[0].join(''))}</div>`).join('')}</div>`)
+ +sec('Parole legate','Come si uniscono nel parlato veloce',`<div class="phl">${PX('CONN').map(x=>`<div class="ph"><div><b>${esc(x[0])} → ${esc(x[1])}</b><span>${esc(x[2])} · ${esc(x[3])}</span></div><button data-lsay="${qa(/^[A-Z]/.test(x[3])?x[3]:x[0])}">Ascolta</button></div>`).join('')}</div><p class="note">Capirle ti aiuta ad ascoltare. Per parlare va bene anche la forma completa.</p>`)
+ +sec('Forme deboli','to, for, can… diventano piccole',`<div class="phl">${PX('WEAK').map(x=>`<div class="ph"><div><b>${esc(x[0])}</b><span>forte ${esc(x[1])} → debole <b>${esc(x[2])}</b> · ${esc(x[3])}</span></div><button data-lsay="${qa(x[3])}">Ascolta</button></div>`).join('')}</div>`)
+ +sec('Intonazione','Quando la voce sale e scende',`<div class="phl">${PX('INTON').map(x=>`<div class="ph"><div><b>${esc(x[0])} <span class="arw">${x[1]}</span></b><span>${esc(x[2])}</span></div>${rowBtns(x[0])}</div>`).join('')}</div>`)
+ +sec('Americano e britannico','Le stesse parole, due pronunce',`<div class="phl">${PX('USUK').map(x=>`<div class="ph"><div><b>${esc(x[0])}</b><span>🇺🇸 ${esc(x[1])} · 🇬🇧 ${esc(x[2])}<br>${esc(x[3])}</span></div><button data-us="${qa(x[0])}">USA</button><button data-uk="${qa(x[0])}">UK</button></div>`).join('')}</div><p class="note">Per le due versioni uso le voci del telefono, che hanno l’accento americano e britannico.</p>`)}
+function lavHTML(){const T=PX('TECH'),N=PX('NUMS');
+ return`${T.length?`<h3>Parole tecniche</h3><p class="note">Le parole dell’officina che gli italiani pronunciano spesso male.</p><div class="phl">${T.map(x=>`<div class="ph"><div><b>${esc(x[0])}</b><span>${esc(x[1])} · <b>${esc(x[2])}</b> · ${esc(x[3])}</span></div>${rowBtns(x[0])}</div>`).join('')}</div>`:''}
+ <h3>Codici e sigle</h3><div class="card"><span class="note">Scrivi un codice, un numero di serie o una sigla: lo dico carattere per carattere, come al telefono.</span><input type="text" id="num-in" value="${esc(PV.num||'')}" placeholder="Es. M8-20/B, AB-3471, info@obtec.it" autocomplete="off" autocapitalize="characters"><button class="go" data-numsay>Ascolta</button>${PV.numtxt?`<p class="spl2">${esc(PV.numtxt)}</p>`:''}</div>
+ ${N.length?`<h3>Numeri, misure e date</h3><div class="phl">${N.map(x=>`<div class="ph"><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div><button data-lsay="${qa(x[1].replace(/\s*\(UK\)$/,''))}">Ascolta</button></div>`).join('')}</div>`:''}`}
+function codeSpeak(t){const A=PX('ABC'),K=(PH.SPK||{})[S.lang]||PH.SPK.en,out=[];
+ for(const ch of String(t).toUpperCase()){if(ch===' '){continue}if(/[0-9]/.test(ch)){out.push(K.d[+ch]);continue}if(K[ch]){out.push(K[ch]);continue}
+  const base=ch.normalize('NFD').replace(/[̀-ͯ]/g,''),x=A.find(a=>a[0]===ch)||A.find(a=>a[0]===base);if(x)out.push(x[3]||x[0])}
+ return out.join(', ')}
 function abcHTML(){const tab=PV.tab||'abc',A=PH.ABC[S.lang]||[],SN=PH.SND[S.lang]||[];
- const tabs=`<div class="abtabs">${[['abc','Alfabeto'],['snd','Suoni'],['trx','Trascrivi']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-abtab="${k}">${l}</button>`).join('')}</div>`;
+ const tabs=`<div class="abtabs">${[['abc','Alfabeto'],['snd','Suoni'],['ese','Esercizi'],['par','Parlato'],['lav','Lavoro'],['trx','Trascrivi']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-abtab="${k}">${l}</button>`).join('')}</div>`;
  let body='';
  if(tab==='abc')body=`<p class="note">Tocca una lettera per sentirla. Sotto: il simbolo fonetico (IPA) e come si legge con le lettere italiane.</p>
   <div class="abcg">${A.map((x,i)=>`<button class="abc" data-abl="${i}"><b>${esc(x[0])}</b><i>${esc(x[1])}</i><span>${esc(x[2])}</span></button>`).join('')}</div>
@@ -1110,6 +1192,9 @@ function abcHTML(){const tab=PV.tab||'abc',A=PH.ABC[S.lang]||[],SN=PH.SND[S.lang
  if(tab==='snd'){let g='';body=`<p class="note">I suoni di ${esc(LN())} più difficili per un italiano. Tocca un esempio per sentirlo: le lettere sottolineate fanno quel suono.</p>`;
   SN.forEach((x,i)=>{if(x.g!==g){g=x.g;body+=`<h3>${esc(g)}</h3>`}
    body+=`<div class="snd"><div class="sym">${x.s==='∅'?'∅':'/'+esc(x.s)+'/'}</div><div class="sbody"><b>${esc(x.n)}</b><span class="note">${esc(x.d)}</span><div class="sex">${x.e.map((w,j)=>`<button data-snw="${i}|${j}">${hlw(w)}</button>`).join('')}</div></div><button class="ln sm" data-snr="${i}">Ripeti</button></div>`})}
+ if(tab==='ese')body=PV.iptab?tabHTML():eseHTML();
+ if(tab==='par')body=parHTML();
+ if(tab==='lav')body=lavHTML();
  if(tab==='trx'){const r=PV.res;body=`<p class="note">Scrivi una parola o una frase in ${esc(LN())}: ti do la trascrizione fonetica e come si legge.${isEN()?` Accento: ${tc().accent==='gb'?'britannico':'americano'} (lo cambi dal tutor).`:''}</p>
   <div class="card"><input type="text" id="trx-in" value="${esc(PV.q||'')}" placeholder="${isEN()?'Es. thought, comfortable, schedule':'Scrivi qui'}" autocomplete="off" enterkeyhint="go"><button class="go" data-trx ${PV.busy?'disabled':''}>${PV.busy?'Cerco…':'Trascrivi'}</button>
   ${PV.err?`<p class="note">${esc(PV.err)}</p>`:''}
@@ -1145,7 +1230,7 @@ function renderParole(){const v=$('v-parole'),cats=catsAll(),due=dueList().lengt
  if(PV.view==='story'){const st=PV.st;
   if(!st){v.innerHTML=`${back}<h2>Storie da ascoltare</h2><p class="note">Una storia breve al tuo livello, letta dal tutor, con 3 domande alla fine.</p><div class="grid">${[['lavoro','Al lavoro'],['vita','Vita quotidiana'],['viaggio','In viaggio'],['sorpresa','Sorprendimi']].map(([k,t])=>`<button class="tile" data-stopic="${k}" ${PV.loading?'disabled':''}><b>${t}</b><span>Livello ${esc(S.level)}</span></button>`).join('')}</div>${PV.loading?'<p class="loading">Scrivo la storia…</p>':''}${PV.err?`<p class="note">${esc(PV.err)}</p>`:''}`;return}
   v.innerHTML=`${back}<div class="card"><h2>${esc(st.title)}</h2><div class="row"><button class="go" data-stplay="1">Ascolta la storia</button><button class="ln" data-stplay="0.8">Lenta</button></div>
-  <details><summary><b>Leggi il testo</b></summary><p style="white-space:pre-wrap;font-size:18px">${esc(st.text)}</p></details>
+  <details><summary><b>Leggi il testo</b></summary><p style="white-space:pre-wrap;font-size:18px">${tutWords(st.text,-1)}</p><p class="note">Tocca una parola per traduzione e fonetica.</p></details>
   <details><summary><b>Traduzione</b></summary><p style="white-space:pre-wrap">${esc(st.tr)}</p></details></div>
   <h3>Hai capito?</h3>${st.qs.map((q,k)=>{const a=PV.ans[k];return`<div class="card"><b>${k+1}. ${esc(q.q)}</b><div class="optq">${q.o.map((o,i)=>`<button data-sa="${k}:${i}" class="${a!=null?(i===q.a?'ok':(i===a?'ko':'')):''}">${esc(o)}</button>`).join('')}</div></div>`}).join('')}
   ${st.phrases.length?`<h3>Frasi dalla storia</h3><div class="phl">${st.phrases.map((p,k)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div><button data-sts="${k}">Ascolta</button><button data-str="${k}">Ripeti</button></div>`).join('')}</div><button class="dk" data-stsave ${st.saved?'disabled':''}>${st.saved?'Frasi salvate ✓':'Salva le frasi nel ripasso'}</button>`:''}
@@ -1477,8 +1562,22 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.fs!=null){const p=PV.res&&PV.res.phrases[+D.fs];if(p)say(p[0]);return}
  if(D.fr!=null){const p=PV.res&&PV.res.phrases[+D.fr];if(p)openRepeat(p[0],p[1]);return}
  if('fsave' in D){if(PV.res){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle foto'));PV.res.saved=true;toast('Frasi salvate in «Dalle foto».');renderParole()}return}
+ if(D.ge){PV.iptab=false;gameNew(D.ge);return}
+ if(D.gans!=null){gameAns(+D.gans);return}
+ if('gnext' in D){const g=PV.g;g.i++;g.a=null;renderParole();gamePlay();return}
+ if('gplay' in D){gamePlay();return}
+ if('gend' in D){PV.g=null;PV.iptab=false;renderParole();return}
+ if(D.weak){const x=PX('SND').find(y=>y.s===D.weak);if(PX('MP').some(m=>m[2]===D.weak||m[3]===D.weak))gameNew('mp',D.weak);else if(x)openRepeat(x.e.map(plainw).join(', '),'Suono /'+x.s+'/: '+x.n);return}
+ if('iptab' in D){PV.iptab=true;PV.g=null;renderParole();return}
+ if('print' in D){document.body.classList.add('printipa');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printipa'),500)},50);return}
+ if(D.lsay){say(D.lsay,S.lang,0.9);return}
+ if(D.lrep){openRepeat(D.lrep,'');return}
+ if(D.us){stopSpeech();sayBrowser(D.us,'en-US',0.9);return}
+ if(D.uk){stopSpeech();sayBrowser(D.uk,'en-GB',0.9);return}
+ if(D.popen){PV.open=PV.open===D.popen?null:D.popen;return}
+ if('numsay' in D){const t=($('num-in')||{}).value||'';PV.num=t;PV.numtxt=codeSpeak(t);renderParole();if(PV.numtxt)say(PV.numtxt,S.lang,0.85);return}
  if('abc' in D){PV={view:'abc',tab:'abc'};go('parole');return}
- if(D.abtab){PV.tab=D.abtab;renderParole();return}
+ if(D.abtab){PV.tab=D.abtab;PV.g=null;PV.iptab=false;renderParole();return}
  if(D.abl!=null){const x=(PH.ABC[S.lang]||[])[+D.abl];if(x)say(x[3]||x[0],S.lang,0.9);return}
  if('spell' in D){doSpell();return}
  if(D.snw){const [i,j]=D.snw.split('|').map(Number),x=(PH.SND[S.lang]||[])[i];if(x)say(plainw(x.e[j]),S.lang,0.85);return}
@@ -1520,7 +1619,7 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(b.id==='expbtn'){download('parla-backup-'+today()+'.json',JSON.stringify(S),'application/json');$('bknote').textContent='Backup scaricato: tienilo per esempio su Google Drive.';return}
  if(b.id==='impbtn'){$('impfile').click();return}
 });
-document.addEventListener('keydown',e=>{lastAct=Date.now();if(e.key==='Enter'&&(e.target.id==='trx-in'||e.target.id==='spell-in')){e.preventDefault();e.target.id==='trx-in'?doTrx(e.target.value):doSpell();return}if(e.key==='Enter'&&e.target.id==='ob-name'){e.preventDefault();obNext();return}if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('w')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{lastAct=Date.now();if(e.key==='Enter'&&e.target.id==='num-in'){e.preventDefault();$('v-parole').querySelector('[data-numsay]').click();return}if(e.key==='Enter'&&(e.target.id==='trx-in'||e.target.id==='spell-in')){e.preventDefault();e.target.id==='trx-in'?doTrx(e.target.value):doSpell();return}if(e.key==='Enter'&&e.target.id==='ob-name'){e.preventDefault();obNext();return}if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('w')){e.preventDefault();e.target.click()}});
 $('photofile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';processPhoto(f)});
 $('form').addEventListener('submit',e=>{e.preventDefault();send($('inp').value)});
 $('impfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||typeof v!=='object'||!v.chats)throw 0;S=loadState(v);S.onb=true;save();$('onb').classList.add('hide');$('bknote').textContent='Backup caricato.';setLang(S.lang)}catch(x){$('bknote').textContent='File non valido: scegli un backup di Parla (.json).'}e.target.value=''});
