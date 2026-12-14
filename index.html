@@ -390,7 +390,7 @@ button.card{text-align:left;min-height:0}
     <h3>Informazioni e assistenza</h3>
     <div class="row"><button class="ln" data-x="help">Guida e FAQ</button><button class="ln" data-x="about">Informazioni</button></div>
     <div class="row"><button class="ln" data-mail="bug">Segnala un problema</button><button class="ln" data-x="about">Cancella i miei dati</button></div>
-    <p class="note"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="termini.html" target="_blank" rel="noopener">Condizioni d’uso</a> · Parla by OBTEC</p>
+    <p class="note"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="termini.html" target="_blank" rel="noopener">Condizioni d’uso</a> · Parla by OBTEC · creata da Assi Obuyo Christophe</p>
     <h3>Installare l'app</h3>
     <button class="go hide" id="inst">Installa app</button>
     <p class="note">Android e PC: menu del browser → Installa app. iPhone: Safari → Condividi → Aggiungi a schermata Home.</p>
@@ -2037,7 +2037,7 @@ const FAQ=[
  ['Come installo l’app?','Android e PC: menu del browser → Installa app. iPhone: Safari → Condividi → Aggiungi a schermata Home.'],
  ['Quanto costa?','L’app è gratuita. Gemini offre un uso gratuito con dei limiti; oltre, il costo è del fornitore della chiave.']];
 function helpHTML(){return`<h2>Guida e domande frequenti</h2>${FAQ.map(([q,a])=>`<details class="pdet"><summary><b>${esc(q)}</b></summary><p>${esc(a)}</p></details>`).join('')}${OBMAIL()?`<div class="card"><b>Non hai trovato la risposta?</b><button class="go" data-mail="msg">✉️ Scrivi a OBTEC</button><button class="ln" data-mail="bug">🐞 Segnala un problema</button></div>`:''}`}
-function aboutHTML(){const c=OBMAIL();return`<div class="about"><img src="icon-192.png" alt="Logo Parla"><h2>Parla</h2><span class="note">by OBTEC · versione ${APPV}</span><p>Impara inglese, francese, spagnolo, tedesco e italiano parlando con un tutor AI. Pensata per chi lavora.</p></div>
+function aboutHTML(){const c=OBMAIL();return`<div class="about"><img src="icon-192.png" alt="Logo Parla"><h2>Parla</h2><span class="note">by OBTEC · versione ${APPV}</span><p>Impara inglese, francese, spagnolo, tedesco e italiano parlando con un tutor AI. Pensata per chi lavora.</p><span class="note">Creata da Assi Obuyo Christophe</span></div>
  <div class="phl"><div class="ph"><div><b>Guida e domande frequenti</b></div><button data-x="help">Apri</button></div>
  ${c?`<div class="ph"><div><b>Scrivi a OBTEC</b><span>${esc(c)}</span></div><button data-mail="msg">Scrivi</button></div>
  <div class="ph"><div><b>Segnala un problema</b><span>Con le informazioni tecniche allegate</span></div><button data-mail="bug">Segnala</button></div>`:''}
@@ -2045,7 +2045,7 @@ function aboutHTML(){const c=OBMAIL();return`<div class="about"><img src="icon-1
  <div class="ph"><div><b>Condizioni d’uso</b></div><a class="lnk" href="termini.html" target="_blank" rel="noopener">Leggi</a></div>
  <div class="ph"><div><b>Presentazione dell’app</b><span>Da condividere</span></div><a class="lnk" href="sito.html" target="_blank" rel="noopener">Apri</a></div></div>
  <h3>I tuoi dati</h3><div class="card"><span class="note">Cancella progressi, conversazioni, frasi, foto dei tutor, chiavi API e, se hai un account, anche i dati nel cloud. Non si può annullare.</span><button class="ln danger" data-wipe>Cancella tutti i miei dati</button></div>
- <p class="note" style="text-align:center">© 2026 OBTEC</p>`}
+ <p class="note" style="text-align:center">Creatore: <b>Assi Obuyo Christophe</b><br>© 2026 OBTEC</p>`}
 async function wipeAll(){if(!confirm('Cancellare davvero tutti i tuoi dati di Parla? Non si può annullare.'))return;
  try{if(FB&&FBU){await FB.f.deleteDoc(FB.f.doc(FB.db,'users',FBU.uid)).catch(()=>{});await FB.f.deleteDoc(FB.f.doc(FB.db,'board',wkId()+'_'+FBU.uid)).catch(()=>{});await fbLogout()}}catch(e){}
  try{Object.keys(localStorage).filter(k=>k.startsWith('parla')).forEach(k=>localStorage.removeItem(k))}catch(e){}
