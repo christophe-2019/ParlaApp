@@ -199,6 +199,12 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:600}label.chk inp
 .danger{color:var(--ko)!important;border-color:var(--ko)!important}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.dphr{width:100%;margin-top:18px;display:grid;gap:2px;text-align:left;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 14%,var(--card)),var(--card));border:1px solid var(--line);color:var(--ink)}
+.dphr b{font-size:19px}.dphr span:last-child{color:var(--mute)}
+.carv{min-height:70vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px}
+.carit{font-size:28px;font-weight:700;margin:0;line-height:1.25}.carln{font-size:30px;font-weight:800;color:var(--acc);margin:0;line-height:1.25}.carln.hid{visibility:hidden}
+.carstop{width:min(100%,360px);min-height:96px;border-radius:999px;background:var(--ko);color:#fff;font-size:26px;font-weight:800}
 </style>
 </head>
 <body>
@@ -1635,6 +1641,14 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.fr!=null){const p=PV.res&&PV.res.phrases[+D.fr];if(p)openRepeat(p[0],p[1]);return}
  if('fsave' in D){if(PV.res){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle foto'));PV.res.saved=true;toast('Frasi salvate in «Dalle foto».');renderParole()}return}
  if(D.x){openX(D.x);return}
+ if(D.pl){planGo(D.pl,D.pa,D.plv);return}
+ if('plai' in D){planAI();return}
+ if('hwgo' in D){pickFile('image/*',hwDo,'environment');return}
+ if('cargo' in D){carRun();return}
+ if('carstop' in D){const c=XV.car;if(c){c.run=false;stopSpeech();try{rec&&rec.abort()}catch(e){}try{c.wl&&c.wl.release()}catch(e){}XV.car={done:c.i}}renderX();return}
+ if('carskip' in D){stopSpeech();try{rec&&rec.abort()}catch(e){}return}
+ if('monon' in D){S.mon=!S.mon;save();if(S.mon&&!S.notif){notifOn()}else{swMeta();renderNotif()}return}
+
  if(D.mail){reportMail(D.mail);return}
  if('wipe' in D){wipeAll();return}
  if('podmk' in D||'podnew' in D){if('podnew' in D){stopSpeech();XV.play=false;S.pod={}}podMake();return}
@@ -1657,7 +1671,7 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if('plqn' in D){XV.pq.i++;XV.pq.a=null;renderX();return}
  if(D.plsim){const cur=S.lang;if(cur!=='en'){setLang('en');initForm()}startMode('sim',D.plsim);return}
 
- if('xback' in D){if(XV.play){stopSpeech();XV.play=false}if(XV.v==='unit'){XV={v:'course',from:XV.from,lv:XV.lv};renderX();return}if(XV.v==='verbs'&&XV.vz){XV.vz=null;renderX();return}if(XV.v==='kids'&&(XV.kg||XV.kc)){XV.kg=null;XV.kc=null;renderX();return}if(XV.v==='tpl'&&XV.t!=null){XV.t=null;XV.ts=XV.tb=null;renderX();return}if(XV.recog)XV.recog.stop();go(XV.from||'home');return}
+ if('xback' in D){if(XV.play){stopSpeech();XV.play=false}if(XV.car&&XV.car.run){XV.car.run=false;stopSpeech();try{rec&&rec.abort()}catch(e){}try{XV.car.wl&&XV.car.wl.release()}catch(e){}}if(XV.v==='unit'){XV={v:'course',from:XV.from,lv:XV.lv};renderX();return}if(XV.v==='verbs'&&XV.vz){XV.vz=null;renderX();return}if(XV.v==='kids'&&(XV.kg||XV.kc)){XV.kg=null;XV.kc=null;renderX();return}if(XV.v==='tpl'&&XV.t!=null){XV.t=null;XV.ts=XV.tb=null;renderX();return}if(XV.recog)XV.recog.stop();go(XV.from||'home');return}
  if('xbackc' in D){XV={v:'course',from:XV.from,lv:XV.lv};renderX();return}
  if(D.xadd){const[t,it]=D.xadd.split('|');srsAdd(t,it);save();b.disabled=true;b.textContent='✓ Aggiunta';return}
  if(D.xq){const[k,i]=D.xq.split('|'),st=XV[k];if(st&&st.a==null){st.a=+i;const Q=k==='uq'?S.ucache[S.lang+'|'+XV.lv+'|'+XV.i].quiz:XV.res.quiz;if(+i===Q[st.i].a){st.ok++;activity(1)}renderX()}return}
@@ -1790,10 +1804,10 @@ initForm();loadProv(lsk('parla.prov')||'gemini');if(synth){synth.getVoices();syn
 /* ================= STRUMENTI EXTRA ================= */
 const X=window.PARLA_X||{},LI={it:0,en:1,fr:2,es:3,de:4};
 let XV={v:'menu',from:'home'};
-const XT={pod:['🎧','Podcast del giorno','5 minuti da ascoltare'],dlg:['👥','Dialoghi tra tutor','Ascolta e fai una parte'],gl:['📄','Glossario dai documenti','PDF, foto o testo di lavoro'],cam:['📷','Cos’è questo?','Inquadra un oggetto: 5 lingue'],plc:['🖥️','PLC in English','Siemens e Omron'],course:['🎓','Corso a livelli','Da A1 a B2, con certificato'],diary:['🎙️','Diario vocale','1 minuto al giorno, ti correggo'],tr:['🔁','Traduttore','Parli italiano, traduco a voce'],dict:['✍️','Dettato','Ascolta e scrivi'],video:['🎬','Video e canzoni','Da un link YouTube'],verbs:['📘','Verbi irregolari','Tabella, audio e quiz'],fc:['🖼️','Flashcard con immagini','Le tue frasi con un disegno'],dic:['🧰','Dizionario di officina','5 lingue, con audio'],tpl:['📧','Modelli di email','Rapporti, ricambi, ordini'],sims:['🏭','Simulazioni di lavoro','Colloquio, fornitore, guasto…'],board:['🏆','Classifica','La settimana tua e degli altri'],kids:['🧸','Giochi per bambini','Colori, numeri, animali']};
+const XT={plan:['🗓️','Il mio piano','Si adatta ogni settimana'],car:['🚗','Ripeti in auto','Mani libere, a voce'],hw:['✍️','Scrittura a mano','Fotografa il foglio, ti correggo'],pod:['🎧','Podcast del giorno','5 minuti da ascoltare'],dlg:['👥','Dialoghi tra tutor','Ascolta e fai una parte'],gl:['📄','Glossario dai documenti','PDF, foto o testo di lavoro'],cam:['📷','Cos’è questo?','Inquadra un oggetto: 5 lingue'],plc:['🖥️','PLC in English','Siemens e Omron'],course:['🎓','Corso a livelli','Da A1 a B2, con certificato'],diary:['🎙️','Diario vocale','1 minuto al giorno, ti correggo'],tr:['🔁','Traduttore','Parli italiano, traduco a voce'],dict:['✍️','Dettato','Ascolta e scrivi'],video:['🎬','Video e canzoni','Da un link YouTube'],verbs:['📘','Verbi irregolari','Tabella, audio e quiz'],fc:['🖼️','Flashcard con immagini','Le tue frasi con un disegno'],dic:['🧰','Dizionario di officina','5 lingue, con audio'],tpl:['📧','Modelli di email','Rapporti, ricambi, ordini'],sims:['🏭','Simulazioni di lavoro','Colloquio, fornitore, guasto…'],board:['🏆','Classifica','La settimana tua e degli altri'],kids:['🧸','Giochi per bambini','Colori, numeri, animali']};
 function openX(v,extra){XV=Object.assign({v,from:view==='x'?XV.from:view},extra||{});go('x')}
-function toolsHTML(){const keys=['pod','dlg','course','diary','tr','plc','cam','gl','sims','dic','dict','video','verbs','fc','tpl','board'];if(S.kids)keys.unshift('kids');if(isAdmin())keys.push('admin');
- return`<h3 class="toolh">Strumenti</h3><div class="tools">${keys.map(k=>{const t=k==='admin'?['📈','Pannello OBTEC','Utenti dell’app']:XT[k];return`<button class="tool" data-x="${k}"><span class="ti">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></button>`}).join('')}</div>`}
+function toolsHTML(){const keys=['plan','car','pod','dlg','hw','course','diary','tr','plc','cam','gl','sims','dic','dict','video','verbs','fc','tpl','board'];if(S.kids)keys.unshift('kids');if(isAdmin())keys.push('admin');
+ const dp=dailyPhrase();return`${dp?`<button class="dphr" data-x="plan"><span class="note">Frase del giorno · il tuo piano</span><b>${esc(dp[0])}</b><span>${esc(dp[1])}</span></button>`:''}<h3 class="toolh">Strumenti</h3><div class="tools">${keys.map(k=>{const t=k==='admin'?['📈','Pannello OBTEC','Utenti dell’app']:XT[k];return`<button class="tool" data-x="${k}"><span class="ti">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></button>`}).join('')}</div>`}
 const xback=()=>`<button class="back" data-xback>← Indietro</button>`;
 const phRows=(L,add)=>`<div class="phl">${L.map(p=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1]||'')}</span></div><button data-lsay="${qa(p[0])}">Ascolta</button>${add?`<button data-xadd="${qa(p[0])}|${qa(p[1]||'')}">+ Ripasso</button>`:''}</div>`).join('')}</div>`;
 function quizHTML(Q,key){if(!Q||!Q.length)return'';const st=XV[key]||(XV[key]={i:0,ok:0,a:null});if(st.i>=Q.length)return`<div class="card done"><b>Quiz finito: ${st.ok}/${Q.length}</b>${XV.qdone||''}</div>`;
@@ -1801,7 +1815,7 @@ function quizHTML(Q,key){if(!Q||!Q.length)return'';const st=XV[key]||(XV[key]={i
 function normQ(a){return(Array.isArray(a)?a:[]).map(q=>({q:String(q.q||''),o:(q.o||q.options||[]).map(String).slice(0,4),a:+(q.a??q.answer??0)})).filter(q=>q.q&&q.o.length>=2)}
 const normP=a=>(Array.isArray(a)?a:[]).map(x=>Array.isArray(x)?[String(x[0]||''),String(x[1]||'')]:[String(x.t||x.text||''),String(x.it||x.tr||'')]).filter(x=>x[0]);
 function renderX(){const v=$('v-x');let h='';
- try{h=({menu:()=>toolsHTML(),help:helpHTML,about:aboutHTML,pod:podHTML,dlg:dlgHTML,gl:glHTML,cam:camHTML,plc:plcHTML,course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
+ try{h=({menu:()=>toolsHTML(),plan:planHTML,errs:errsHTML,hw:hwHTML,car:carHTML,help:helpHTML,about:aboutHTML,pod:podHTML,dlg:dlgHTML,gl:glHTML,cam:camHTML,plc:plcHTML,course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
  v.innerHTML=xback()+h}
 /* ---- 1. corso ---- */
 const CLV=['A1','A2','B1','B2'];
@@ -2037,20 +2051,94 @@ async function wipeAll(){if(!confirm('Cancellare davvero tutti i tuoi dati di Pa
  try{Object.keys(localStorage).filter(k=>k.startsWith('parla')).forEach(k=>localStorage.removeItem(k))}catch(e){}
  try{indexedDB.deleteDatabase('parla')}catch(e){}try{await caches.delete('parla-meta')}catch(e){}
  alert('Fatto: i tuoi dati sono stati cancellati.');location.replace(location.pathname)}
+/* ---- 1. piano che si adatta ---- */
+function errsRecent(){const lim=dstr(new Date(Date.now()-30*864e5)),E=[];
+ (S.hist||[]).filter(h=>h.lang===S.lang&&h.date>=lim).forEach(h=>h.errors.forEach(e=>E.push(e)));
+ ((S.diary||{})[S.lang]||[]).filter(d=>d.d>=lim).forEach(d=>(d.r.errors||[]).forEach(e=>E.push(e)));
+ const seen=new Set();return E.filter(e=>e.right&&!seen.has(e.right.toLowerCase())&&seen.add(e.right.toLowerCase()))}
+function weekDays(){const w=wkId();return Object.keys(S.act||{}).filter(d=>d>=w).length}
+function planItems(){const it=[],due=dueList().length,weak=Object.entries((S.weak||{})[S.lang]||{}).sort((a,b)=>b[1]-a[1]),E=errsRecent();
+ if(due)it.push({k:'rev',e:'🔁',t:`Ripassa ${due} frasi in scadenza`,d:'Il ripasso a intervalli fissa le frasi nella memoria.'});
+ if(E.length)it.push({k:'errs',e:'🩹',t:`Allenati sui tuoi ${Math.min(E.length,10)} errori recenti`,d:'Gli sbagli delle ultime chiacchierate e del diario, da ripetere giusti.'});
+ if(weak.length)it.push({k:'snd',e:'👂',t:`Allena il suono /${weak[0][0]}/`,d:`Lo hai sbagliato ${weak[0][1]} volte negli esercizi.`,a:weak[0][0]});
+ else if(PX('MP').length)it.push({k:'mp',e:'👂',t:'Coppie minime: allena l’orecchio',d:'10 parole da distinguere.'});
+ const lv=CLV.includes(S.level)?S.level:'B2',C=((S.course||{})[S.lang]||{})[lv]||{},nu=X.COURSE[lv].findIndex((u,i)=>(C[i]||0)<4);
+ if(nu>=0)it.push({k:'unit',e:'🎓',t:`Corso ${lv}: unità ${nu+1}`,d:X.COURSE[lv][nu],a:nu,lv});
+ const sk=S.skills||[],sim=sk.includes('officina')||S.plan.goal==='lavoro'?(weekDays()%2?'fornitore':'guasto'):null;
+ it.push(sim?{k:'sim',e:'🏭',t:'Simulazione: '+X.SIMS.find(s=>s.id===sim).t,d:'Una situazione di lavoro con voto finale.',a:sim}:{k:'talk',e:'🎙️',t:'10 minuti di chiacchierata con '+tc().name,d:'Parlare ogni giorno è la cosa che conta di più.'});
+ const dd=((S.diary||{})[S.lang]||[]).filter(d=>d.d>=wkId()).length;if(dd<2)it.push({k:'diary',e:'📓',t:'Diario vocale: racconta la tua giornata',d:`Fatto ${dd} volte questa settimana.`});
+ it.push({k:'pod',e:'🎧',t:'Ascolta il podcast di oggi',d:'5 minuti, anche in auto.'});
+ return it.slice(0,6)}
+function planHTML(){const w=wkId();if(!S.wplan||S.wplan.wk!==w)S.wplan={wk:w,done:{}};const P=S.wplan,it=planItems(),dn=weekDays(),ai=P.ai,ph=dailyPhrase();
+ return`<h2>Il tuo piano della settimana</h2><p class="note">Lo preparo guardando dove sbagli di più: errori, suoni, ripasso e corso. Cambia ogni settimana.</p>
+ <div class="card"><b>Questa settimana: ${dn} giorni su 5</b><div class="bar"><i style="width:${Math.min(100,dn/5*100)}%"></i></div></div>
+ ${ph?`<div class="card"><span class="note">Frase del giorno</span><b style="font-size:20px">${esc(ph[0])}</b><span class="note">${esc(ph[1])}</span><div class="row"><button class="ln sm" data-lsay="${qa(ph[0])}">Ascolta</button><button class="ln sm" data-lrep="${qa(ph[0])}">Ripeti</button></div></div>`:''}
+ <div class="phl">${it.map(x=>`<div class="ph ${P.done[x.k]?'u':''}"><div><b>${x.e} ${P.done[x.k]?'✓ ':''}${esc(x.t)}</b><span>${esc(x.d)}</span></div><button data-pl="${x.k}" data-pa="${esc(x.a??'')}" data-plv="${esc(x.lv||'')}">${P.done[x.k]?'Ancora':'Vai'}</button></div>`).join('')}</div>
+ <h3>Consiglio del tutor</h3>${ai?`<div class="card"><p>${esc(ai.summary)}</p>${ai.focus.length?`<ul>${ai.focus.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<span class="note">${esc(ai.tip)}</span></div>`:`<button class="ln" data-plai ${XV.busy?'disabled':''}>${XV.busy?'Analizzo…':'Chiedi a '+esc(tc().name)+' un’analisi della settimana'}</button>`}${XV.err?`<p class="note">${esc(XV.err)}</p>`:''}`}
+async function planAI(){if(!APIKEY){needKey();return}XV.busy=true;XV.err='';renderX();const E=errsRecent().slice(0,15),weak=Object.entries((S.weak||{})[S.lang]||{}).slice(0,6),H=(S.hist||[]).filter(h=>h.lang===S.lang).slice(0,8);
+ try{const j=await ask(`${persona()}\nAnalizza i dati di studio dello studente (lingua: ${LN()}, livello ${S.level}). Errori recenti: ${JSON.stringify(E.map(e=>e.wrong+' -> '+e.right))}. Suoni sbagliati negli esercizi: ${JSON.stringify(weak)}. Ultime conversazioni (argomento, voto/10): ${JSON.stringify(H.map(h=>[h.topic,h.score]))}. Giorni di pratica questa settimana: ${weekDays()}. Restituisci SOLO JSON: {"summary":"2-3 frasi in italiano: come sta andando e qual è il punto debole principale","focus":["3 obiettivi concreti per questa settimana, in italiano"],"tip":"un consiglio pratico breve"}`,1200);
+  S.wplan.ai={summary:String(j.summary||''),focus:(Array.isArray(j.focus)?j.focus:[]).map(String).slice(0,4),tip:String(j.tip||'')};save()
+ }catch(e){XV.err=e&&e.code?aiErr(e):'Analisi non riuscita, riprova.'}XV.busy=false;if(view==='x'&&XV.v==='plan')renderX()}
+function errsHTML(){const E=errsRecent().slice(0,10);return`<h2>I tuoi errori recenti</h2><p class="note">Ripeti la forma giusta ad alta voce: il tutor ti dà il voto.</p>${E.length?`<div class="phl">${E.map(e=>`<div class="ph"><div><b>${esc(e.right)}</b><span><s>${esc(e.wrong)}</s>${e.why?' · '+esc(e.why):''}</span></div><button data-lsay="${qa(e.right)}">Ascolta</button><button data-lrep="${qa(e.right)}">Ripeti</button></div>`).join('')}</div>`:'<p class="note">Nessun errore recente: ottimo!</p>'}`}
+function planGo(k,a,lv){S.wplan.done[k]=true;save();
+ if(k==='rev'){const d=dueList();if(d.length){PV={view:'quiz',Q:{qs:makeQuiz(d,'mix'),q:0,ok:0,ans:null}};go('parole');quizPlay(PV.Q)}return}
+ if(k==='errs'){openX('errs');return}
+ if(k==='snd'||k==='mp'){go('parole');PV={view:'abc',tab:'ese'};gameNew('mp',k==='snd'?a:undefined);return}
+ if(k==='unit'){XV={v:'course',from:XV.from,lv};loadUnit(+a);return}
+ if(k==='sim'){startMode('sim',a);return}
+ if(k==='talk'){go('parla');return}
+ if(k==='diary'||k==='pod'){openX(k);return}}
+/* ---- 3. frase del giorno ---- */
+function phrasePool(){const s=Object.entries(S.srs[S.lang]||{}).filter(([t,v])=>v.b<3&&v.t).map(([t,v])=>[t,v.t]);return s.length>=5?s:s.concat(Object.values(catsAll()).flat())}
+function dailyPhrase(off){const P=phrasePool();if(!P.length)return null;const n=Math.floor(Date.now()/864e5)+(off||0);return P[(n*7919)%P.length]}
+function morningMeta(){const ph=[];for(let i=0;i<7;i++){const p=dailyPhrase(i);if(p)ph.push(p)}return{morning:S.morning||'08:00',mon:!!S.mon,phrases:ph,pday:Math.floor(Date.now()/864e5)}}
+/* ---- 2. scrittura a mano ---- */
+function hwHTML(){const r=XV.hw;return`<h2>Correggi la scrittura a mano</h2><p class="note">Scrivi su carta in ${esc(LN())} (un esercizio, una email, un diario), poi fotografa il foglio: leggo la tua scrittura e la correggo.</p>
+ <button class="go" data-hwgo ${XV.busy?'disabled':''}>${XV.busy?'Leggo il foglio…':'📷 Fotografa il foglio'}</button><span class="note">Foto dritta, con luce e tutto il testo dentro.</span>${XV.err?`<p class="note">${esc(XV.err)}</p>`:''}
+ ${XV.img?`<img src="${XV.img}" alt="" class="camimg">`:''}
+ ${r?`<div class="card"><div style="display:flex;gap:10px;align-items:baseline"><span class="score">${r.score}</span><b>/10</b></div><p>${esc(r.comment)}</p><span class="note">Quello che hai scritto (in rosso da correggere)</span><p class="pw" style="font-size:17px">${diffMarks(r.text,r.corrected).a}</p><span class="note">Corretto</span><p style="font-size:17px">${esc(r.corrected)}</p><button class="ln sm" data-lsay="${qa(r.corrected)}">Ascolta</button>
+ ${r.errors.length?`<ul>${r.errors.map(x=>`<li><s>${esc(x.wrong)}</s> → <b>${esc(x.right)}</b> <span class="note">${esc(x.why)}</span></li>`).join('')}</ul>`:''}</div>`:''}`}
+async function hwDo(f){if(!APIKEY){needKey();return}XV.busy=true;XV.err='';XV.hw=null;try{const sm=await shrinkTo(f,1800);XV.img=URL.createObjectURL(sm);renderX();
+  const j=await ask(`${persona()}\nNella foto c'è un testo scritto a mano dallo studente in ${LN()}. 1) Trascrivi esattamente quello che ha scritto, errori compresi (se una parola è illeggibile scrivi [?]). 2) Correggilo. Restituisci SOLO JSON: {"text":"trascrizione fedele","corrected":"testo corretto","score":voto 1-10,"comment":"2 frasi in italiano","errors":[{"wrong":"","right":"","why":"spiegazione brevissima in italiano"}]}. Se nella foto non c'è testo scritto a mano, text vuoto.`,2500,{mime:'image/jpeg',data:await blobToB64(sm)});
+  const r={text:String(j.text||'').trim(),corrected:String(j.corrected||'').trim(),score:Math.max(1,Math.min(10,parseInt(j.score)||5)),comment:String(j.comment||''),errors:(Array.isArray(j.errors)?j.errors:[]).slice(0,8).map(x=>({wrong:String(x.wrong||''),right:String(x.right||''),why:String(x.why||'')}))};
+  if(!r.text){XV.err='Non vedo un testo scritto a mano: riprova con una foto più vicina.'}else{XV.hw=r;S.hist.unshift({date:today(),lang:S.lang,tutor:tc().name,topic:'Scrittura a mano',score:r.score,comment:r.comment,errors:r.errors.slice(0,5),words:[]});S.hist=S.hist.slice(0,50);activity(3);save()}
+ }catch(e){XV.err=e&&e.code?aiErr(e):'Non sono riuscito a leggere il foglio, riprova.'}XV.busy=false;if(view==='x'&&XV.v==='hw')renderX()}
+/* ---- 4. ripeti in auto ---- */
+function carHTML(){const c=XV.car;if(c&&c.run){const p=c.q[c.i]||['',''];return`<div class="carv"><span class="note">${c.i+1} di ${c.q.length} · ${c.phase==='it'?'Ascolta…':c.phase==='wait'?'Ora dillo tu':c.phase==='ans'?'Risposta giusta':''}</span>
+  <p class="carit">${esc(p[1])}</p><p class="carln ${c.phase==='ans'?'':'hid'}">${esc(p[0])}</p>${c.sc!=null?`<span class="score">${c.sc}</span>`:''}
+  <button class="carstop" data-carstop>⏹ Stop</button><button class="ln" data-carskip>Salta ›</button></div>`}
+ const n=c&&c.done;return`<h2>Ripeti in auto</h2><p class="note">Mani libere: dico la frase in italiano, tu la dici in ${esc(LN())}, poi ti dico quella giusta due volte. Lo schermo resta acceso.</p>
+ ${n?`<div class="card"><b>Fatto: ${n} frasi ripetute 👏</b></div>`:''}
+ <label>Frasi<select id="car-src"><option value="rev">Le mie frasi del ripasso</option><option value="cat">Frasi utili</option><option value="err">I miei errori recenti</option></select></label>
+ <label>Tempo per rispondere<select id="car-wait"><option value="3">3 secondi</option><option value="5" selected>5 secondi</option><option value="8">8 secondi</option></select></label>
+ <label class="chk"><input type="checkbox" id="car-mic" ${SR?'':'disabled'}> Ascoltami e dammi il voto (usa il microfono)</label>
+ <button class="go" data-cargo>▶ Parti (15 frasi)</button><p class="note">Alla guida guarda la strada: l’app funziona tutta a voce. Imposta il telefono prima di partire.</p>`}
+async function carRun(){const src=$('car-src').value,wt=+$('car-wait').value,mic=$('car-mic').checked&&SR&&!micDenied;
+ let Q=src==='err'?errsRecent().map(e=>[e.right,e.wrong]):src==='rev'?Object.entries(S.srs[S.lang]||{}).filter(([t,v])=>v.t).map(([t,v])=>[t,v.t]):[];if(Q.length<5)Q=Q.concat(Object.values(catsAll()).flat());
+ if(src==='err')Q=Q.map(([r,w])=>[r,'Correggi: '+w]);Q=shuffle(Q).slice(0,15);if(!Q.length){toast('Non ci sono frasi.');return}
+ stopSpeech();const c=XV.car={q:Q,i:0,run:true,phase:'',sc:null},tk=sayTok;try{c.wl=await navigator.wakeLock.request('screen')}catch(e){}
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:'Ripeti in auto',artist:'Parla by OBTEC'})}catch(e){}
+ const alive=()=>XV.car===c&&c.run&&tk===sayTok,pause=ms=>new Promise(r=>setTimeout(r,ms));
+ for(;c.i<Q.length;c.i++){if(!alive())break;const p=Q[c.i];c.sc=null;c.phase='it';renderX();await say(p[1].replace(/^Correggi: /,'Correggi: '),'it',1);if(!alive())break;c.phase='wait';renderX();
+  if(mic){const h=await new Promise(res=>{const t=setTimeout(()=>{try{rec&&rec.stop()}catch(e){}},wt*1000+2500);if(!listen({cont:false,alts:3,onEnd:(f,al)=>{clearTimeout(t);res([f,...(al||[])])}})){clearTimeout(t);res([])}});
+   if(!alive())break;const best=Math.max(0,...h.filter(Boolean).map(x=>pronScore(p[0],x).score));c.sc=h.some(Boolean)?best:null;if(c.sc!=null)said()}else await pause(wt*1000);
+  if(!alive())break;c.phase='ans';renderX();if(c.sc!=null)await say(c.sc>=80?'Bravo!':c.sc>=50?'Quasi.':'Ascolta bene.','it',1.05);await say(p[0],S.lang,0.9);if(!alive())break;await pause(700);await say(p[0],S.lang,0.9);if(!alive())break;await pause(900)}
+ const done=c.i;c.run=false;try{c.wl&&c.wl.release()}catch(e){}if(done)activity(Math.max(1,Math.round(done/3)));XV.car={done};if(view==='x'&&XV.v==='car')renderX()}
 /* ---- 11. promemoria con notifiche ---- */
-async function swMeta(){try{const r=await navigator.serviceWorker.ready;const m={remind:S.remind||'19:00',on:!!S.notif,last:S.act&&S.act[today()]?today():'',name:S.name||'',tutor:tc().name};(r.active||navigator.serviceWorker.controller)?.postMessage({type:'meta',m})}catch(e){}}
+async function swMeta(){try{const r=await navigator.serviceWorker.ready;const m={...morningMeta(),remind:S.remind||'19:00',on:!!S.notif,last:S.act&&S.act[today()]?today():'',name:S.name||'',tutor:tc().name};(r.active||navigator.serviceWorker.controller)?.postMessage({type:'meta',m})}catch(e){}}
 async function notifOn(){if(!('Notification' in window)){toast('Questo browser non supporta le notifiche.');return}const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifiche non permesse: attivale dalle impostazioni del browser.');return}
  S.notif=true;save();swMeta();try{const r=await navigator.serviceWorker.ready;if(r.periodicSync){await r.periodicSync.register('parla-remind',{minInterval:60*60*1000})}}catch(e){}
  try{const r=await navigator.serviceWorker.ready;r.showNotification('Parla',{body:'Notifiche attive: ti ricordo di allenarti alle '+(S.remind||'19:00')+'.',icon:'icon-192.png',badge:'icon-192.png',tag:'parla-test'})}catch(e){}renderNotif()}
 function notifOff(){S.notif=false;save();swMeta();renderNotif()}
-function renderNotif(){const n=$('notifbox');if(!n)return;const ok='Notification' in window&&Notification.permission==='granted'&&S.notif;n.innerHTML=ok?`<p class="note">Notifiche attive alle ${esc(S.remind||'19:00')}, se quel giorno non hai ancora fatto pratica. Funzionano meglio con l’app installata (Android, Chrome).</p><button class="ln" data-notifoff>Disattiva notifiche</button>`:`<button class="go" data-notifon>🔔 Attiva le notifiche</button><p class="note">Ti avviso all’ora del promemoria se non hai ancora fatto pratica.</p>`}
-setInterval(()=>{if(!S.notif||!('Notification' in window)||Notification.permission!=='granted')return;const [hh,mm]=(S.remind||'19:00').split(':').map(Number),n=new Date(),t=today();if(n.getHours()*60+n.getMinutes()>=hh*60+mm&&!(S.act&&S.act[t])&&S.notifDay!==t&&document.hidden){S.notifDay=t;save();navigator.serviceWorker.ready.then(r=>r.showNotification('È ora di parlare!',{body:`${tc().name} ti aspetta: bastano 5 minuti.`,icon:'icon-192.png',tag:'parla-remind',data:{url:'./?a=lesson'}})).catch(()=>{})}},60000);
+function renderNotif(){const n=$('notifbox');if(!n)return;const ok='Notification' in window&&Notification.permission==='granted'&&S.notif;n.innerHTML=ok?`<p class="note">Notifiche attive alle ${esc(S.remind||'19:00')}, se quel giorno non hai ancora fatto pratica. Funzionano meglio con l’app installata (Android, Chrome).</p><button class="ln" data-notifoff>Disattiva notifiche</button><label class="chk"><input type="checkbox" ${S.mon?'checked':''} data-mon-chk> Frase del giorno al mattino</label>${S.mon?`<label>Ora della frase<input type="time" id="o-morning" value="${esc(S.morning||'08:00')}"></label>`:''}`:`<button class="go" data-notifon>🔔 Attiva le notifiche</button><p class="note">Ti avviso all’ora del promemoria se non hai ancora fatto pratica, e se vuoi ogni mattina ricevi la frase del giorno.</p>`}
+setInterval(()=>{if(S.notif&&S.mon&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){const [mh,mm2]=(S.morning||'08:00').split(':').map(Number),n=new Date(),t=today();if(n.getHours()*60+n.getMinutes()>=mh*60+mm2&&n.getHours()<12&&S.monDay!==t){const p=dailyPhrase();if(p){S.monDay=t;save();navigator.serviceWorker.ready.then(r=>r.showNotification('Frase del giorno',{body:p[0]+'\n'+p[1],icon:'icon-192.png',tag:'parla-phrase',data:{url:'./?a=phrase&p='+encodeURIComponent(p[0])+'&t='+encodeURIComponent(p[1])}})).catch(()=>{})}}}if(!S.notif||!('Notification' in window)||Notification.permission!=='granted')return;const [hh,mm]=(S.remind||'19:00').split(':').map(Number),n=new Date(),t=today();if(n.getHours()*60+n.getMinutes()>=hh*60+mm&&!(S.act&&S.act[t])&&S.notifDay!==t&&document.hidden){S.notifDay=t;save();navigator.serviceWorker.ready.then(r=>r.showNotification('È ora di parlare!',{body:`${tc().name} ti aspetta: bastano 5 minuti.`,icon:'icon-192.png',tag:'parla-remind',data:{url:'./?a=lesson'}})).catch(()=>{})}},60000);
 /* ---- 14. tema e testo ---- */
 function applyLook(){const th=S.theme||'auto';document.documentElement.style.colorScheme=th==='auto'?'light dark':th;const z=+S.zoom||1;document.body.style.zoom=z===1?'':z;const m=document.querySelector('meta[name=theme-color]');if(m&&th!=='auto')m.content=th==='dark'?'#0D1525':'#F4F6FA'}
+document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-mon-chk]')){S.mon=t.checked;S.morning=S.morning||'08:00';save();swMeta();renderNotif()}else if(t.id==='o-morning'){S.morning=t.value||'08:00';save();swMeta()}});
 document.addEventListener('input',e=>{const id=e.target.id;if(id!=='dic-f'&&id!=='vf')return;if(id==='dic-f')XV.f=e.target.value;else XV.vf=e.target.value;const pos=e.target.selectionStart;renderX();const n=$(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
 /* ---- 12. scorciatoie ---- */
-function runShortcut(){const a=new URLSearchParams(location.search).get('a');if(!a||!S.onb)return;history.replaceState(null,'',location.pathname);
- setTimeout(()=>{if(a==='lesson'){go('home');const b=document.querySelector('[data-lesson]');if(b)b.click()}else if(a==='parla')go('parla');else if(a==='review'){go('parole');const b=document.querySelector('[data-review]');if(b&&!b.disabled)b.click()}else if(XT[a])openX(a)},300)}
+function runShortcut(){const qp=new URLSearchParams(location.search),a=qp.get('a');if(!a||!S.onb)return;history.replaceState(null,'',location.pathname);
+ setTimeout(()=>{if(a==='phrase'){go('home');const pp=qp.get('p');if(pp){openRepeat(pp,qp.get('t')||'');say(pp,S.lang,0.9)}}else if(a==='lesson'){go('home');const b=document.querySelector('[data-lesson]');if(b)b.click()}else if(a==='parla')go('parla');else if(a==='review'){go('parole');const b=document.querySelector('[data-review]');if(b&&!b.disabled)b.click()}else if(XT[a])openX(a)},300)}
 
 checkBadges(true);localSave();loadImgs();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();applyLook();go('home');if(!S.onb)showOnb();setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),450)}},350);runShortcut();if(S.notif)swMeta();
 let deferred=null;

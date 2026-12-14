@@ -1,6 +1,6 @@
 // Parla by OBTEC - service worker.
 // Prima prova internet (così vedi sempre l'ultima versione), se non c'è usa la copia salvata (funziona offline).
-const CACHE = 'parla-v23';
+const CACHE = 'parla-v24';
 const FILES = ['./', './index.html', './data.js', './phon.js', './extra.js', './privacy.html', './termini.html', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './tutors/emma.jpg', './tutors/jack.jpg', './tutors/sophie.jpg', './tutors/lucas.jpg', './tutors/christophe.jpg', './tutors/nadege.jpg', './tutors/finn.jpg'];
 
 self.addEventListener('install', e => {
@@ -39,7 +39,15 @@ async function maybeRemind() {
   m.shown = t; await setMeta(m);
   await self.registration.showNotification('È ora di parlare!', { body: (m.tutor || 'Il tuo tutor') + ' ti aspetta: bastano 5 minuti' + (m.name ? ', ' + m.name : '') + '.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'parla-remind', data: { url: './?a=lesson' } });
 }
-self.addEventListener('periodicsync', e => { if (e.tag === 'parla-remind') e.waitUntil(maybeRemind()); });
+async function maybeMorning() {
+  const m = await getMeta(); if (!m || !m.on || !m.mon || !m.phrases || !m.phrases.length) return;
+  const [hh, mm] = String(m.morning || '08:00').split(':').map(Number), n = new Date(), t = day();
+  if (n.getHours() * 60 + n.getMinutes() < hh * 60 + mm || n.getHours() >= 12 || m.mshown === t) return;
+  const idx = Math.max(0, Math.min(m.phrases.length - 1, Math.floor(Date.now() / 864e5) - (m.pday || 0)));
+  const p = m.phrases[idx]; m.mshown = t; await setMeta(m);
+  await self.registration.showNotification('Frase del giorno', { body: p[0] + '\n' + p[1], icon: 'icon-192.png', badge: 'icon-192.png', tag: 'parla-phrase', data: { url: './?a=phrase&p=' + encodeURIComponent(p[0]) + '&t=' + encodeURIComponent(p[1]) } });
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'parla-remind') e.waitUntil(maybeMorning().then(maybeRemind)); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || './';
