@@ -1,6 +1,7 @@
 // Parla by OBTEC - service worker.
-// Prima prova internet (così vedi sempre l'ultima versione), se non c'è usa la copia salvata (funziona offline).
-const CACHE = 'parla-v28';
+// Apre subito con la copia salvata (veloce e offline) e intanto controlla gli aggiornamenti in background.
+// Quando c'è una versione nuova, il service worker cambia e l'app si ricarica da sola una volta.
+const CACHE = 'parla-v29';
 const FILES = ['./', './index.html', './data.js', './phon.js', './extra.js', './privacy.html', './termini.html', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './tutors/emma.jpg', './tutors/jack.jpg', './tutors/sophie.jpg', './tutors/lucas.jpg', './tutors/christophe.jpg', './tutors/nadege.jpg', './tutors/finn.jpg'];
 
 self.addEventListener('install', e => {
@@ -8,21 +9,25 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONTS && k !== 'parla-meta').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+const FONTS = 'parla-fonts';
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // le chiamate al tutor AI non passano dalla cache
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET') return;
+  // caratteri Google: salvati una volta e poi sempre dalla memoria
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.open(FONTS).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; })));
+    return;
+  }
+  if (url.origin !== location.origin) return; // le chiamate al tutor AI non passano dalla cache
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    try {
-      const r = await fetch(e.request, {cache: 'no-cache'});
-      if (r.ok) c.put(e.request, r.clone());
-      return r;
-    } catch (err) {
-      return (await c.match(e.request, {ignoreSearch: true})) || (await c.match('./index.html'));
-    }
+    const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' });
+    const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
+    if (hit) { e.waitUntil(net); return hit; }
+    return (await net) || (await c.match('./index.html')) || Response.error();
   })());
 });
 

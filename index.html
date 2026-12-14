@@ -6,7 +6,7 @@
 <title>Parla – inglese per italiani</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B0B14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parla">
 <style>
@@ -752,6 +752,20 @@ h1,h2,h3,.ptx b,.lt,.hi,.goldc b,.htx b{font-family:var(--fh)}
 .banner{background:var(--accs);border:1px solid rgba(168,85,247,.3);border-radius:22px}
 @media (prefers-reduced-motion:reduce){.parlaora.pulse .pmic,.gbar i,.mbar i,.gbar i::after{animation:none}}
 .phead{background:var(--grad)!important;box-shadow:0 16px 36px rgba(124,58,237,.3)}
+
+/* ---- velocità: effetti più leggeri per i telefoni ---- */
+.top,.nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.top{background:light-dark(#F6F4FC,#0B0B14)!important}
+.nav{background:light-dark(#FFFFFF,#191928)!important;box-shadow:0 6px 18px rgba(0,0,0,.28)!important}
+:root{--sh:light-dark(0 4px 14px rgba(40,20,90,.06),0 4px 14px rgba(0,0,0,.28))}
+.hero{box-shadow:0 10px 24px rgba(124,58,237,.22)}.parlaora{box-shadow:0 10px 22px rgba(124,58,237,.3)!important}
+.goldc{box-shadow:0 10px 22px rgba(245,158,11,.22)}.neon{box-shadow:0 6px 16px rgba(124,58,237,.14)}
+.nic{box-shadow:inset 0 0 0 1px rgba(168,85,247,.5)}
+.parlaora.pulse .pmic{animation:none;position:relative}
+.parlaora.pulse .pmic::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:ring 2.4s ease-out infinite;will-change:transform,opacity}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.55);opacity:0}}
+.gbar i::after{animation:shine 1.6s .9s ease-in-out 1 both}
+@media (prefers-reduced-motion:reduce){.parlaora.pulse .pmic::before{animation:none;opacity:0}}
 </style>
 <input type="file" id="photofile" accept="image/*" class="hide">
 <div class="sheetbg hide" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -1050,7 +1064,7 @@ function renderHome0(){const h=$('v-home');
  const st=S.plan.start||today(),day=Math.max(1,Math.min(30,Math.floor((new Date(today()+'T12:00')-new Date(st+'T12:00'))/864e5)+1)),wd=now.getDay(),wk=weekStats(),sn=streakN();
  h.innerHTML=`<div class="hello"><h2 class="hi">Ciao${S.name?' <span>'+esc(S.name.toUpperCase())+'</span>':''}</h2><p>Oggi facciamo ${g} minuti?</p></div>
  ${late&&m<g?`<div class="banner"><span>Hai 5 minuti? Facciamo 2 frasi insieme.</span><button data-lesson>Iniziamo</button></div>`:''}
- <button class="hero" data-tutpick>${(()=>{const p=tp(),src=p.src||(p.hero&&IMG[p.hero])||tPhoto(p);return src?`<img src="${src}" alt="${esc(tc().name)}">`:`<div class="hsvg">${avatarSVG(Object.assign({},p,{m:tc().m}))}</div>`})()}<div class="htx"><b>${esc(tc().name)}</b><span>Il tuo tutor di ${esc(LN())}${isEN()?' · '+(ACC[tc().accent]||ACC.us)[0].toLowerCase():''}</span></div><span class="hchg">Cambia</span></button>
+ <button class="hero" data-tutpick>${(()=>{const p=tp(),src=p.src||(p.hero&&IMG[p.hero])||tPhoto(p);return src?`<img src="${src}" alt="${esc(tc().name)}" fetchpriority="high" decoding="async">`:`<div class="hsvg">${avatarSVG(Object.assign({},p,{m:tc().m}))}</div>`})()}<div class="htx"><b>${esc(tc().name)}</b><span>Il tuo tutor di ${esc(LN())}${isEN()?' · '+(ACC[tc().accent]||ACC.us)[0].toLowerCase():''}</span></div><span class="hchg">Cambia</span></button>
  ${['en','fr'].includes(S.lang)&&!tPhoto(tp())?`<button class="ln" data-genopen>Crea le foto di Jemima e Ruth</button>`:''}
  <button class="parlaora pulse" data-parlaora><span class="pmic"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></span><span class="ptx"><b>Parla ora</b><small>Chiacchiera a voce con ${esc(tc().name)}</small></span></button>
  <div class="goalc ${m>=g?'ok':''}"><div class="goalr"><span>Obiettivo di oggi</span><b>${Math.min(m,g)} di ${g} minuti${m>=g?' – Fatto!':''}</b></div><div class="gbar"><i style="--w:${pc}%"></i></div><p>${m>=g?'Completato! Hai raggiunto il tuo obiettivo quotidiano 🎉':`Ancora ${g-m} ${g-m===1?'minuto':'minuti'}: parla, ripassa o fai la lezione.`}</p></div>
@@ -2253,7 +2267,7 @@ document.addEventListener('input',e=>{const id=e.target.id;if(id!=='dic-f'&&id!=
 function runShortcut(){const qp=new URLSearchParams(location.search),a=qp.get('a');if(!a||!S.onb)return;history.replaceState(null,'',location.pathname);
  setTimeout(()=>{if(a==='phrase'){go('home');const pp=qp.get('p');if(pp){openRepeat(pp,qp.get('t')||'');say(pp,S.lang,0.9)}}else if(a==='lesson'){go('home');const b=document.querySelector('[data-lesson]');if(b)b.click()}else if(a==='parla')go('parla');else if(a==='review'){go('parole');const b=document.querySelector('[data-review]');if(b&&!b.disabled)b.click()}else if(XT[a])openX(a)},300)}
 
-checkBadges(true);localSave();loadImgs();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();applyLook();go('home');if(!S.onb)showOnb();setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),450)}},350);runShortcut();if(S.notif)swMeta();
+checkBadges(true);localSave();loadImgs();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();applyLook();go('home');if(!S.onb)showOnb();setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),300)}},0);runShortcut();if(S.notif)swMeta();
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').classList.remove('hide')});
 $('inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').classList.add('hide')});
