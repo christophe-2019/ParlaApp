@@ -205,6 +205,18 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:600}label.chk inp
 .carv{min-height:70vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px}
 .carit{font-size:28px;font-weight:700;margin:0;line-height:1.25}.carln{font-size:30px;font-weight:800;color:var(--acc);margin:0;line-height:1.25}.carln.hid{visibility:hidden}
 .carstop{width:min(100%,360px);min-height:96px;border-radius:999px;background:var(--ko);color:#fff;font-size:26px;font-weight:800}
+
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tri{position:relative;min-height:108px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:grid;align-content:start;justify-items:start;gap:2px;padding:12px;text-align:left;color:var(--ink)}
+.tri .ti{font-size:26px;line-height:1.1;margin-bottom:4px}.tri b{font-size:15px}.tri small{font-size:12.5px;color:var(--mute);line-height:1.2}
+.tri .badge{position:absolute;top:10px;right:10px}.tri .bar.thin{width:100%;margin-top:6px}
+.tri:disabled{opacity:.6}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:600px){.tgrid{grid-template-columns:repeat(4,1fr)}}
+.tl{min-height:96px;border-radius:20px;background:var(--card);border:1px solid var(--line);display:grid;justify-items:center;align-content:center;gap:6px;padding:10px 6px;text-align:center;color:var(--ink)}
+.tl .ti{font-size:28px;line-height:1}.tl b{font-size:13.5px;line-height:1.2;font-weight:700}
+.tl:active,.tri:active{transform:scale(.97)}
+.toolh{margin:22px 2px 10px;font-size:17px}
 </style>
 </head>
 <body>
@@ -951,7 +963,7 @@ const IC={
  week:'<path d="M4 20V11h4v9zm6 0V4h4v16zm6 0v-7h4v7z"/>'};
 const ico=k=>`<span class="ri"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">${IC[k]}</svg></span>`;
 const chev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 6l6 6-6 6-1.4-1.4L12.2 12 7.6 7.4z"/></svg>';
-function renderHome(){renderHome0();if(H.view!=='lesson')$('v-home').insertAdjacentHTML('beforeend',toolsHTML())}
+function renderHome(){renderHome0()}
 function renderHome0(){const h=$('v-home');
  if(H.view==='lesson'){renderLesson();return}
  const m=minsToday(),g=+S.plan.mins||10,pc=Math.min(100,m/g*100),done=!!S.lesson[today()],due=dueList().length,[hh,mm]=(S.remind||'19:00').split(':').map(Number),now=new Date(),late=now.getHours()*60+now.getMinutes()>=hh*60+mm;
@@ -964,15 +976,12 @@ function renderHome0(){const h=$('v-home');
  <div class="today"><div class="tstreak"><b>🔥 ${sn}</b><span>${sn===1?'giorno di fila':'giorni di fila'}</span></div><div class="tmin ${m>=g?'ok':''}"><div class="tminr"><b>${Math.min(m,g)} di ${g} minuti</b><span>${m>=g?'Fatto!':'oggi'}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div></div>
  <div class="lessoncard ${done?'done':''}"><span class="lk">Obiettivo di oggi</span><p class="lt">Impara <mark>5 frasi</mark> ${GOALTXT[S.plan.goal]}</p>
   <button class="${done?'ln':'dk'}" data-lesson>${done?'Fatto ✓  Rifai la lezione':'Inizia la lezione, 5 minuti'}</button></div>
- <div class="list">
-  <button class="lrow" data-review ${due?'':'disabled'}>${ico('rev')}<span class="rt"><b>Ripasso</b><small>${due?`${due} ${due===1?'frase ti aspetta':'frasi ti aspettano'}`:'Niente da ripassare oggi'}</small></span>${due?`<span class="badge">${due}</span>`:''}${chev}</button>
-  <button class="lrow" data-write>${ico('pen')}<span class="rt"><b>Scrivi con me</b><small>Email e messaggi in ${esc(LN())} per clienti e fornitori</small></span>${chev}</button>
-  <button class="lrow" data-story>${ico('head')}<span class="rt"><b>Storie da ascoltare</b><small>Allena l'orecchio, con 3 domande</small></span>${chev}</button>
-  <button class="lrow" data-photo>${ico('cam')}<span class="rt"><b>Fotografa e capisci</b><small>Manuali, etichette, mail in ${esc(LN())}</small></span>${chev}</button>
-  ${isEN()?`<button class="lrow" data-errori>${ico('err')}<span class="rt"><b>Errori da evitare</b><small>I 10 errori tipici degli italiani</small></span>${chev}</button>`:''}
-  <button class="lrow" data-go="prog">${ico('plan')}<span class="rt"><b>Il tuo piano: giorno ${day} di 30</b><small>${esc(LANGS[S.lang].lang)} ${GOALTXT[S.plan.goal]}, livello ${esc(LVL[S.level])}</small><span class="bar thin"><i style="width:${day/30*100}%"></i></span></span>${chev}</button>
-  ${wd===0||wd===1?`<button class="lrow" data-go="prog">${ico('week')}<span class="rt"><b>La tua settimana</b><small>${wk.ph} frasi imparate, ${wk.said} frasi dette, ${wk.min} minuti</small></span>${chev}</button>`:''}
- </div>`}
+ <div class="trio">
+  <button class="tri" data-review ${due?'':'disabled'}><span class="ti">🔁</span><b>Ripasso</b><small>${due?due+' da fare':'Tutto fatto'}</small>${due?`<span class="badge">${due}</span>`:''}</button>
+  <button class="tri" data-x="plan"><span class="ti">🗓️</span><b>Il mio piano</b><small>Giorno ${day} di 30</small><span class="bar thin"><i style="width:${day/30*100}%"></i></span></button>
+  <button class="tri" data-go="prog"><span class="ti">📊</span><b>Settimana</b><small>${wk.ph} frasi · ${wk.min} min</small></button>
+ </div>
+ ${homeTools()} </div>`}
 function startLesson(){const pool=lessonPool(),known=S.srs[S.lang];let items=shuffle(pool.filter(x=>!known[x[0]])).slice(0,5);if(items.length<5)items=items.concat(shuffle(pool.filter(x=>!items.includes(x))).slice(0,5-items.length));
  H={view:'lesson',items,step:'learn',i:0};go('home')}
 function renderLesson(){const h=$('v-home'),L=H;
@@ -1806,6 +1815,16 @@ const X=window.PARLA_X||{},LI={it:0,en:1,fr:2,es:3,de:4};
 let XV={v:'menu',from:'home'};
 const XT={plan:['🗓️','Il mio piano','Si adatta ogni settimana'],car:['🚗','Ripeti in auto','Mani libere, a voce'],hw:['✍️','Scrittura a mano','Fotografa il foglio, ti correggo'],pod:['🎧','Podcast del giorno','5 minuti da ascoltare'],dlg:['👥','Dialoghi tra tutor','Ascolta e fai una parte'],gl:['📄','Glossario dai documenti','PDF, foto o testo di lavoro'],cam:['📷','Cos’è questo?','Inquadra un oggetto: 5 lingue'],plc:['🖥️','PLC in English','Siemens e Omron'],course:['🎓','Corso a livelli','Da A1 a B2, con certificato'],diary:['🎙️','Diario vocale','1 minuto al giorno, ti correggo'],tr:['🔁','Traduttore','Parli italiano, traduco a voce'],dict:['✍️','Dettato','Ascolta e scrivi'],video:['🎬','Video e canzoni','Da un link YouTube'],verbs:['📘','Verbi irregolari','Tabella, audio e quiz'],fc:['🖼️','Flashcard con immagini','Le tue frasi con un disegno'],dic:['🧰','Dizionario di officina','5 lingue, con audio'],tpl:['📧','Modelli di email','Rapporti, ricambi, ordini'],sims:['🏭','Simulazioni di lavoro','Colloquio, fornitore, guasto…'],board:['🏆','Classifica','La settimana tua e degli altri'],kids:['🧸','Giochi per bambini','Colori, numeri, animali']};
 function openX(v,extra){XV=Object.assign({v,from:view==='x'?XV.from:view},extra||{});go('x')}
+
+function homeTools(){const T=(k,e,n,attr)=>`<button class="tl" ${attr||`data-x="${k}"`}><span class="ti">${e}</span><b>${n}</b></button>`,dp=dailyPhrase();
+ const G=[
+  ['Ascolta e parla',[T('pod','🎧','Podcast del giorno'),T('dlg','👥','Dialoghi tra tutor'),T('car','🚗','Ripeti in auto'),T('','📖','Storie da ascoltare','data-story'),T('diary','🎙️','Diario vocale'),T('','🔤','Alfabeto e suoni','data-abc')]],
+  ['Studia',[T('course','🎓','Corso A1–B2'),T('verbs','📘','Verbi irregolari'),T('fc','🖼️','Flashcard'),T('video','🎬','Video e canzoni'),...(isEN()?[T('','⚠️','Errori da evitare','data-errori')]:[])]],
+  ['Scrivi e leggi',[T('','✉️','Scrivi con me','data-write'),T('hw','📝','Scrittura a mano'),T('dict','✍️','Dettato'),T('','📸','Fotografa e capisci','data-photo'),T('gl','📄','Glossario dai documenti')]],
+  ['Lavoro',[T('sims','🏭','Simulazioni di lavoro'),T('plc','🖥️','PLC in English'),T('dic','🧰','Dizionario officina'),T('tpl','📧','Modelli di email'),T('tr','🔁','Traduttore'),T('cam','📷','Cos’è questo?')]],
+  ['Altro',[T('board','🏆','Classifica'),...(S.kids?[T('kids','🧸','Giochi bambini')]:[]),...(isAdmin()?[T('admin','📈','Pannello OBTEC')]:[]),T('help','❓','Guida e FAQ')]]];
+ return`${dp?`<button class="dphr" data-x="plan"><span class="note">Frase del giorno</span><b>${esc(dp[0])}</b><span>${esc(dp[1])}</span></button>`:''}
+ ${G.map(([t,a])=>`<h3 class="toolh">${t}</h3><div class="tgrid">${a.join('')}</div>`).join('')}`}
 function toolsHTML(){const keys=['plan','car','pod','dlg','hw','course','diary','tr','plc','cam','gl','sims','dic','dict','video','verbs','fc','tpl','board'];if(S.kids)keys.unshift('kids');if(isAdmin())keys.push('admin');
  const dp=dailyPhrase();return`${dp?`<button class="dphr" data-x="plan"><span class="note">Frase del giorno · il tuo piano</span><b>${esc(dp[0])}</b><span>${esc(dp[1])}</span></button>`:''}<h3 class="toolh">Strumenti</h3><div class="tools">${keys.map(k=>{const t=k==='admin'?['📈','Pannello OBTEC','Utenti dell’app']:XT[k];return`<button class="tool" data-x="${k}"><span class="ti">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></button>`}).join('')}</div>`}
 const xback=()=>`<button class="back" data-xback>← Indietro</button>`;
@@ -1815,7 +1834,7 @@ function quizHTML(Q,key){if(!Q||!Q.length)return'';const st=XV[key]||(XV[key]={i
 function normQ(a){return(Array.isArray(a)?a:[]).map(q=>({q:String(q.q||''),o:(q.o||q.options||[]).map(String).slice(0,4),a:+(q.a??q.answer??0)})).filter(q=>q.q&&q.o.length>=2)}
 const normP=a=>(Array.isArray(a)?a:[]).map(x=>Array.isArray(x)?[String(x[0]||''),String(x[1]||'')]:[String(x.t||x.text||''),String(x.it||x.tr||'')]).filter(x=>x[0]);
 function renderX(){const v=$('v-x');let h='';
- try{h=({menu:()=>toolsHTML(),plan:planHTML,errs:errsHTML,hw:hwHTML,car:carHTML,help:helpHTML,about:aboutHTML,pod:podHTML,dlg:dlgHTML,gl:glHTML,cam:camHTML,plc:plcHTML,course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
+ try{h=({menu:()=>homeTools(),plan:planHTML,errs:errsHTML,hw:hwHTML,car:carHTML,help:helpHTML,about:aboutHTML,pod:podHTML,dlg:dlgHTML,gl:glHTML,cam:camHTML,plc:plcHTML,course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
  v.innerHTML=xback()+h}
 /* ---- 1. corso ---- */
 const CLV=['A1','A2','B1','B2'];
