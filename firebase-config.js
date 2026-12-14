@@ -14,3 +14,6 @@ window.PARLA_FIREBASE = {
   appId: "..."
 };
 */
+
+// Contatto pubblico di OBTEC per "Scrivi a OBTEC" e "Segnala un problema" (lascia vuoto per nascondere i pulsanti).
+window.PARLA_CONTACT = '';

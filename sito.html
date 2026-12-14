@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parla by OBTEC – impara le lingue parlando con un tutor AI</title>
+<meta name="description" content="Inglese, francese, spagnolo, tedesco e italiano: parli con un tutor AI che ti ascolta e ti corregge. Pensata per chi lavora, anche in officina.">
+<meta property="og:title" content="Parla by OBTEC">
+<meta property="og:description" content="Impara le lingue parlando con un tutor AI. Gratis, sul telefono e sul PC.">
+<meta property="og:image" content="shots/home.jpg">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#16123A;--mute:#5E5A7A;--acc:#6B3DF5;--acc2:#3B1FA8;--paper:#FAF8FF;--line:#E6E1F7;--mint:#0E9F6E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
+.brand img{width:40px;height:40px;border-radius:11px}
+.brand small{font-weight:600;color:var(--mute);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 10px 26px rgba(107,61,245,.3)}
+.btn.alt{background:#fff;color:var(--acc);box-shadow:none;border:2px solid var(--line)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:40px 0 70px}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.03em;margin:0 0 18px}
+.hero p{font-size:20px;color:var(--mute);max-width:30ch;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.langs{display:flex;gap:8px;margin-top:26px;font-size:28px}
+.stage{position:relative;height:560px}
+.phone{position:absolute;width:260px;border-radius:38px;overflow:hidden;border:8px solid #16123A;background:#16123A;box-shadow:0 30px 60px rgba(22,18,58,.28)}
+.phone img{display:block;width:100%}
+.p1{right:120px;top:20px;transform:rotate(-5deg);z-index:2}
+.p2{right:0;top:70px;transform:rotate(5deg)}
+.band{background:var(--ink);color:#fff;padding:70px 0}
+.band h2,.sec h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;line-height:1.1;margin:0 0 12px}
+.band p.lead{color:#C9C3EE;max-width:52ch;font-size:19px;margin:0 0 34px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px}
+.feat b{display:block;font-size:18px;margin:8px 0 4px}.feat span{color:#C9C3EE;font-size:15px}
+.feat i{font-style:normal;font-size:30px}
+.sec{padding:70px 0}
+.gallery{display:flex;gap:18px;overflow-x:auto;padding:10px 4px 24px;scroll-snap-type:x mandatory}
+.gallery figure{margin:0;flex:0 0 230px;scroll-snap-align:start}
+.gallery img{width:230px;border-radius:28px;border:6px solid var(--ink);display:block}
+.gallery figcaption{font-weight:700;margin-top:10px;font-size:15px}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.work ul{padding:0;list-style:none;margin:0;display:grid;gap:12px}
+.work li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.work li b{display:block}
+.work li span{color:var(--mute);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px}
+.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;margin-bottom:10px}
+.final{text-align:center;background:linear-gradient(160deg,var(--acc),var(--acc2));color:#fff;border-radius:34px;padding:56px 24px;margin:0 0 60px}
+.final p{color:#E3DCFF;font-size:19px;margin:0 0 24px}
+.final .btn{background:#fff;color:var(--acc)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+footer a{color:var(--mute)}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:10px}.stage{height:440px}.phone{width:200px}.p1{right:auto;left:4%}.p2{right:4%}.feat,.steps,.work{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="sito.html"><img src="icon-192.png" alt=""><span>Parla <small>by OBTEC</small></span></a><a class="btn alt" href="./">Apri l’app</a></header>
+
+<section class="hero">
+ <div>
+  <h1>Parla una lingua straniera. Anche al lavoro.</h1>
+  <p>Un tutor AI che ti ascolta, ti risponde a voce e ti corregge con calma. Cinque minuti al giorno, dal telefono.</p>
+  <div class="cta"><a class="btn" href="./">Inizia gratis</a><a class="btn alt" href="#come">Come si installa</a></div>
+  <div class="langs" aria-label="Lingue disponibili">🇬🇧 🇫🇷 🇪🇸 🇩🇪 🇮🇹</div>
+ </div>
+ <div class="stage" aria-hidden="true">
+  <div class="phone p1"><img src="shots/home.jpg" alt=""></div>
+  <div class="phone p2"><img src="shots/call.jpg" alt=""></div>
+ </div>
+</section>
+</div>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Si impara parlando</h2>
+  <p class="lead">Niente liste infinite di parole: conversazioni vere, con un tutor che ha un volto, una voce e un carattere.</p>
+  <div class="feat">
+   <div><i>🎙️</i><b>Videochiamata con il tutor</b><span>Parli al microfono, il tutor risponde con voce naturale e corregge gli errori uno alla volta.</span></div>
+   <div><i>🗣️</i><b>Pronuncia con voto</b><span>Ripeti la frase: ricevi un voto da 1 a 100 e vedi in rosso le parole da sistemare.</span></div>
+   <div><i>🔤</i><b>Alfabeto e suoni</b><span>Simboli fonetici, coppie minime, accento delle parole e trascrizione di qualsiasi frase.</span></div>
+   <div><i>🎧</i><b>Podcast del giorno</b><span>Cinque minuti da ascoltare in auto, creati per il tuo livello.</span></div>
+   <div><i>🎓</i><b>Corso A1–B2</b><span>Unità brevi con quiz e certificato alla fine di ogni livello.</span></div>
+   <div><i>🔁</i><b>Traduttore a voce</b><span>Tu parli italiano, il cliente sente la sua lingua. E viceversa.</span></div>
+  </div>
+ </div>
+</section>
+
+<div class="wrap">
+<section class="sec">
+ <h2>Com’è fatta</h2>
+ <div class="gallery">
+  <figure><img src="shots/welcome.jpg" alt="Schermata di benvenuto con i tutor" loading="lazy"><figcaption>Scegli lingua e obiettivi</figcaption></figure>
+  <figure><img src="shots/home.jpg" alt="Home con il tutor scelto" loading="lazy"><figcaption>Il tuo tutor ogni giorno</figcaption></figure>
+  <figure><img src="shots/call.jpg" alt="Videochiamata con il tutor" loading="lazy"><figcaption>Parli a voce</figcaption></figure>
+  <figure><img src="shots/practice.jpg" alt="Pratica con simulazioni di lavoro" loading="lazy"><figcaption>Situazioni di lavoro</figcaption></figure>
+  <figure><img src="shots/sounds.jpg" alt="Suoni fonetici" loading="lazy"><figcaption>Suoni e fonetica</figcaption></figure>
+  <figure><img src="shots/plc.jpg" alt="PLC in English" loading="lazy"><figcaption>PLC in English</figcaption></figure>
+ </div>
+</section>
+
+<section class="sec work">
+ <div>
+  <h2>Pensata per chi lavora</h2>
+  <p style="color:var(--mute);font-size:19px">Officina, cantiere, automazione, assistenza: le frasi che servono davvero, con le parole tecniche giuste.</p>
+ </div>
+ <ul>
+  <li><b>Simulazioni di lavoro</b><span>Colloquio tecnico, telefonata al fornitore, spiegare un guasto al cliente.</span></li>
+  <li><b>Dizionario di officina in 5 lingue</b><span>Attrezzi, materiali, elettrico, PLC e sicurezza, con l’audio.</span></li>
+  <li><b>PLC in English</b><span>Siemens e Omron: vocabolario, comandi del software e frasi per l’assistenza.</span></li>
+  <li><b>Glossario dai tuoi manuali</b><span>Carichi un PDF o una foto, ottieni i termini tecnici da ripassare.</span></li>
+ </ul>
+</section>
+
+<section class="sec" id="come">
+ <h2>Si installa in un minuto</h2>
+ <div class="steps">
+  <div><b>Apri l’app</b><p style="margin:4px 0 0;color:var(--mute)">Dal telefono o dal PC, con Chrome o Safari.</p></div>
+  <div><b>Installala</b><p style="margin:4px 0 0;color:var(--mute)">Android e PC: menu → Installa app. iPhone: Condividi → Aggiungi a schermata Home.</p></div>
+  <div><b>Attiva il tutor</b><p style="margin:4px 0 0;color:var(--mute)">Crea una chiave gratuita Google Gemini e incollala nel Profilo.</p></div>
+ </div>
+</section>
+
+<section class="final">
+ <h2>Il primo passo dura cinque minuti</h2>
+ <p>Scegli il tuo tutor e di’ la tua prima frase.</p>
+ <a class="btn" href="./">Apri Parla</a>
+</section>
+
+<footer><span>© 2026 OBTEC · Parla</span><span><a href="privacy.html">Privacy</a> · <a href="termini.html">Condizioni d’uso</a></span></footer>
+</div>
+</body>
+</html>

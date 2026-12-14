@@ -189,9 +189,20 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:600}label.chk inp
 .go.sm{min-height:40px;font-size:15px;padding:0 14px}
 .camimg{width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin:10px 0}
 .yt-link{display:grid;place-items:center;text-decoration:none;margin-top:10px}
+
+/* ---- professionale ---- */
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-content:center;justify-items:center;gap:6px;background:linear-gradient(160deg,#6B3DF5,#3B1FA8);color:#fff;transition:opacity .4s ease}
+#splash img{width:96px;height:96px;border-radius:26px;box-shadow:0 16px 40px rgba(0,0,0,.3)}#splash b{font-size:34px;margin-top:10px}#splash span{opacity:.8;font-weight:600}
+#splash.out{opacity:0;pointer-events:none}
+.about{display:grid;justify-items:center;text-align:center;gap:4px;margin:6px 0 14px}.about img{width:84px;height:84px;border-radius:22px}.about h2{margin:8px 0 0}
+.lnk{min-height:40px;display:inline-grid;place-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.danger{color:var(--ko)!important;border-color:var(--ko)!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<div id="splash" role="presentation"><img src="icon-192.png" alt=""><b>Parla</b><span>by OBTEC</span></div>
 <style>
 .top{background:var(--deep);color:#fff;padding:max(10px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 .top h1{font-size:24px}.top small{opacity:.7;font-size:12px;font-weight:700}
@@ -370,6 +381,10 @@ button.card{text-align:left;min-height:0}
     <div class="row"><button class="ln" id="expbtn">Salva backup</button><button class="ln" id="impbtn">Carica backup</button></div>
     <input type="file" id="impfile" accept=".json,application/json" class="hide">
     <p class="note" id="bknote">I progressi si salvano da soli su questo telefono. Per cambiare telefono salva il backup e caricalo sul nuovo.</p>
+    <h3>Informazioni e assistenza</h3>
+    <div class="row"><button class="ln" data-x="help">Guida e FAQ</button><button class="ln" data-x="about">Informazioni</button></div>
+    <div class="row"><button class="ln" data-mail="bug">Segnala un problema</button><button class="ln" data-x="about">Cancella i miei dati</button></div>
+    <p class="note"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="termini.html" target="_blank" rel="noopener">Condizioni d’uso</a> · Parla by OBTEC</p>
     <h3>Installare l'app</h3>
     <button class="go hide" id="inst">Installa app</button>
     <p class="note">Android e PC: menu del browser → Installa app. iPhone: Safari → Condividi → Aggiungi a schermata Home.</p>
@@ -377,13 +392,13 @@ button.card{text-align:left;min-height:0}
 </section>
 </main>
 
-<button class="fab" data-parlaora id="fab"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>Inizia a parlare</button>
+<button class="fab" data-parlaora id="fab" aria-label="Inizia a parlare"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>Inizia a parlare</button>
 <nav class="nav" aria-label="Schermate">
-  <button data-go="home" aria-current="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Lezioni</button>
-  <button data-go="scen"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.3 1.2 4.4 3.2 5.8L4.5 21l4.4-2.5c1 .3 2 .5 3.1.5 5.5 0 10-3.6 10-8s-4.5-8-10-8zM7.5 12.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Pratica</button>
-  <button data-go="parole"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm0 15a1 1 0 0 0 0 2h12v-2zm3-11v2h7V6zm0 4v2h5v-2z"/></svg>Parole</button>
-  <button data-go="prog"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17l6-6 4 4 7-7 1.4 1.4L13 17.8l-4-4-4.6 4.6zM15 6h6v6h-2V9.4z"/></svg>Progressi</button>
-  <button data-go="set"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>Profilo</button>
+  <button data-go="home" aria-current="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Lezioni</button>
+  <button data-go="scen"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.3 1.2 4.4 3.2 5.8L4.5 21l4.4-2.5c1 .3 2 .5 3.1.5 5.5 0 10-3.6 10-8s-4.5-8-10-8zM7.5 12.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Pratica</button>
+  <button data-go="parole"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm0 15a1 1 0 0 0 0 2h12v-2zm3-11v2h7V6zm0 4v2h5v-2z"/></svg>Parole</button>
+  <button data-go="prog"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17l6-6 4 4 7-7 1.4 1.4L13 17.8l-4-4-4.6 4.6zM15 6h6v6h-2V9.4z"/></svg>Progressi</button>
+  <button data-go="set"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>Profilo</button>
 </nav>
 
 <style>
@@ -642,7 +657,7 @@ select,input[type=text],input[type=password],input[type=time]{border-radius:14px
 </style>
 <input type="file" id="photofile" accept="image/*" class="hide">
 <div class="sheetbg hide" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-<div class="toast hide" id="toast"></div>
+<div class="toast hide" id="toast" role="status" aria-live="polite"></div>
 <div class="streakov hide" id="streakov"><div class="sin">
   <div class="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD23F"/><stop offset="1" stop-color="#FF9A1F"/></linearGradient></defs><path fill="url(#fg)" d="M12.5 1.5c.6 3.2-1.2 5.2-2.6 6.9C8.4 10.2 6.5 12.3 6.5 15.4a5.5 5.5 0 0 0 11 0c0-2.5-1.3-4.3-2.3-5.4.1 1.6-.5 2.8-1.6 3.3 1-3.8-.2-8.1-1.1-11.8z"/></svg><b id="sk-n">1</b></div>
   <h2 id="sk-t">Sei fantastico!</h2><p>Allenati ogni giorno per non perdere la serie.</p>
@@ -1620,6 +1635,8 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.fr!=null){const p=PV.res&&PV.res.phrases[+D.fr];if(p)openRepeat(p[0],p[1]);return}
  if('fsave' in D){if(PV.res){PV.res.phrases.forEach(p=>addMine(p[0],p[1]||'—','Dalle foto'));PV.res.saved=true;toast('Frasi salvate in «Dalle foto».');renderParole()}return}
  if(D.x){openX(D.x);return}
+ if(D.mail){reportMail(D.mail);return}
+ if('wipe' in D){wipeAll();return}
  if('podmk' in D||'podnew' in D){if('podnew' in D){stopSpeech();XV.play=false;S.pod={}}podMake();return}
  if('podplay' in D){podPlay();return}
  if('podrst' in D){stopSpeech();XV.play=false;XV.pi=0;podPlay(0);return}
@@ -1784,7 +1801,7 @@ function quizHTML(Q,key){if(!Q||!Q.length)return'';const st=XV[key]||(XV[key]={i
 function normQ(a){return(Array.isArray(a)?a:[]).map(q=>({q:String(q.q||''),o:(q.o||q.options||[]).map(String).slice(0,4),a:+(q.a??q.answer??0)})).filter(q=>q.q&&q.o.length>=2)}
 const normP=a=>(Array.isArray(a)?a:[]).map(x=>Array.isArray(x)?[String(x[0]||''),String(x[1]||'')]:[String(x.t||x.text||''),String(x.it||x.tr||'')]).filter(x=>x[0]);
 function renderX(){const v=$('v-x');let h='';
- try{h=({menu:()=>toolsHTML(),pod:podHTML,dlg:dlgHTML,gl:glHTML,cam:camHTML,plc:plcHTML,course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
+ try{h=({menu:()=>toolsHTML(),help:helpHTML,about:aboutHTML,pod:podHTML,dlg:dlgHTML,gl:glHTML,cam:camHTML,plc:plcHTML,course:courseHTML,unit:unitHTML,dict:dictHTML,video:videoHTML,verbs:verbsHTML,fc:fcHTML,sims:simsHTML,dic:dicHTML,tpl:tplHTML,tr:trHTML,board:boardHTML,diary:diaryHTML,kids:kidsHTML,admin:adminHTML}[XV.v]||toolsHTML)()}catch(e){console.error(e);h='<p class="note">Qualcosa non va: torna indietro e riprova.</p>'}
  v.innerHTML=xback()+h}
 /* ---- 1. corso ---- */
 const CLV=['A1','A2','B1','B2'];
@@ -1986,6 +2003,40 @@ function plcHTML(){const P=X.PLC,t=XV.pt||'voc';if(XV.pq)return plcQuizHTML();
 function plcQuizHTML(){const z=XV.pq;if(z.i>=z.q.length)return`<div class="card done" style="justify-items:center;text-align:center"><b>Quiz PLC</b><span class="score">${z.ok}/${z.q.length}</span><button class="go" data-plq>Ancora</button><button class="ln" data-plqx>Torna</button></div>`;
  const q=z.q[z.i],a=z.a!=null;return`<h2>Quiz PLC</h2><div class="card"><span class="note">${z.i+1} di ${z.q.length} · ✓ ${z.ok}</span><span class="note">Come si dice in inglese?</span><b style="font-size:21px">${esc(q.it)}</b><div class="gopts one">${q.o.map((o,i)=>`<button class="gopt ${a?(i===q.c?'ok':i===z.a?'ko':''):''}" data-plqa="${i}">${esc(o)}</button>`).join('')}</div>${a?'<button class="go" data-plqn>Avanti</button>':''}</div>`}
 function plcQuiz(){const all=[...X.PLC.voc,...X.PLC.cmd,...X.PLC.phr];XV.pq={i:0,ok:0,a:null,q:shuffle(all).slice(0,10).map(x=>{const pool=all.filter(y=>y!==x&&(x[0].length>30)===(y[0].length>30)),o=shuffle([x[0],...shuffle(pool).slice(0,3).map(y=>y[0])]);return{it:x[1],o,c:o.indexOf(x[0])}})};renderX()}
+/* ---- professionale: info, guida, segnalazioni, cancellazione ---- */
+const APPV='2.0 · dicembre 2026',OBMAIL=()=>String(window.PARLA_CONTACT||'').trim();
+function errLog(m){try{const L=JSON.parse(localStorage.getItem('parla.err')||'[]');L.push(new Date().toISOString().slice(0,16)+' '+String(m).slice(0,300));localStorage.setItem('parla.err',JSON.stringify(L.slice(-15)))}catch(e){}}
+window.addEventListener('error',e=>errLog((e.message||'errore')+' @'+(e.lineno||'')));
+window.addEventListener('unhandledrejection',e=>errLog('promise: '+((e.reason&&e.reason.message)||e.reason)));
+function reportMail(kind){if(!OBMAIL()){toast('Contatto OBTEC non ancora configurato.');return}let L=[];try{L=JSON.parse(localStorage.getItem('parla.err')||'[]')}catch(e){}
+ const info=`\n\n---\nVersione: ${APPV}\nLingua: ${S.lang} · Livello: ${S.level} · AI: ${PVD}${APIKEY?' (chiave presente)':' (senza chiave)'}\nBrowser: ${navigator.userAgent}\nSchermo: ${screen.width}x${screen.height}\nInstallata: ${matchMedia('(display-mode: standalone)').matches?'sì':'no'}\nUltimi errori:\n${L.slice(-8).join('\n')||'nessuno'}`;
+ location.href='mailto:'+OBMAIL()+'?subject='+encodeURIComponent(kind==='bug'?'Parla – problema':'Parla – messaggio')+'&body='+encodeURIComponent(kind==='bug'?'Cosa stavi facendo e cosa è successo?\n\n'+info:'Ciao OBTEC,\n\n')}
+const FAQ=[
+ ['Come inizio?','In Home tocca la lezione di oggi o «Inizia a parlare»: bastano 5-10 minuti al giorno. Il tutor ti parla, tu rispondi a voce o scrivendo.'],
+ ['Perché serve una chiave API?','Il tutor AI usa un servizio di intelligenza artificiale. Crei una chiave gratis su aistudio.google.com (Gemini) e la incolli in Profilo → Tutor AI. Senza chiave funzionano lezioni, ripasso, alfabeto, suoni, esercizi e dizionario.'],
+ ['Quale servizio AI scelgo?','Google Gemini: ha la voce naturale, la pronuncia ascoltata dall’AI, le foto, i PDF e i video. Gli altri servizi vanno bene per la chat.'],
+ ['Il microfono non funziona','Usa Chrome (Android/PC) o Safari (iPhone) e consenti il microfono quando il browser lo chiede. Se l’hai negato: impostazioni del browser → Siti → Microfono.'],
+ ['La voce del tutor è robotica','Attiva Profilo → Voce naturale (serve la chiave Gemini). Se Gemini non risponde, l’app usa la voce del telefono.'],
+ ['Non vedo gli aggiornamenti','Chiudi e riapri l’app una o due volte. Se ancora non va: impostazioni del browser → Siti → cancella i dati del sito (prima salva il backup!).'],
+ ['Come passo a un nuovo telefono?','Profilo → Backup → Salva backup, poi sul nuovo telefono Carica backup. Oppure accedi con Google, se l’account è attivo.'],
+ ['I miei dati dove sono?','Sul tuo telefono. Le richieste al tutor vanno al servizio AI scelto. Leggi la Privacy per i dettagli.'],
+ ['Come installo l’app?','Android e PC: menu del browser → Installa app. iPhone: Safari → Condividi → Aggiungi a schermata Home.'],
+ ['Quanto costa?','L’app è gratuita. Gemini offre un uso gratuito con dei limiti; oltre, il costo è del fornitore della chiave.']];
+function helpHTML(){return`<h2>Guida e domande frequenti</h2>${FAQ.map(([q,a])=>`<details class="pdet"><summary><b>${esc(q)}</b></summary><p>${esc(a)}</p></details>`).join('')}${OBMAIL()?`<div class="card"><b>Non hai trovato la risposta?</b><button class="go" data-mail="msg">✉️ Scrivi a OBTEC</button><button class="ln" data-mail="bug">🐞 Segnala un problema</button></div>`:''}`}
+function aboutHTML(){const c=OBMAIL();return`<div class="about"><img src="icon-192.png" alt="Logo Parla"><h2>Parla</h2><span class="note">by OBTEC · versione ${APPV}</span><p>Impara inglese, francese, spagnolo, tedesco e italiano parlando con un tutor AI. Pensata per chi lavora.</p></div>
+ <div class="phl"><div class="ph"><div><b>Guida e domande frequenti</b></div><button data-x="help">Apri</button></div>
+ ${c?`<div class="ph"><div><b>Scrivi a OBTEC</b><span>${esc(c)}</span></div><button data-mail="msg">Scrivi</button></div>
+ <div class="ph"><div><b>Segnala un problema</b><span>Con le informazioni tecniche allegate</span></div><button data-mail="bug">Segnala</button></div>`:''}
+ <div class="ph"><div><b>Privacy</b></div><a class="lnk" href="privacy.html" target="_blank" rel="noopener">Leggi</a></div>
+ <div class="ph"><div><b>Condizioni d’uso</b></div><a class="lnk" href="termini.html" target="_blank" rel="noopener">Leggi</a></div>
+ <div class="ph"><div><b>Presentazione dell’app</b><span>Da condividere</span></div><a class="lnk" href="sito.html" target="_blank" rel="noopener">Apri</a></div></div>
+ <h3>I tuoi dati</h3><div class="card"><span class="note">Cancella progressi, conversazioni, frasi, foto dei tutor, chiavi API e, se hai un account, anche i dati nel cloud. Non si può annullare.</span><button class="ln danger" data-wipe>Cancella tutti i miei dati</button></div>
+ <p class="note" style="text-align:center">© 2026 OBTEC</p>`}
+async function wipeAll(){if(!confirm('Cancellare davvero tutti i tuoi dati di Parla? Non si può annullare.'))return;
+ try{if(FB&&FBU){await FB.f.deleteDoc(FB.f.doc(FB.db,'users',FBU.uid)).catch(()=>{});await FB.f.deleteDoc(FB.f.doc(FB.db,'board',wkId()+'_'+FBU.uid)).catch(()=>{});await fbLogout()}}catch(e){}
+ try{Object.keys(localStorage).filter(k=>k.startsWith('parla')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ try{indexedDB.deleteDatabase('parla')}catch(e){}try{await caches.delete('parla-meta')}catch(e){}
+ alert('Fatto: i tuoi dati sono stati cancellati.');location.replace(location.pathname)}
 /* ---- 11. promemoria con notifiche ---- */
 async function swMeta(){try{const r=await navigator.serviceWorker.ready;const m={remind:S.remind||'19:00',on:!!S.notif,last:S.act&&S.act[today()]?today():'',name:S.name||'',tutor:tc().name};(r.active||navigator.serviceWorker.controller)?.postMessage({type:'meta',m})}catch(e){}}
 async function notifOn(){if(!('Notification' in window)){toast('Questo browser non supporta le notifiche.');return}const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifiche non permesse: attivale dalle impostazioni del browser.');return}
@@ -2001,7 +2052,7 @@ document.addEventListener('input',e=>{const id=e.target.id;if(id!=='dic-f'&&id!=
 function runShortcut(){const a=new URLSearchParams(location.search).get('a');if(!a||!S.onb)return;history.replaceState(null,'',location.pathname);
  setTimeout(()=>{if(a==='lesson'){go('home');const b=document.querySelector('[data-lesson]');if(b)b.click()}else if(a==='parla')go('parla');else if(a==='review'){go('parole');const b=document.querySelector('[data-review]');if(b&&!b.disabled)b.click()}else if(XT[a])openX(a)},300)}
 
-checkBadges(true);localSave();loadImgs();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();applyLook();go('home');if(!S.onb)showOnb();runShortcut();if(S.notif)swMeta();
+checkBadges(true);localSave();loadImgs();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();applyLook();go('home');if(!S.onb)showOnb();setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),450)}},350);runShortcut();if(S.notif)swMeta();
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').classList.remove('hide')});
 $('inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').classList.add('hide')});
