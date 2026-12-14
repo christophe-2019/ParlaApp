@@ -1,7 +1,7 @@
 // Parla by OBTEC - service worker.
 // Prima prova internet (così vedi sempre l'ultima versione), se non c'è usa la copia salvata (funziona offline).
-const CACHE = 'parla-v20';
-const FILES = ['./', './index.html', './data.js', './phon.js', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './tutors/emma.jpg', './tutors/jack.jpg', './tutors/sophie.jpg', './tutors/lucas.jpg', './tutors/christophe.jpg', './tutors/nadege.jpg', './tutors/finn.jpg'];
+const CACHE = 'parla-v21';
+const FILES = ['./', './index.html', './data.js', './phon.js', './extra.js', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './tutors/emma.jpg', './tutors/jack.jpg', './tutors/sophie.jpg', './tutors/lucas.jpg', './tutors/christophe.jpg', './tutors/nadege.jpg', './tutors/finn.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));
@@ -24,4 +24,24 @@ self.addEventListener('fetch', e => {
       return (await c.match(e.request, {ignoreSearch: true})) || (await c.match('./index.html'));
     }
   })());
+});
+
+// Promemoria con notifiche: l'app manda qui l'ora del promemoria e se oggi hai già fatto pratica.
+const META = 'parla-meta';
+const day = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+async function getMeta() { try { const r = await (await caches.open(META)).match('meta'); return r ? await r.json() : null; } catch (e) { return null; } }
+async function setMeta(m) { await (await caches.open(META)).put('meta', new Response(JSON.stringify(m))); }
+self.addEventListener('message', e => { if (e.data && e.data.type === 'meta') e.waitUntil(getMeta().then(old => setMeta(Object.assign({}, old || {}, e.data.m)))); });
+async function maybeRemind() {
+  const m = await getMeta(); if (!m || !m.on) return;
+  const [hh, mm] = String(m.remind || '19:00').split(':').map(Number), n = new Date(), t = day();
+  if (n.getHours() * 60 + n.getMinutes() < hh * 60 + mm || m.last === t || m.shown === t) return;
+  m.shown = t; await setMeta(m);
+  await self.registration.showNotification('È ora di parlare!', { body: (m.tutor || 'Il tuo tutor') + ' ti aspetta: bastano 5 minuti' + (m.name ? ', ' + m.name : '') + '.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'parla-remind', data: { url: './?a=lesson' } });
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'parla-remind') e.waitUntil(maybeRemind()); });
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); } } return self.clients.openWindow(url); }));
 });

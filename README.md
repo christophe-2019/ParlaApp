@@ -30,12 +30,20 @@ Pronuncia: voto da 1 a 100, parole giuste in verde e da sistemare in rosso, «As
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'chrisfranck2014@gmail.com'; }
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+    // classifica settimanale: tutti gli utenti con account leggono, ognuno scrive solo la sua riga
+    match /board/{id} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && id.matches('.*_' + request.auth.uid);
     }
   }
 }
 ```
+Con queste regole funzionano anche la **classifica settimanale** e il **Pannello OBTEC** (solo per l'email scritta in `isAdmin` e in `firebase-config.js` → `PARLA_ADMIN`).
 6. Nell'app: **Opzioni → Account e cloud → Accedi con Google**. I progressi si salvano da soli e li ritrovi su ogni telefono.
 
 ## Pubblicarla su GitHub Pages
@@ -66,3 +74,18 @@ Carica i file nuovi e in `sw.js` aumenta la versione (ora `parla-v14`).
 ## Note
 - L'app si apre dalla copia salvata sul telefono, quindi è istantanea e funziona anche offline.
 - I progressi si salvano da soli sul dispositivo; per cambiare telefono usa **Opzioni → Salva backup / Carica backup**.
+
+## Strumenti (Home → Strumenti)
+Corso a livelli A1-B2 con certificato · Diario vocale · Traduttore in conversazione · Simulazioni di lavoro · Dizionario di officina in 5 lingue · Dettato · Video e canzoni da YouTube (con chiave Gemini) · Verbi irregolari · Flashcard con immagini (Gemini) · Modelli di email tecniche · Classifica (Firebase) · Giochi per bambini (Profilo → Modalità bambini).
+
+**Notifiche:** Profilo → Promemoria → *Attiva le notifiche*. Funzionano meglio con l'app installata su Android (Chrome). Il promemoria nel calendario (.ics) resta il metodo più sicuro.
+**Scorciatoie:** tieni premuta l'icona dell'app installata: *5 minuti ora, Parla con il tutor, Traduttore, Diario vocale*.
+
+## Pubblicare Parla sul Google Play Store
+Parla è una PWA: si pubblica come app Android "TWA" senza riscrivere niente.
+1. Crea un account sviluppatore su **play.google.com/console** (25 dollari, una volta sola).
+2. Vai su **pwabuilder.com**, incolla `https://christophe-2019.github.io/ParlaApp/` e premi *Package for stores → Android*. Package ID per esempio `it.obtec.parla`. Scarica lo zip: contiene il file `.aab` da caricare e `assetlinks.json`.
+3. **Conserva la chiave di firma** (signing key e password) che PWABuilder ti dà: serve per tutti gli aggiornamenti.
+4. Il file `assetlinks.json` deve stare in `https://christophe-2019.github.io/.well-known/assetlinks.json`, cioè alla radice del dominio. Con GitHub Pages serve un secondo repository chiamato **`christophe-2019.github.io`** con dentro la cartella `.well-known` e quel file (e un file vuoto `.nojekyll`). Senza questo passo l'app funziona ma mostra la barra dell'indirizzo in alto.
+5. Nella Play Console: crea l'app, carica il `.aab`, compila scheda, privacy policy (puoi pubblicarla come pagina nel repo), classificazione dei contenuti, e invia in revisione.
+6. Gli aggiornamenti dell'app web arrivano da soli anche nell'app del Play Store: ricostruisci il pacchetto solo se cambi nome, icona o Package ID.

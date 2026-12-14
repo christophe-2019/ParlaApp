@@ -4,6 +4,8 @@
 // 3. Segui le istruzioni nel README (Autenticazione Google, Firestore e regole).
 // Questi dati non sono segreti: possono stare su GitHub. NON mettere qui le chiavi API dell'AI.
 window.PARLA_FIREBASE = null;
+// Email dell'amministratore: solo questo account vede il "Pannello OBTEC" (serve anche la regola admin in Firestore, vedi README).
+window.PARLA_ADMIN = 'chrisfranck2014@gmail.com';
 /* Esempio:
 window.PARLA_FIREBASE = {
   apiKey: "...",

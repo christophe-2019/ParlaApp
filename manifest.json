@@ -1,7 +1,7 @@
 {
   "name": "Parla – tutor AI di lingue",
   "short_name": "Parla",
-  "description": "Impara inglese, italiano e francese con un tutor AI. By OBTEC.",
+  "description": "Impara inglese, francese, spagnolo, tedesco e italiano parlando con un tutor AI. By OBTEC.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
@@ -10,8 +10,72 @@
   "background_color": "#0d3b66",
   "theme_color": "#0d3b66",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "education"
+  ],
+  "shortcuts": [
+    {
+      "name": "5 minuti ora",
+      "short_name": "5 minuti",
+      "description": "La lezione di oggi",
+      "url": "./?a=lesson",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Parla con il tutor",
+      "short_name": "Parla",
+      "url": "./?a=parla",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Traduttore",
+      "short_name": "Traduttore",
+      "url": "./?a=tr",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Diario vocale",
+      "short_name": "Diario",
+      "url": "./?a=diary",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
