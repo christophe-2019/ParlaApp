@@ -831,6 +831,11 @@ h1,h2,h3,.ptx b,.lt,.hi,.goldc b,.htx b{font-family:var(--fh)}
 .sugg{display:grid;gap:10px}
 .sugg .card b{font-size:19px}
 .lsh{display:grid;grid-template-columns:52px 1fr 52px}.lsh h3{text-align:center;margin:0}.lsh .cx{width:52px;height:52px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;font-size:20px;border:1px solid var(--line)}
+
+/* bocca parlante */
+.avatar.hasph .tcan{display:block;width:100%;height:100%}
+.talking .avatar.hasph .tcan{animation:tbreath 1.6s ease-in-out infinite}
+.talking .avatar.hasph::after{display:none!important}
 </style>
 <input type="file" id="photofile" accept="image/*" class="hide">
 <div class="sheetbg hide" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -1242,7 +1247,7 @@ function avatarSVG(p,attrs){const u='a'+(++AVN),m=p.m,hair=p.hair,skin=p.skin||(
   ${front}
  </g>${p.wave?`<g class="wave"><path d="M2 270 L-6 214 Q-4 196 14 194 L44 192 Q58 194 56 212 L52 270z" fill="url(#sh${u})"/><path d="M28 206 L-26 118" stroke="url(#sk${u})" stroke-width="30" stroke-linecap="round"/><path d="M28 206 L-26 118" stroke="${skin}" stroke-width="30" stroke-linecap="round"/><path d="M36 204 L-14 120" stroke="${sD}" stroke-width="8" stroke-linecap="round" opacity=".35"/>
   <g fill="${skin}"><ellipse cx="-32" cy="100" rx="24" ry="22"/><rect x="-58" y="50" width="11" height="48" rx="5.5" transform="rotate(-18 -52 74)"/><rect x="-45" y="40" width="11" height="54" rx="5.5" transform="rotate(-8 -40 67)"/><rect x="-31" y="40" width="11" height="54" rx="5.5" transform="rotate(2 -26 67)"/><rect x="-18" y="50" width="10" height="46" rx="5" transform="rotate(12 -13 73)"/><rect x="-10" y="86" width="10" height="32" rx="5" transform="rotate(52 -5 102)"/></g><ellipse cx="-38" cy="94" rx="12" ry="8" fill="#fff" opacity=".25"/></g>`:''}</svg>`}
-function applyTutor(){const t=tc(),p=Object.assign({},tp(),{m:t.m}),ph=tPhoto(p),key=p.id+'|'+t.m+'|'+(ph||'');if($('avatar').dataset.k!==key){$('avatar').innerHTML=ph?`<img class="tphoto" src="${ph}" alt="${esc(p.name)}">`:avatarSVG(p);$('avatar').dataset.k=key;$('avatar').classList.toggle('hasph',!!ph)}
+function applyTutor(){const t=tc(),p=Object.assign({},tp(),{m:t.m}),ph=tPhoto(p),key=p.id+'|'+t.m+'|'+(ph||'');if($('avatar').dataset.k!==key){$('avatar').classList.toggle('hasph',!!ph);if(ph)talkMount(ph,p.id);else{TK.cv=null;$('avatar').innerHTML=avatarSVG(p)}$('avatar').dataset.k=key}setTimeout(talkSize,30);
  $('tutname').textContent=t.name+(isEN()?' · '+(ACC[t.accent]||ACC.us)[1]:'');$('call').classList.toggle('chat',S.cmode!=='video');applyChatLook();$('form').classList.toggle('hide',!S.kb)}
 function diffMarks(a,b){const A=String(a).split(/\s+/).filter(Boolean),B=String(b).split(/\s+/).filter(Boolean),na=A.map(w=>norm(w).join(' ')),nb=B.map(w=>norm(w).join(' '));
  const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=na[i]===nb[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
@@ -2357,6 +2362,28 @@ async function hintSheet(){const c=S.chats[S.lang];let last=null;for(let i=c.len
  show([],'Penso a cosa potresti rispondere…');
  try{const j=await ask(`${persona()}\nConversazione:\n${histText(6)}\nSuggerisci 3 risposte diverse, brevi e naturali, che lo studente (livello ${S.level}) potrebbe dire adesso in ${LN()}. Restituisci SOLO JSON: {"s":[["frase in ${LN()}","traduzione italiana"]]}`,600);
   const L=normP(j.s).slice(0,3);show(L.length?L:fallback,'Scegline una e dilla con le tue parole.')}catch(e){show(fallback,e&&e.code?aiErr(e):'')}}
+/* ---- bocca parlante sulle foto dei tutor ---- */
+const MOUTH={emma:[.525,.459,.23],jack:[.535,.487,.17],sophie:[.538,.493,.17],lucas:[.57,.488,.29],christophe:[.525,.563,.19],nadege:[.525,.527,.16],finn:[.572,.5,.28]};
+const TK={cv:null,img:null,id:'',lv:0,ready:false};
+function talkMount(src,id){const a=$('avatar');a.innerHTML=`<canvas class="tcan" aria-label="${esc(tc().name)}"></canvas>`;const cv=a.firstChild,img=new Image();
+ Object.assign(TK,{cv,img,id,ready:false,lv:0});img.decoding='async';img.onload=()=>{TK.ready=true;talkSize();talkDraw(0)};img.src=src}
+function talkSize(){const cv=TK.cv;if(!cv||!cv.isConnected)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}talkDraw(TK.lv)}
+addEventListener('resize',()=>setTimeout(talkSize,60));
+function talkDraw(lv){const cv=TK.cv,img=TK.img;if(!cv||!TK.ready||!cv.isConnected)return;const W=cv.width,H=cv.height;if(W<4||H<4)return;const g=cv.getContext('2d');
+ const iw=img.naturalWidth,ih=img.naturalHeight,s=Math.max(W/iw,H/ih),dw=iw*s,dh=ih*s,M=MOUTH[TK.id],chat=$('call').classList.contains('chat');
+ const dx=Math.min(0,Math.max(W-dw,W/2-(M?M[0]:.5)*dw)),dy=M?Math.min(0,Math.max(H-dh,H*(chat?.64:.44)-M[1]*dh)):(H-dh)*.12;
+ g.drawImage(img,dx,dy,dw,dh);if(!M||lv<.02)return;
+ const mx=dx+M[0]*dw,my=dy+M[1]*dh,mw=M[2]*dw,open=Math.min(1,lv)*mw*.13,R=mw*.62,T=mw*.95;
+ // interno della bocca, solo sotto la linea delle labbra
+ const gi=g.createLinearGradient(0,my,0,my+open);gi.addColorStop(0,'#24090D');gi.addColorStop(1,'#5B1E26');g.fillStyle=gi;g.beginPath();g.ellipse(mx,my+open*.5,mw*.31,Math.max(.5,open*.5),0,0,Math.PI*2);g.fill();
+ // labbro inferiore e mento scendono: spostamento massimo al centro, zero ai lati e in fondo
+ const st=Math.max(2,Math.round(W/220));for(let x=Math.floor(mx-R);x<mx+R;x+=st){const f=.5*(1+Math.cos(Math.PI*Math.min(1,Math.abs(x+st/2-mx)/R))),sh=open*f;if(sh<.3)continue;
+  g.drawImage(img,(x-dx)/s,(my-dy)/s,st/s,T/s,x,my+sh,st,T-sh)}}
+(function talkLoop(){requestAnimationFrame(talkLoop);if(!TK.ready||!TK.cv||!TK.cv.isConnected||view!=='parla')return;
+ const f=$('face'),talking=f&&f.classList.contains('talking');let lv=lipSrc?lipSrc():null;
+ if(lv==null&&talking){const t=performance.now()/1000;lv=.15+.6*Math.abs(Math.sin(t*10.5))*(.55+.45*Math.sin(t*3.3+1))}
+ const target=lv==null?0:Math.min(1,lv*1.25),nv=TK.lv+(target-TK.lv)*(target>TK.lv?.55:.35);
+ if(Math.abs(nv-TK.lv)<.004&&nv<.02){if(TK.lv!==0){TK.lv=0;talkDraw(0)}return}TK.lv=nv;talkDraw(nv)})();
 /* ---- 11. promemoria con notifiche ---- */
 async function swMeta(){try{const r=await navigator.serviceWorker.ready;const m={...morningMeta(),remind:S.remind||'19:00',on:!!S.notif,last:S.act&&S.act[today()]?today():'',name:S.name||'',tutor:tc().name};(r.active||navigator.serviceWorker.controller)?.postMessage({type:'meta',m})}catch(e){}}
 async function notifOn(){if(!('Notification' in window)){toast('Questo browser non supporta le notifiche.');return}const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifiche non permesse: attivale dalle impostazioni del browser.');return}
