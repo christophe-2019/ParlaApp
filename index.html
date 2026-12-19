@@ -2373,12 +2373,10 @@ function talkDraw(lv){const cv=TK.cv,img=TK.img;if(!cv||!TK.ready||!cv.isConnect
  const iw=img.naturalWidth,ih=img.naturalHeight,s=Math.max(W/iw,H/ih),dw=iw*s,dh=ih*s,M=MOUTH[TK.id],chat=$('call').classList.contains('chat');
  const dx=Math.min(0,Math.max(W-dw,W/2-(M?M[0]:.5)*dw)),dy=M?Math.min(0,Math.max(H-dh,H*(chat?.64:.44)-M[1]*dh)):(H-dh)*.12;
  g.drawImage(img,dx,dy,dw,dh);if(!M||lv<.02)return;
- const mx=dx+M[0]*dw,my=dy+M[1]*dh,mw=M[2]*dw,open=Math.min(1,lv)*mw*.13,R=mw*.62,T=mw*.95;
- // interno della bocca, solo sotto la linea delle labbra
- const gi=g.createLinearGradient(0,my,0,my+open);gi.addColorStop(0,'#24090D');gi.addColorStop(1,'#5B1E26');g.fillStyle=gi;g.beginPath();g.ellipse(mx,my+open*.5,mw*.31,Math.max(.5,open*.5),0,0,Math.PI*2);g.fill();
- // labbro inferiore e mento scendono: spostamento massimo al centro, zero ai lati e in fondo
- const st=Math.max(2,Math.round(W/220));for(let x=Math.floor(mx-R);x<mx+R;x+=st){const f=.5*(1+Math.cos(Math.PI*Math.min(1,Math.abs(x+st/2-mx)/R))),sh=open*f;if(sh<.3)continue;
-  g.drawImage(img,(x-dx)/s,(my-dy)/s,st/s,T/s,x,my+sh,st,T-sh)}}
+ const mx=dx+M[0]*dw,my=dy+M[1]*dh,mw=M[2]*dw,open=Math.min(1,lv)*mw*.14,R=mw*.7,A=mw*.14,T=mw*.95;
+ // niente colori aggiunti: la fascia di labbra e denti si allunga e il mento scende (massimo al centro, zero ai lati e in fondo)
+ const st=Math.max(2,Math.round(W/220));for(let x=Math.floor(mx-R);x<mx+R;x+=st){const f=.5*(1+Math.cos(Math.PI*Math.min(1,Math.abs(x+st/2-mx)/R))),sh=open*f;if(sh<.3)continue;const sx=(x-dx)/s,sw=st/s;
+  g.drawImage(img,sx,(my-A-dy)/s,sw,A/s,x,my-A,st,A+sh);g.drawImage(img,sx,(my-dy)/s,sw,T/s,x,my+sh,st,T-sh)}}
 (function talkLoop(){requestAnimationFrame(talkLoop);if(!TK.ready||!TK.cv||!TK.cv.isConnected||view!=='parla')return;
  const f=$('face'),talking=f&&f.classList.contains('talking');let lv=lipSrc?lipSrc():null;
  if(lv==null&&talking){const t=performance.now()/1000;lv=.15+.6*Math.abs(Math.sin(t*10.5))*(.55+.45*Math.sin(t*3.3+1))}
