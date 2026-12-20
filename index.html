@@ -836,6 +836,17 @@ h1,h2,h3,.ptx b,.lt,.hi,.goldc b,.htx b{font-family:var(--fh)}
 .avatar.hasph .tcan{display:block;width:100%;height:100%}
 .talking .avatar.hasph .tcan{animation:tbreath 1.6s ease-in-out infinite}
 .talking .avatar.hasph::after{display:none!important}
+
+/* video dei tutor */
+.avatar.hasvid{background:#000}
+.avatar.hasvid .tvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:opacity .25s ease}
+.avatar.hasvid .tvid.talk,.avatar.hasvid .tvid.wave{opacity:0}
+.avatar.hasvid .tvid.talk.on,.avatar.hasvid .tvid.wave.on{opacity:1}
+.talking .avatar.hasvid::after{display:none!important}
+#call:not(.chat) .avatar.hasvid{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;overflow:hidden;transform:none;animation:none;aspect-ratio:auto}
+#call:not(.chat) .avatar.hasvid .tvid{object-position:center 20%}
+.avatar.hasvid{overflow:hidden}
+.vdl{display:grid;gap:10px;margin:12px 0}.vdr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px}.vdr .vdt{flex:1;display:grid;min-width:0}.vdr .vdt span{font-size:.85rem;color:var(--mute)}.vdr button{background:var(--card2);color:var(--ink);border:0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:600}.vdr button:disabled{opacity:.4}
 </style>
 <input type="file" id="photofile" accept="image/*" class="hide">
 <div class="sheetbg hide" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -1247,7 +1258,7 @@ function avatarSVG(p,attrs){const u='a'+(++AVN),m=p.m,hair=p.hair,skin=p.skin||(
   ${front}
  </g>${p.wave?`<g class="wave"><path d="M2 270 L-6 214 Q-4 196 14 194 L44 192 Q58 194 56 212 L52 270z" fill="url(#sh${u})"/><path d="M28 206 L-26 118" stroke="url(#sk${u})" stroke-width="30" stroke-linecap="round"/><path d="M28 206 L-26 118" stroke="${skin}" stroke-width="30" stroke-linecap="round"/><path d="M36 204 L-14 120" stroke="${sD}" stroke-width="8" stroke-linecap="round" opacity=".35"/>
   <g fill="${skin}"><ellipse cx="-32" cy="100" rx="24" ry="22"/><rect x="-58" y="50" width="11" height="48" rx="5.5" transform="rotate(-18 -52 74)"/><rect x="-45" y="40" width="11" height="54" rx="5.5" transform="rotate(-8 -40 67)"/><rect x="-31" y="40" width="11" height="54" rx="5.5" transform="rotate(2 -26 67)"/><rect x="-18" y="50" width="10" height="46" rx="5" transform="rotate(12 -13 73)"/><rect x="-10" y="86" width="10" height="32" rx="5" transform="rotate(52 -5 102)"/></g><ellipse cx="-38" cy="94" rx="12" ry="8" fill="#fff" opacity=".25"/></g>`:''}</svg>`}
-function applyTutor(){const t=tc(),p=Object.assign({},tp(),{m:t.m}),ph=tPhoto(p),key=p.id+'|'+t.m+'|'+(ph||'');if($('avatar').dataset.k!==key){$('avatar').classList.toggle('hasph',!!ph);if(ph)talkMount(ph,p.id);else{TK.cv=null;$('avatar').innerHTML=avatarSVG(p)}$('avatar').dataset.k=key}setTimeout(talkSize,30);
+function applyTutor(){const t=tc(),p=Object.assign({},tp(),{m:t.m}),ph=tPhoto(p),key=p.id+'|'+t.m+'|'+(ph||'')+'|'+(hasVids(p.id)?VID[p.id+':idle']+VID[p.id+':talk']:'');if($('avatar').dataset.k!==key){$('avatar').classList.toggle('hasph',!!ph);$('avatar').classList.remove('hasvid');if(ph&&hasVids(p.id))vidMount(p.id);else if(ph)talkMount(ph,p.id);else{TK.cv=null;$('avatar').innerHTML=avatarSVG(p)}$('avatar').dataset.k=key}setTimeout(talkSize,30);
  $('tutname').textContent=t.name+(isEN()?' · '+(ACC[t.accent]||ACC.us)[1]:'');$('call').classList.toggle('chat',S.cmode!=='video');applyChatLook();$('form').classList.toggle('hide',!S.kb)}
 function diffMarks(a,b){const A=String(a).split(/\s+/).filter(Boolean),B=String(b).split(/\s+/).filter(Boolean),na=A.map(w=>norm(w).join(' ')),nb=B.map(w=>norm(w).join(' '));
  const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=na[i]===nb[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
@@ -1730,7 +1741,7 @@ function openTutors(){const others=['en','fr'].filter(l=>l!==S.lang);const hasPh
  ${!hasPh&&['en','fr'].includes(S.lang)?`<button class="go" data-genopen>Crea le foto di Jemima e Ruth</button>`:''}
  <div class="tlist">${TL[S.lang].map(p=>tutCard(p,p.id===tc().id)).join('')}</div>
  ${others.length?`<h3 style="font-size:18px;margin-top:6px">Altre lingue</h3><div class="tlist">${others.map(l=>TL[l].map(p=>tutCard(p,false,l)).join('')).join('')}</div>`:''}
- <button class="ln" data-tutsheet>Personalizza</button><button class="ln" data-close>Chiudi</button>`)}
+ <button class="ln" data-vids>🎬 Video dei tutor</button><button class="ln" data-tutsheet>Personalizza</button><button class="ln" data-close>Chiudi</button>`)}
 function tutSheet(){const t=tc();openSheet(`<h3>Personalizza il tutor</h3><label style="display:grid;gap:4px;font-weight:700">Nome<input type="text" id="t-name" value="${esc(t.name)}"></label>
  <div class="row"><button class="${t.m?'ln':'dk'}" data-tm="0">Donna</button><button class="${t.m?'dk':'ln'}" data-tm="1">Uomo</button></div>
  ${natOn()?`<span class="note">Voce naturale</span><div class="row">${(t.m?['Charon','Puck','Orus']:['Kore','Aoede','Leda']).map((v,i)=>`<button class="${tutVoice()===v?'dk':'ln'}" data-tv="${v}">Voce ${i+1}</button>`).join('')}</div>${isEN()?'<p class="note">Con la voce naturale l’accento dipende dalla voce scelta; quello sotto vale per il microfono e la voce del telefono.</p>':''}`:''}
@@ -1778,8 +1789,11 @@ document.addEventListener('click',e=>{lastAct=Date.now();if(!AU._u){AU._u=1;AU.s
  if(D.lso){LSO=LSO===D.lso?null:D.lso;lessonSheet();return}
  if(D.lsv){const[k,v]=D.lsv.split('|');if(k==='rate'){S.rate=+v;const o=$('o-rate');if(o)o.value=v}if(k==='text'){S.ctext=v;applyChatLook()}if(k==='len')S.rlen=v;save();LSO=null;lessonSheet();if(k==='rate')say({en:'This is my speed.',fr:'Voici ma vitesse.',es:'Esta es mi velocidad.',de:'So schnell spreche ich.',it:'Questa è la mia velocità.'}[S.lang],S.lang);return}
  if(D.fbx){S.fbk=D.fbx;save();lessonSheet();return}
- if(D.pm){const k=D.pm;closeSheet();if(k==='kb'){S.kb=!S.kb;save();applyTutor();if(S.kb)setTimeout(()=>$('inp').focus(),100)}else if(k==='hf'){$('hfbtn').click()}else if(k==='hint'){hintSheet()}else if(k==='end'){evaluate(!!curScen())}else if(k==='new'){resetChat()}else if(k==='scen'){go('scen')}else if(k==='full'){S.cmode=S.cmode==='video'?'chat':'video';save();renderChat()}return}
+ if(D.pm){const k=D.pm;closeSheet();if(k==='kb'){S.kb=!S.kb;save();applyTutor();if(S.kb)setTimeout(()=>$('inp').focus(),100)}else if(k==='hf'){$('hfbtn').click()}else if(k==='hint'){hintSheet()}else if(k==='end'){evaluate(!!curScen())}else if(k==='new'){resetChat()}else if(k==='scen'){go('scen')}else if(k==='vids'){vidSheet()}else if(k==='full'){S.cmode=S.cmode==='video'?'chat':'video';save();renderChat()}return}
  if('hint' in D){hintSheet();return}
+ if('vids' in D){vidSheet();return}
+ if(D.vmk){vidMake(D.vmk);return}
+ if(D.vdl){vidDownload(D.vdl);return}
  if(D.hsay){closeSheet();toast('Dilla tu: tocca il microfono');say(D.hsay,S.lang,0.9);return}
  if(D.hwrite){closeSheet();S.kb=true;save();applyTutor();const x=$('inp');x.value=D.hwrite;setTimeout(()=>x.focus(),100);return}
  if(b.id==='kbbtn'){S.kb=!S.kb;save();applyTutor();if(S.kb)$('inp').focus();return}
@@ -2354,6 +2368,7 @@ function plusSheet(){const md=S.mode[S.lang]||curScen(),on=!!(LV||callOn);
  <button data-pm="end"><span>🏁</span>${md?'Termina e valuta':'Fine: voto e riepilogo'}</button>
  <button data-pm="new"><span>🆕</span>Nuova conversazione</button>
  <button data-pm="scen"><span>🎭</span>Scenari e simulazioni</button>
+ <button data-pm="vids"><span>🎬</span>Video dei tutor</button>
  <button data-pm="full"><span>⛶</span>${S.cmode==='video'?'Vista chat':'Tutor a schermo intero'}</button></div>`)}
 async function hintSheet(){const c=S.chats[S.lang];let last=null;for(let i=c.length-1;i>=0;i--)if(c[i].r==='t'){last=c[i];break}
  const fallback={en:[['Can you repeat, please?','Puoi ripetere, per favore?'],['Sorry, I don’t understand.','Scusa, non capisco.'],['Can you speak more slowly?','Puoi parlare più lentamente?']],fr:[['Tu peux répéter, s’il te plaît ?','Puoi ripetere?'],['Désolé, je ne comprends pas.','Scusa, non capisco.'],['Tu peux parler plus lentement ?','Puoi parlare più piano?']],es:[['¿Puedes repetir, por favor?','Puoi ripetere?'],['Perdona, no entiendo.','Scusa, non capisco.'],['¿Puedes hablar más despacio?','Puoi parlare più piano?']],de:[['Kannst du das bitte wiederholen?','Puoi ripetere?'],['Entschuldigung, ich verstehe nicht.','Scusa, non capisco.'],['Kannst du langsamer sprechen?','Puoi parlare più piano?']],it:[['Puoi ripetere, per favore?','Can you repeat, please?'],['Scusa, non capisco.','Sorry, I don’t understand.'],['Puoi parlare più lentamente?','Can you speak more slowly?']]}[S.lang];
@@ -2382,6 +2397,50 @@ function talkDraw(lv){const cv=TK.cv,img=TK.img;if(!cv||!TK.ready||!cv.isConnect
  if(lv==null&&talking){const t=performance.now()/1000;lv=.15+.6*Math.abs(Math.sin(t*10.5))*(.55+.45*Math.sin(t*3.3+1))}
  const target=lv==null?0:Math.min(1,lv*1.25),nv=TK.lv+(target-TK.lv)*(target>TK.lv?.55:.35);
  if(Math.abs(nv-TK.lv)<.004&&nv<.02){if(TK.lv!==0){TK.lv=0;talkDraw(0)}return}TK.lv=nv;talkDraw(nv)})();
+/* ---- video dei tutor (Gemini Omni Flash, creati una volta e salvati sul telefono) ---- */
+const VIDK=[['idle','In ascolto','The character listens warmly and attentively to someone in front of the camera: natural blinking, gentle breathing, small nods, a soft friendly smile, subtle head movements. Mouth closed, not speaking.'],
+ ['talk','Mentre parla','The character talks to the camera in a natural, cheerful way like a friendly language teacher: the mouth moves clearly as when speaking, natural blinking, small head movements, expressive eyebrows, an occasional small hand gesture.'],
+ ['wave','Saluto','The character smiles, waves hello at the camera with one hand for two seconds, then lowers the hand and keeps smiling warmly at the camera.']];
+const VIDCOMMON=' Keep exactly the same character, art style, clothes, framing and background as the image. Static camera: no zoom, no pan, no cuts. About 7 seconds. No text, no subtitles. Silent: no dialogue, no music, no sound.';
+const VMODELS=['gemini-omni-1.2-flash','gemini-omni-1.1-flash','gemini-omni-1.1-flash-preview','gemini-omni-flash-preview'];
+const VID={};let VGEN=null;
+/* video già inclusi nell'app per tutti: id tutor → true quando ci sono tutors/vid/<id>-idle.mp4, -talk.mp4, -wave.mp4 */
+const VIDB={};
+async function loadVids(){for(const id of Object.keys(VIDB))for(const [k] of VIDK)if(!VID[id+':'+k])VID[id+':'+k]='tutors/vid/'+id+'-'+k+'.mp4';for(const l of Object.keys(TL))for(const p of TL[l])for(const [k] of VIDK){if(VID[p.id+':'+k])continue;try{const b=await IDB.get('vid:'+p.id+':'+k);if(b)VID[p.id+':'+k]=URL.createObjectURL(b)}catch(e){}}}
+const hasVids=id=>VID[id+':idle']&&VID[id+':talk'];
+function findVideo(o){if(!o||typeof o!=='object')return null;if(o.type==='video'&&(o.data||o.uri))return o;for(const v of Object.values(o)){const r=Array.isArray(v)?v.map(findVideo).find(Boolean):findVideo(v);if(r)return r}return null}
+async function omniCall(body){const k=gk();let err;for(const m of VMODELS){try{
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},body:JSON.stringify(Object.assign({model:m},body))});
+  if(!r.ok){let msg='';try{msg=(await r.json()).error?.message||''}catch(x){}err=Object.assign(new Error('api'),{status:r.status,msg,code:r.status===429?'rate_limited':(r.status===401||r.status===403||/api key/i.test(msg))?'bad_key':'err'});if(err.code==='bad_key'||r.status===429)throw err;continue}
+  let j=await r.json();for(let t=0;t<90&&!findVideo(j)&&j.id&&j.status&&j.status!=='completed'&&j.status!=='failed';t++){await sleep(5000);const g=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions/'+encodeURIComponent(j.id),{headers:{'x-goog-api-key':k}});if(g.ok)j=await g.json()}
+  const v=findVideo(j);if(!v)throw Object.assign(new Error('novid'),{msg:'Il servizio non ha restituito il video'+(j.status?' ('+j.status+')':'')+'.'});
+  if(v.data){const bin=atob(v.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:v.mime_type||'video/mp4'})}
+  const f=await fetch(v.uri,{headers:{'x-goog-api-key':k}});if(!f.ok)throw Object.assign(new Error('dl'),{status:f.status});return await f.blob()
+ }catch(e){err=e;if(e.code==='bad_key'||e.code==='rate_limited')throw e}}throw err||new Error('api')}
+async function makeVid(p,k){const src=p.src||tPhoto(p);if(!src)throw Object.assign(new Error('nophoto'),{msg:'Questo tutor non ha ancora la foto.'});
+ const blob=await (await fetch(src)).blob(),b64=await blobToB64(blob),pr=VIDK.find(x=>x[0]===k)[2]+VIDCOMMON;
+ const vb=await omniCall({input:[{type:'image',data:b64,mime_type:blob.type||'image/jpeg'},{type:'text',text:pr}],generation_config:{video_config:{task:'image_to_video'}},response_format:{type:'video',aspect_ratio:'9:16',resolution:'720p'},background:false,store:false,stream:false});
+ await IDB.set('vid:'+p.id+':'+k,vb);if(VID[p.id+':'+k])URL.revokeObjectURL(VID[p.id+':'+k]);VID[p.id+':'+k]=URL.createObjectURL(vb)}
+function vidSheet(){const L=TL[S.lang].filter(p=>p.src||tPhoto(p));
+ openSheet(`<div class="lsh"><button class="cx" data-close aria-label="Chiudi" style="background:var(--card2);color:var(--ink)">✕</button><h3>Video dei tutor</h3><span style="width:52px"></span></div>
+ <p class="note">Ogni tutor diventa un video vero: in ascolto sbatte gli occhi e sorride, quando parla muove bocca e testa, all’inizio saluta. Li crea Google Gemini Omni Flash con la tua chiave Gemini, una volta sola, e restano su questo telefono. Costo indicativo: circa 0,07 $ al secondo, quindi circa 1,5 $ per tutor (3 video). Serve la chiave Gemini a pagamento: nel piano gratuito non c’è. Ogni video richiede 1-3 minuti: tieni l’app aperta.</p>
+ ${VGEN?`<div class="card"><b>Sto creando: ${esc(VGEN.name)} · ${esc(VGEN.what)}</b><span class="note">${VGEN.i}/${VGEN.n} · non chiudere l’app</span><div class="bar"><i style="width:${VGEN.i/VGEN.n*100}%"></i></div></div>`:''}
+ <div class="vdl">${L.map(p=>{const d=VIDK.filter(([k])=>VID[p.id+':'+k]).length;return`<div class="vdr"><span class="dav" style="width:48px;height:48px">${tavHTML(p)}</span><div class="vdt"><b>${esc(p.name)}</b><span>${d===3?'✓ Video pronti':d?d+' di 3 video pronti':'Nessun video'}</span></div><button data-vmk="${p.id}" ${VGEN?'disabled':''}>${d===3?'Rifai':d?'Completa':'Crea'}</button>${d?`<button data-vdl="${p.id}">Scarica</button>`:''}</div>`}).join('')}</div>
+ ${!gk()?'<p class="note">Prima inserisci la chiave Google Gemini in Profilo → Tutor AI.</p>':''}
+ <p class="note">Con «Scarica» salvi i file video: se me li mandi, li metto nell’app per tutti.</p>`)}
+async function vidMake(id){const p=TL[S.lang].find(x=>x.id===id);if(!p)return;if(!gk()){toast('Serve la chiave Google Gemini.');return}
+ const redo=VIDK.every(([k])=>VID[id+':'+k]),todo=VIDK.filter(([k])=>redo||!VID[id+':'+k]);
+ if(!confirm(`Creare ${todo.length} video di ${p.name}? Costo indicativo: circa ${(todo.length*0.5).toFixed(1).replace('.',',')} $ sulla tua chiave Gemini.`))return;
+ VGEN={name:p.name,what:'',i:0,n:todo.length};vidSheet();
+ try{for(const [k,lab] of todo){VGEN.what=lab;vidSheet();await makeVid(p,k);VGEN.i++;vidSheet()}toast('Video di '+p.name+' pronti! 🎬');if(tc().id===id)applyTutor()}
+ catch(e){toast(e&&e.msg?e.msg:e&&e.code?aiErr(e):'Video non creato: riprova più tardi.')}
+ VGEN=null;vidSheet()}
+function vidDownload(id){VIDK.forEach(([k],i)=>{const u=VID[id+':'+k];if(!u)return;setTimeout(()=>{const a=document.createElement('a');a.href=u;a.download=`tutor-${id}-${k}.mp4`;document.body.appendChild(a);a.click();a.remove()},i*700)})}
+function vidMount(id){const a=$('avatar');TK.cv=null;a.innerHTML=`<video class="tvid idle" src="${VID[id+':idle']}" muted playsinline loop autoplay preload="auto"></video><video class="tvid talk" src="${VID[id+':talk']}" muted playsinline loop preload="auto"></video>${VID[id+':wave']?`<video class="tvid wave" src="${VID[id+':wave']}" muted playsinline preload="auto"></video>`:''}`;a.classList.add('hasvid');
+ const w=a.querySelector('.wave');if(w&&!S.waved){S.waved=today();w.classList.add('on');w.play().catch(()=>{});w.onended=()=>w.classList.remove('on')}else if(w&&S.waved!==today()){S.waved=today();w.classList.add('on');w.play().catch(()=>{});w.onended=()=>w.classList.remove('on')}
+ a.querySelectorAll('video').forEach(v=>v.addEventListener('error',()=>{a.classList.remove('hasvid')}))}
+(function vidLoop(){setTimeout(vidLoop,120);const a=$('avatar');if(!a||!a.classList.contains('hasvid')||view!=='parla')return;const f=$('face'),talk=f&&f.classList.contains('talking'),t=a.querySelector('.talk'),i=a.querySelector('.idle');if(!t||!i)return;
+ if(talk&&!t.classList.contains('on')){t.classList.add('on');t.play().catch(()=>{})}else if(!talk&&t.classList.contains('on')){t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.pause()},400)}if(i.paused)i.play().catch(()=>{})})();
 /* ---- 11. promemoria con notifiche ---- */
 async function swMeta(){try{const r=await navigator.serviceWorker.ready;const m={...morningMeta(),remind:S.remind||'19:00',on:!!S.notif,last:S.act&&S.act[today()]?today():'',name:S.name||'',tutor:tc().name};(r.active||navigator.serviceWorker.controller)?.postMessage({type:'meta',m})}catch(e){}}
 async function notifOn(){if(!('Notification' in window)){toast('Questo browser non supporta le notifiche.');return}const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifiche non permesse: attivale dalle impostazioni del browser.');return}
@@ -2398,7 +2457,7 @@ document.addEventListener('input',e=>{const id=e.target.id;if(id!=='dic-f'&&id!=
 function runShortcut(){const qp=new URLSearchParams(location.search),a=qp.get('a');if(!a||!S.onb)return;history.replaceState(null,'',location.pathname);
  setTimeout(()=>{if(a==='phrase'){go('home');const pp=qp.get('p');if(pp){openRepeat(pp,qp.get('t')||'');say(pp,S.lang,0.9)}}else if(a==='lesson'){go('home');const b=document.querySelector('[data-lesson]');if(b)b.click()}else if(a==='parla')go('parla');else if(a==='review'){go('parole');const b=document.querySelector('[data-review]');if(b&&!b.disabled)b.click()}else if(XT[a])openX(a)},300)}
 
-checkBadges(true);localSave();loadImgs();renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();applyLook();go('home');if(!S.onb)showOnb();setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),300)}},0);runShortcut();if(S.notif)swMeta();
+checkBadges(true);localSave();loadImgs();loadVids().then(()=>{if(view==='parla')applyTutor()});renderTop();applyTutor();showMic();renderAccount();if(window.PARLA_FIREBASE)fbInit();applyLook();go('home');if(!S.onb)showOnb();setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),300)}},0);runShortcut();if(S.notif)swMeta();
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').classList.remove('hide')});
 $('inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').classList.add('hide')});
