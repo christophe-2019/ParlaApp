@@ -1,7 +1,7 @@
 // Parla by OBTEC - service worker.
 // Apre subito con la copia salvata (veloce e offline) e intanto controlla gli aggiornamenti in background.
 // Quando c'è una versione nuova, il service worker cambia e l'app si ricarica da sola una volta.
-const CACHE = 'parla-v35';
+const CACHE = 'parla-v36';
 const FILES = ['./', './index.html', './data.js', './phon.js', './extra.js', './privacy.html', './termini.html', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './tutors/emma.jpg', './tutors/jack.jpg', './tutors/sophie.jpg', './tutors/lucas.jpg', './tutors/christophe.jpg', './tutors/nadege.jpg', './tutors/finn.jpg'];
 
 self.addEventListener('install', e => {

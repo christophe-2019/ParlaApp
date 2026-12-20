@@ -2433,7 +2433,7 @@ async function vidMake(id){const p=TL[S.lang].find(x=>x.id===id);if(!p)return;if
  if(!confirm(`Creare ${todo.length} video di ${p.name}? Costo indicativo: circa ${(todo.length*0.5).toFixed(1).replace('.',',')} $ sulla tua chiave Gemini.`))return;
  VGEN={name:p.name,what:'',i:0,n:todo.length};vidSheet();
  try{for(const [k,lab] of todo){VGEN.what=lab;vidSheet();await makeVid(p,k);VGEN.i++;vidSheet()}toast('Video di '+p.name+' pronti! 🎬');if(tc().id===id)applyTutor()}
- catch(e){toast(e&&e.msg?e.msg:e&&e.code?aiErr(e):'Video non creato: riprova più tardi.')}
+ catch(e){toast(e&&/free tier|limit: 0/i.test(e.msg||'')?'La tua chiave Gemini è nel piano gratuito: i video non sono inclusi. Attiva la fatturazione su aistudio.google.com (Billing) e riprova.':e&&e.msg?e.msg:e&&e.code?aiErr(e):'Video non creato: riprova più tardi.')}
  VGEN=null;vidSheet()}
 function vidDownload(id){VIDK.forEach(([k],i)=>{const u=VID[id+':'+k];if(!u)return;setTimeout(()=>{const a=document.createElement('a');a.href=u;a.download=`tutor-${id}-${k}.mp4`;document.body.appendChild(a);a.click();a.remove()},i*700)})}
 function vidMount(id){const a=$('avatar');TK.cv=null;a.innerHTML=`<video class="tvid idle" src="${VID[id+':idle']}" muted playsinline loop autoplay preload="auto"></video><video class="tvid talk" src="${VID[id+':talk']}" muted playsinline loop preload="auto"></video>${VID[id+':wave']?`<video class="tvid wave" src="${VID[id+':wave']}" muted playsinline preload="auto"></video>`:''}`;a.classList.add('hasvid');
